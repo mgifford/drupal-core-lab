@@ -37,8 +37,11 @@ export function changedPatches(labRoot, base) {
     if (x.status !== 'D') return x;
     const file = path.join(labRoot, x.path);
     if (!fs.existsSync(file)) {
-      // Base-only: the file was added on main after this branch point, so it is not a deletion here.
-      return git(labRoot, ['cat-file', '-e', `HEAD:${x.path}`]).status === 0 ? x : null;
+      // A file the branch never had (added on main after the branch point) is not a deletion here. A file in
+      // the merge base was part of this branch, so its deletion is real even when the deletion is committed.
+      const mb = git(labRoot, ['merge-base', base, 'HEAD']).stdout.trim();
+      const known = [mb, 'HEAD'].filter(Boolean).some((r) => git(labRoot, ['cat-file', '-e', `${r}:${x.path}`]).status === 0);
+      return known ? x : null;
     }
     const old = git(labRoot, ['show', `${base}:${x.path}`], { buffer: true });
     if (old.status !== 0) return x;
