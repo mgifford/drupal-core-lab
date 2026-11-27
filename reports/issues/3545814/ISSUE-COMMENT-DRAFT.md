@@ -5,7 +5,7 @@ Re-tested !13201 on its base (87de7098) against a minimal View. It has a numeric
 
 Without the MR, the three value controls have no accessible name. The fieldset legend names only the group. Axe reports one label and two select-name violations.
 
-With the MR they are named Value, Content types and Select terms from vocabulary Tags, and axe reports none. Filter results and the fixed-operator filter are unchanged. The MR alone also adds a visible Value label and 18px of height. A one-line follow-up would hide that label, keep the name and leave the filter configuration form unchanged.
+With the MR they are named Value, Content types and Select terms from vocabulary Tags, and axe reports none. Filter results and the fixed-operator filter are unchanged. The MR alone also adds a visible Value label and 18px of height. A one-line follow-up hides that label, keeps the name and leaves the filter configuration form unchanged.
 
 For #6 and #20, assertions were added to the existing FilterNumericWebTest and a new method in the existing FilterTest. The new method imports one small test view. They fail without the MR and pass with it.
 

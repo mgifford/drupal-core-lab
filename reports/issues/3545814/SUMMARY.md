@@ -14,7 +14,7 @@ The merge request does two things. It stops `FilterPluginBase::buildExposedForm(
 
 **Lab result (DRAFT):** the defect is reproduced and the MR removes it for all three reported filter types. Before, three value controls have no accessible name and axe reports `label` 1 + `select-name` 2. After, they are named `Value`, `Content types` and `Select terms from vocabulary Tags`, and axe reports 0. Filter results, the operator names, the fieldset legends and the second numeric filter with a fixed operator are unchanged.
 
-**One visual regression in the MR alone:** the numeric field gains a *visible* `Value` label and its fieldset grows by 18 px (353×238 to 353×256 in the run's screenshots). The MR's own comment says "Hide label when operator is exposed", and the issue summary says "Visually, no changes". Proposal C is a one-line follow-up in `NumericFilter::valueForm()` that sets `#title_display => 'invisible'` when the operator is exposed (and `'before'`, the Form API default, in the filter configuration form). It keeps the accessible name, removes the visible label and leaves the configuration form unchanged. The patch was prepared and checked to apply to the MR and to current `main`; its own environment could not be built before this report (see EVIDENCE.md, Not verified). A first draft used `NULL`, which would have hidden the configuration form's label; it was corrected before this package.
+**One visual regression in the MR alone:** the numeric field gains a *visible* `Value` label and its fieldset grows by 18 px (353×238 to 353×256 in the run's screenshots). The MR's own comment says "Hide label when operator is exposed", and the issue summary says "Visually, no changes". Proposal C is a one-line follow-up in `NumericFilter::valueForm()` that sets `#title_display => 'invisible'` when the operator is exposed (and `'before'`, the Form API default, in the filter configuration form). It keeps the accessible name, removes the visible label and leaves the configuration form unchanged. The patch was **recorded in the Lab on 2026-11-27**: the numeric label renders `visually-hidden` with accessible name `Value`, axe reports 0, the numeric fieldset is back to the Before height (353×238), the filter configuration form is identical to Before, and every other result matches the MR run. (A first draft used `NULL`, which would have hidden the configuration form's label; it was corrected before the run.)
 
 ## Recommendation
 
@@ -34,7 +34,8 @@ Why the MR + C + tests is the review candidate:
 
 What still blocks RTBC:
 
-- Proposal C has not been run in the Lab: its environment could not be built while other sessions held DDEV (see EVIDENCE.md, Not verified). Its rendered result is expected, not recorded. Its configuration-form safety follows from using the Form API default.
+- Proposal C is recorded in the Lab for one environment (Chromium light); its dark, forced-colours, narrow and WebKit rows were not repeated on the C variant.
+- Firefox has no recorded run (launch crashes on this host); no synthetic Guidepup/tree-diff speech was produced; the wider related test classes were not run.
 - The MR's latest pipeline passed **with warnings**; one `PHPUnit Unit (Component): [8.6-ubuntu]` job failed. The combined revision has no CI run.
 - No person has done an independent keyboard and screen-reader pass; this Lab run is synthetic.
 - Date, string, boolean, multiple-value and grouped exposed filters were not exercised (see [FILTER-MATRIX.md](FILTER-MATRIX.md)).
@@ -54,7 +55,9 @@ What still blocks RTBC:
 | Corrective interdiff (proposal C) | [`branches/3545814-proposal-c-hide-numeric-value-label.patch`](branches/3545814-proposal-c-hide-numeric-value-label.patch) |
 | MR + C + tests | [`branches/3545814-proposal-c-mr13201-plus-c-plus-tests.patch`](branches/3545814-proposal-c-mr13201-plus-c-plus-tests.patch) |
 | Recipe | [`recipes/repro_3545814/`](../../../recipes/repro_3545814/) |
-| Playwright evidence (current runs: Chromium dark, forced colours, 480 px, WebKit) | [`playwright/`](playwright/) · [COVERAGE.md](COVERAGE.md) (the Chromium light run is stale) |
+| Playwright evidence (MR: Chromium light/dark, forced colours, 480 px, WebKit) | [`playwright/`](playwright/) · [COVERAGE.md](COVERAGE.md) |
+| Proposal C run (Chromium light) | [`playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/`](playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/SUMMARY.md) |
+| Configuration-form comparison (Before vs MR+C) | [`verification/config-form/`](verification/config-form/) |
 | Second-pass independent checks (DOM, computed names, axe, keyboard, submissions) | [`verification/`](verification/) |
 | PHPUnit logs | [`tests/`](tests/) |
 | Accessibility tree and synthetic speech | not produced — needs both sites running; see [NEXT-STEPS.md](NEXT-STEPS.md) |
@@ -75,6 +78,5 @@ What still blocks RTBC:
 
 - Real screen reader, a person's keyboard pass, Firefox (launch crashed; recorded as blocked), touch, translation, subdirectory install.
 - A Chromium light run against the current recipe (only stale runs exist); synthetic Guidepup/tree-diff speech (not produced).
-- Proposal C's rendered behaviour (patch prepared, environment not built).
 - Date, string, boolean, multiple-value, grouped filters and an exposed filter block.
 - The failed component unit CI job was not investigated.

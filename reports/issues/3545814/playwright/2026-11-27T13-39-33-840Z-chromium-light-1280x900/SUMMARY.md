@@ -1,3 +1,5 @@
+> **Superseded** 2026-11-27: Re-run after the recipe gained config.strict: false (fixture content unchanged); the newer Chromium light run is the current one. See `2026-11-27T15-55-25-750Z-chromium-light-1280x900`. Not counted in COVERAGE.md.
+
 # Playwright evidence: #3545814 (3545814-pinned)
 
 Run 2026-11-27T13:39:41.097Z. Before `87de709866 2026-07-25`, After `87de709866 2026-07-25` plus `3545814-numeric-filter-value-field-missing-name.patch`. chromium 159.0.8154.6, light, 1280x900, darwin arm64. axe-core WCAG 2.0 to 2.2 A/AA.

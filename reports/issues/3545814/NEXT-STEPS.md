@@ -2,26 +2,17 @@
 
 **DRAFT.** Written 2026-11-27 after the host ran out of capacity for another DDEV start. Nothing here is a substitute for the recorded evidence; it is the short list of what the evidence still lacks.
 
-## One outstanding check: run proposal C
+## Proposal C: recorded 2026-11-27
 
-Proposal C is prepared, checked to apply at the MR tip and on `main`, and registered as the variant `3545814-proposal-c`. Its first draft used `NULL` for the non-exposed case and was corrected to `'before'` (the Form API default) so the filter configuration form's visible `Value` label stays unchanged; use the corrected patch. Its environment (`envs/issue-3545814-c`) was created but not installed because DDEV was held by concurrent sessions and the host began killing DDEV processes (SIGKILL during Mutagen sync).
+Proposal C was built and run in a quiet window (the corrected patch, sha256 `7aed4387…`): variant `3545814-proposal-c`, one Chromium light run at 1280×900. The numeric label renders `visually-hidden` with accessible name `Value`, axe reports 0, the numeric fieldset is 353×238 (the same as Before; the MR alone is 353×256), the filter configuration form is unchanged, and everything else matches the MR run. See [EVIDENCE.md](EVIDENCE.md) and [`playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/`](playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/SUMMARY.md).
 
-When the host is free:
+## Remaining checks
 
-```bash
-node scripts/lab-env.mjs stop 3083103-poc
-node tools/compare/setup.mjs 3545814-proposal-c
-node tools/playwright/evaluate-3545814.mjs 3545814-proposal-c
-```
-
-What to look for in the run: the numeric value field's label has class `visually-hidden` (so the accessible name `Value` is still present), the fieldset is 238 px high again, and axe reports no `label` or `select-name` violation. Everything else should match the MR run.
-
-After the run, regenerate coverage and update the reports:
-
-```bash
-node scripts/coverage.mjs 3545814
-node scripts/check-draft.mjs 3545814
-```
+- Repeat the proposal C matrix rows (dark, forced colours, narrow, WebKit): the C variant has only the Chromium light run.
+- Firefox has no run on this host: the launch/page crash is recorded as blocked, not a pass.
+- Wider related test classes on both sides: `core/modules/views/tests/src/Functional/Plugin/ExposedFormTest.php`, `.../ExposedFormCheckboxesTest.php` and `core/modules/views_ui/tests/src/Functional/ExposedFormUITest.php`. Run them with `node scripts/try-tests.mjs 3545814-pinned reports/issues/3545814/tests-proposal --existing core/modules/views/tests/src/Functional/Plugin/ExposedFormTest.php core/modules/views/tests/src/Functional/Plugin/ExposedFormCheckboxesTest.php core/modules/views_ui/tests/src/Functional/ExposedFormUITest.php` once both sites are healthy.
+- Synthetic Guidepup/tree-diff speech: not produced (needs both sites running).
+- A real screen reader and a person's keyboard pass (`TESTING-CHECKLIST.md`).
 
 ## Downloads that make the matrix reproducible
 

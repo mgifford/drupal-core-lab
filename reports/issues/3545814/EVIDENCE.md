@@ -22,7 +22,7 @@ Related issues read: parent [#933004](https://www.drupal.org/i/933004) (open), [
 |---|---|---|---|
 | Before | `envs/baseline-3545814` | `87de7098664f` | none |
 | After (MR) | `envs/issue-3545814` | `87de7098664f` | `3545814-numeric-filter-value-field-missing-name.patch` (sha256 `26ec2416f8f8…`) |
-| After (proposal C) | `envs/issue-3545814-c` — **registered, not built** | `87de7098664f` | MR patch, then `3545814-proposal-c-hide-numeric-value-label.patch` (sha256 `7aed4387344c…`) |
+| After (proposal C) | `envs/issue-3545814-c` — **built and installed 2026-11-27** with `repro_3545814` | `87de7098664f` | MR patch (`26ec2416…`), then corrected `3545814-proposal-c-hide-numeric-value-label.patch` (sha256 `7aed4387344c…`) |
 
 Recipe: `recipes/repro_3545814/` (core `article_content_type` fixture + core `tags_taxonomy` + `field_tags` + `views.view.repro_3545814` + `seed.php`). Both sides: Standard profile, front-end theme Olivero, admin theme Claro, PHP 8.5.7, 39 modules, identical module list.
 
@@ -44,7 +44,7 @@ Each was checked with `git apply --check` against its declared tree, and the sta
 
 Run: `reports/issues/3545814/playwright/2026-11-27T13-39-33-840Z-chromium-light-1280x900/`. Native `<label for>` association and the computed accessible name (Playwright `ariaSnapshot`), on `/repro-3545814`:
 
-| Control | Before | After (MR) | After (proposal C, expected; not run) |
+| Control | Before | After (MR) | After (proposal C, recorded) |
 |---|---|---|---|
 | Numeric `id_open[value]` | **no label, no name** | label `Value`, **visible**; name `Value` | expected: label `Value`, visually hidden; name `Value` |
 | Numeric operator `id_open_op` | label `Operator`, visually hidden; name `Operator` | unchanged | expected: unchanged |
@@ -60,7 +60,7 @@ The same result holds in the View configuration preview (`/admin/structure/views
 
 ## axe-core (WCAG 2.0 to 2.2 A/AA)
 
-| Page | Before | After (MR) | After (C, not run) |
+| Page | Before | After (MR) | After (C, recorded) |
 |---|---|---|---|
 | `/repro-3545814` | 3 nodes: `label` 1, `select-name` 2 | **0** | expected: 0 |
 | View configuration preview | 3 nodes: `label` 1, `select-name` 2 | **0** | expected: 0 |
@@ -69,7 +69,19 @@ The three nodes are exactly the three unnamed controls. axe reports them; the ac
 
 ## Visual difference introduced by the MR alone
 
-`before-numeric.png` (353×238) and `after-numeric.png` (353×256): After adds a visible `Value` label under the `ID (exposed operator)` legend and the fieldset grows by 18 px. The MR's own comment says "Hide label when operator is exposed", and the issue summary says "Visually, no changes". Proposal C removes the visible label and keeps the accessible name (`#title_display => 'invisible'` when the operator is exposed, `'before'` in the configuration form). The patch was generated from an MR-applied tree and checked with `git apply --check`; it was not run in the Lab (see Not verified). The fixed-operator branch is untouched by the patch.
+`before-numeric.png` (353×238) and `after-numeric.png` (353×256): After adds a visible `Value` label under the `ID (exposed operator)` legend and the fieldset grows by 18 px. The MR's own comment says "Hide label when operator is exposed", and the issue summary says "Visually, no changes". Proposal C removes the visible label and keeps the accessible name (`#title_display => 'invisible'` when the operator is exposed, `'before'` in the configuration form). It was recorded in the Lab: in the run below the numeric label renders with class `visually-hidden`, its accessible name stays `Value`, axe reports 0, and `after-numeric.png` is 353×238, the same as Before (the MR alone is 353×256). The fixed-operator branch is untouched by the patch.
+
+## Proposal C run (recorded)
+
+Run [`playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/`](playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/SUMMARY.md), variant `3545814-proposal-c`: Before `87de709866` (pristine), After the same core with the MR patch (`26ec2416…`) then the corrected C patch (`7aed4387…`). Recipe `917e9e76…` on both sides; Chromium 159, light, 1280×900; no tracked files outside the two patches.
+
+- Verdict `reproduced-and-fixed`, 0 judged rows not as expected.
+- Numeric value field: label `Value`, `visuallyHidden: true`, accessible name `Value`. Content type and Tags labels unchanged from the MR run.
+- axe naming violations: 3 before, 0 after.
+- `after-numeric.png` 353×238, the same as `before-numeric.png`; the MR alone was 353×256, so the 18 px visible-label growth is gone.
+- Operator names, fieldset legends, the fixed-operator filter and all six submissions match the MR run.
+
+**Configuration-form check (the issue's manual-test case).** The Views filter handler form for both numeric filters (`nid_open` exposed with operator, `nid_fixed` fixed operator) was opened on Before and on MR+C. The `Value` field's label text, visibility and geometry are identical: label `Value`, `visually-hidden: false`, visible, 291×48 px. Evidence: `verification/config-form/` (two JSON captures and screenshots). The first `NULL` draft of C would have failed this check; the recorded patch uses `'before'`.
 
 ## Functional behaviour (real input, page reload)
 
@@ -120,15 +132,15 @@ A second agent re-checked the package without trusting the numbers above. Method
 
 ## Resource usage
 
-- Two environments were built (`baseline-3545814`, `issue-3545814`), about 0.6 GB each on disk including the shared core worktree; a third (`issue-3545814-c`) was registered but not built.
+- Three environments are now built (`baseline-3545814`, `issue-3545814`, `issue-3545814-c`), about 0.6 GB each on disk including the shared core worktree; the third was built and seeded in about 20 minutes in a quiet window on 2026-11-27.
 - Five current Playwright runs and two stale ones, each with screenshots and `results.json` (a few MB); the containers were already running for other work and were reused.
 - PHPUnit: four runs of one test method each, about 4.5 minutes total.
 - Browser downloads for the lab's resolved Playwright revision: Chromium 100 MB, WebKit 82 MB, Firefox 108 MB. Disk stayed around 15 GB free.
-- The machine was shared with several other sessions; two attempts to start the After container and one to build proposal C were abandoned because DDEV was held by those builds. No environment was deleted.
+- The machine was shared with several other sessions; earlier attempts had to wait, and the proposal C build was done only after a quiet window (load1 under 10). No environment was deleted.
 
 ## Not verified
 
-- **Proposal C was not run.** `envs/issue-3545814-c` was registered and its patch stack checked, but DDEV was held by concurrent builds and the environment could not be built. The C column above is the expected result from the one-line change, not a recorded run.
+- **Firefox has no recorded run** (a launch/page crash on this host, recorded as blocked); the proposal C variant has one Chromium light run, not the full browser matrix.
 - **The remaining browser work could not be scheduled.** When this pass finished (2026-11-27), both sites were down and the host load average was between 40 and 106 from other sessions. A last recovery attempt made both containers healthy (nginx and php-fpm running) but the shared DDEV router did not serve TLS requests (curl 000) and was being restarted by the other sessions' commands, so a Chromium light run, `tree-diff`/synthetic speech and the wider related-test run could not be started. They remain gaps in COVERAGE.md and NEXT-STEPS.md.
 - The 13:39 Chromium light run is marked stale by `scripts/coverage.mjs` because the recipe later gained `config.strict: false` for idempotent re-application; no fixture content changed. The later Chromium dark, forced-colours, 480 px and WebKit runs are current and cover the same View on both sides.
 - A real screen reader (NVDA, JAWS, VoiceOver) and a person's keyboard pass; no Guidepup/tree-diff synthetic speech capture was produced for this issue (both need the sites running).
