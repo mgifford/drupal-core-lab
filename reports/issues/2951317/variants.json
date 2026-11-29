@@ -110,80 +110,39 @@
         "expectAfter": true
       }
     ],
-    "coverage": {
-      "note": "The combinations that count as tested for this issue (scripts/coverage.mjs). Edit to fit the question the issue asks.",
-      "matrix": [
-        {
-          "browser": "chromium",
-          "scheme": "light",
-          "forced": false,
-          "width": 1280
-        },
-        {
-          "browser": "chromium",
-          "scheme": "dark",
-          "forced": false,
-          "width": 1280
-        },
-        {
-          "browser": "chromium",
-          "scheme": "light",
-          "forced": true,
-          "width": 1280
-        },
-        {
-          "browser": "chromium",
-          "scheme": "light",
-          "forced": false,
-          "width": 480
-        },
-        {
-          "browser": "firefox",
-          "scheme": "light",
-          "forced": false,
-          "width": 1280
-        },
-        {
-          "browser": "webkit",
-          "scheme": "light",
-          "forced": false,
-          "width": 1280
-        }
-      ]
-    },
     "testExtensions": true
   },
   {
     "slug": "2951317-native-validation",
     "issue": "2951317",
     "label": "#2951317: Radios element missing required attribute, pinned core, native validation on",
-    "description": "Same pinned core and patch stacks as 2951317-pinned, with enable_html5_validation on for both sides (recipe repro_2951317_native), so the browser itself blocks Save with a hidden None choice. Registered, not yet built or run.",
-    "status": "scaffolded: not built, not run",
+    "description": "Minimal native-validation comparison at the MR merge base: one required radio group, enable_html5_validation on for both sides (recipe repro_2951317_native). Default-novalidate scenarios stay in 2951317-regression.",
+    "status": "registered: native-validation scenario",
     "core": {
       "url": "https://git.drupalcode.org/project/drupal.git",
-      "commit": "ad11ba71c0f09b856e45dfdb8db155b5a588712d"
+      "commit": "29b0a0b2256eb5ed27df6ec5e4e4e33142a717e8"
     },
     "before": {
       "env": "baseline-2951317-native",
       "patches": [
-        "reports/issues/2951317/branches/2951317-shared-fixture.patch"
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch"
       ]
     },
     "after": {
       "env": "issue-2951317-native",
       "patches": [
-        "reports/issues/2951317/branches/2951317-shared-fixture.patch",
-        "reports/issues/2951317/branches/2951317-radios-element-missing-required-attr.patch"
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+        "reports/issues/2951317/branches/2951317-mr-c76e9244.patch"
       ]
     },
     "pages": [
-      "/admin/config/development/lab-radios-2951317"
+      "/admin/config/development/lab-radios-2951317/native"
     ],
     "login": true,
     "recipe": "repro_2951317_native",
     "steps": [
       {
-        "text": "Open Required radio groups on both sides. The recipe installs the same test-only fixture and turns on enable_html5_validation.",
+        "text": "Open the native-validation form on both sides. The recipe installs the same test-only fixture and turns on enable_html5_validation.",
         "how": "recipe",
         "lookFor": "Required color, Required color with default, Optional color, and Dynamic color. The form has no novalidate attribute."
       },
@@ -254,8 +213,123 @@
         "expectAfter": true
       }
     ],
+    "testExtensions": true
+  },
+  {
+    "slug": "2951317-latest",
+    "extends": "2951317-pinned",
+    "label": "#2951317: same steps against the LATEST core main",
+    "core": {
+      "ref": "main",
+      "commit": null
+    },
+    "before": {
+      "env": "baseline-2951317-latest"
+    },
+    "after": {
+      "env": "issue-2951317-latest"
+    }
+  },
+  {
+    "slug": "2951317-regression",
+    "issue": "2951317",
+    "label": "#2951317: broad required-state and marker-removal regression investigation",
+    "description": "Before: unmodified core at the MR merge base (29b0a0b22). After: the exact MR tip c76e9244 applied to that same base. Both sides use the extended test-only fixture (shared-fixture-v2), which retains the original groups and adds independent static/dynamic groups, enclosing fieldset/container/details/nested wrappers, multiple _none options, marker isolation, foreign custom validity, disabled options and an AJAX-rebuilt group. Native HTML5 validation is tested separately in 2951317-native-validation.",
+    "status": "registered: regression investigation",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "29b0a0b2256eb5ed27df6ec5e4e4e33142a717e8"
+    },
+    "before": {
+      "env": "baseline-2951317-regression",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch"
+      ]
+    },
+    "after": {
+      "env": "issue-2951317-regression",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+        "reports/issues/2951317/branches/2951317-mr-c76e9244.patch"
+      ]
+    },
+    "pages": [
+      "/admin/config/development/lab-radios-2951317",
+      "/admin/config/development/lab-radios-2951317/regression"
+    ],
+    "login": true,
+    "recipe": "repro_2951317",
+    "testExtensions": true,
+    "steps": [
+      {
+        "text": "Open the extended regression fixture on both sides. Confirm all scenario sections A-I render and the original route still renders.",
+        "how": "recipe",
+        "lookFor": "Distinct field names and triggers; no JavaScript errors."
+      },
+      {
+        "text": "A: inspect the independent static required/default/optional groups and the required/optional textfields. Toggle the unrelated checkbox.",
+        "how": "each",
+        "lookFor": "Required attributes and markers stay on the intended elements only."
+      },
+      {
+        "text": "B: toggle each group's own trigger separately, then both together.",
+        "how": "each",
+        "lookFor": "One group becoming required must not change the other."
+      },
+      {
+        "text": "C: toggle the checkbox that applies a required state to the enclosing fieldset. Repeat off/on/off.",
+        "how": "each",
+        "lookFor": "Record whether the explicitly required first group loses its required attribute and marker, and whether the optional second group gains them. Classify supportedness separately."
+      },
+      {
+        "text": "D: repeat representative cases with a container, details and a nested fieldset.",
+        "how": "each",
+        "lookFor": "Same isolation question as C; note unsupported wrappers."
+      },
+      {
+        "text": "E: exercise neither/one/both _none selections and the shared wrapper trigger, then the generic _none group.",
+        "how": "each",
+        "lookFor": "Validity and validity messages must not come from another group."
+      },
+      {
+        "text": "F: toggle the marker fieldset. Inspect enclosing and nested legends, option labels and textfield labels.",
+        "how": "each",
+        "lookFor": "Removing a state must not strip required markers from unrelated descendants."
+      },
+      {
+        "text": "G: with the independent custom validity message present, enable required with None selected, choose a real option, disable required, repeat.",
+        "how": "each",
+        "lookFor": "Whether the foreign message is overwritten or lost."
+      },
+      {
+        "text": "H: inspect disabled first/selected/mixed options and dynamically disable the group while required.",
+        "how": "each",
+        "lookFor": "Which option owns custom validity, which element can receive focus, willValidate."
+      },
+      {
+        "text": "I: replace the AJAX group, toggle its required state, select, replace again, repeat.",
+        "how": "each",
+        "lookFor": "Current inputs have handlers; no duplicate listeners or stale references."
+      }
+    ],
+    "expected": "Before and After differ only by the MR. Supported Form API behaviour (a radios element's own #states, and a plain required radios group) must keep its required state, marker, selection and native validity. Unsupported wrapper scenarios are recorded as such rather than counted as regressions.",
+    "actual": "See reports/issues/2951317/REGRESSION-INVESTIGATION.md and regression-findings.json.",
+    "checks": [
+      {
+        "label": "Extended fixture present",
+        "kind": "precondition",
+        "probe": "['a_required','b_group_one','b_group_two','c_first','c_second','d_con_first','d_det_first','d_nest_first','e_group_one','e_group_two','e_generic_none','g_group','h_disabled_first','i_group'].every(n => document.querySelectorAll('input[type=radio][name='+n+']').length >= 2)",
+        "expect": true
+      },
+      {
+        "label": "No JavaScript errors on load",
+        "kind": "precondition",
+        "probe": "true",
+        "expect": true
+      }
+    ],
     "coverage": {
-      "note": "The combinations that count as tested for this issue (scripts/coverage.mjs). Edit to fit the question the issue asks.",
+      "active": true,
       "matrix": [
         {
           "browser": "chromium",
@@ -276,12 +350,6 @@
           "width": 1280
         },
         {
-          "browser": "chromium",
-          "scheme": "light",
-          "forced": false,
-          "width": 480
-        },
-        {
           "browser": "firefox",
           "scheme": "light",
           "forced": false,
@@ -292,24 +360,65 @@
           "scheme": "light",
           "forced": false,
           "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 480
         }
       ]
-    },
-    "testExtensions": true
+    }
   },
   {
-    "slug": "2951317-latest",
-    "extends": "2951317-pinned",
-    "label": "#2951317: same steps against the LATEST core main",
+    "slug": "2951317-corrected",
+    "issue": "2951317",
+    "label": "#2951317: foreign custom-validity guard (MR vs MR + minimal guard)",
+    "description": "Experimental comparison for R05 only. Before is the exact MR tip at the merge base with fixture v3; After is the same plus a two-line guard that does not replace a custom validity message owned by another script. This is not part of the MR; the main After environment stays the unmodified MR.",
+    "status": "registered: corrective experiment",
     "core": {
-      "ref": "main",
-      "commit": null
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "29b0a0b2256eb5ed27df6ec5e4e4e33142a717e8"
     },
     "before": {
-      "env": "baseline-2951317-latest"
+      "env": "issue-2951317-regression",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+        "reports/issues/2951317/branches/2951317-mr-c76e9244.patch"
+      ]
     },
     "after": {
-      "env": "issue-2951317-latest"
-    }
+      "env": "issue-2951317-corrected",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+        "reports/issues/2951317/branches/2951317-mr-c76e9244.patch",
+        "reports/issues/2951317/branches/2951317-foreign-custom-validity-guard.patch"
+      ]
+    },
+    "pages": [
+      "/admin/config/development/lab-radios-2951317/regression"
+    ],
+    "login": true,
+    "recipe": "repro_2951317",
+    "testExtensions": true,
+    "steps": [
+      {
+        "text": "Open the extended regression fixture on the MR-only side and the corrected side.",
+        "how": "recipe",
+        "lookFor": "The fixture renders on both sides; the only intended difference is states.js."
+      },
+      {
+        "text": "Section G: with an independent script's custom validity message on the first real option, select None and enable the required trigger.",
+        "how": "each",
+        "lookFor": "MR-only replaces the message with 'Select an option.'; corrected keeps the foreign message and the group stays invalid."
+      },
+      {
+        "text": "Choose the real option, then disable required.",
+        "how": "each",
+        "lookFor": "Corrected keeps the foreign constraint; MR-only has already lost it."
+      }
+    ],
+    "expected": "The guard changes only the foreign custom-validity case; all other regression checks keep their MR-only outcome.",
+    "actual": "See reports/issues/2951317/REGRESSION-INVESTIGATION.md and the run's results.json."
   }
 ]

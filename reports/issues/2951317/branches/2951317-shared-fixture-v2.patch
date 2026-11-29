@@ -1,0 +1,789 @@
+diff --git a/core/modules/system/tests/modules/lab_radios_2951317/js/regression.js b/core/modules/system/tests/modules/lab_radios_2951317/js/regression.js
+new file mode 100644
+index 0000000000..e305bef4ac
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_2951317/js/regression.js
+@@ -0,0 +1,20 @@
++/**
++ * @file
++ * Independent custom validity for the #2951317 regression fixture.
++ *
++ * This stands in for another module that owns a constraint on a radio option.
++ */
++
++((Drupal, once) => {
++  Drupal.behaviors.labRadios2951317CustomValidity = {
++    attach(context) {
++      once(
++        'lab-2951317-custom-validity',
++        'input[name="g_group"][value="g1"]',
++        context,
++      ).forEach((input) => {
++        input.setCustomValidity('Custom constraint from another script.');
++      });
++    },
++  };
++})(Drupal, once);
+diff --git a/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.info.yml b/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.info.yml
+new file mode 100644
+index 0000000000..7c7b3c2ced
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.info.yml
+@@ -0,0 +1,5 @@
++name: 'Lab radios 2951317'
++type: module
++description: 'Shared test fixture for required radio groups. Test environments only.'
++package: Testing
++core_version_requirement: ^11 || ^12
+diff --git a/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.libraries.yml b/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.libraries.yml
+new file mode 100644
+index 0000000000..bee4a30423
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.libraries.yml
+@@ -0,0 +1,6 @@
++regression:
++  js:
++    js/regression.js: {}
++  dependencies:
++    - core/drupal
++    - core/once
+diff --git a/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.routing.yml b/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.routing.yml
+new file mode 100644
+index 0000000000..79bb56b40f
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_2951317/lab_radios_2951317.routing.yml
+@@ -0,0 +1,29 @@
++lab_radios_2951317.form:
++  path: '/admin/config/development/lab-radios-2951317'
++  defaults:
++    _form: '\Drupal\lab_radios_2951317\Form\RequiredRadiosForm'
++    _title: 'Required radio groups'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_2951317.regression:
++  path: '/admin/config/development/lab-radios-2951317/regression'
++  defaults:
++    _form: '\Drupal\lab_radios_2951317\Form\RegressionForm'
++    _title: 'Required radio groups: extended regression fixture'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_2951317.native:
++  path: '/admin/config/development/lab-radios-2951317/native'
++  defaults:
++    _form: '\Drupal\lab_radios_2951317\Form\NativeValidationForm'
++    _title: 'Required radio group: native validation'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
+diff --git a/core/modules/system/tests/modules/lab_radios_2951317/src/Form/NativeValidationForm.php b/core/modules/system/tests/modules/lab_radios_2951317/src/Form/NativeValidationForm.php
+new file mode 100644
+index 0000000000..b12c4d1c98
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_2951317/src/Form/NativeValidationForm.php
+@@ -0,0 +1,64 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_2951317\Form;
++
++use Drupal\Core\Form\FormBase;
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Provides a minimal radios form for the native-validation comparison.
++ *
++ * Only one required radio group is present so that a valid submission can
++ * succeed without satisfying unrelated required controls.
++ *
++ * @internal
++ */
++final class NativeValidationForm extends FormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getFormId(): string {
++    return 'lab_radios_2951317_native';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $form['n_required'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('Native required choice'),
++      '#options' => [
++        'na' => $this->t('Native A'),
++        'nb' => $this->t('Native B'),
++      ],
++      '#required' => TRUE,
++    ];
++    $form['n_optional'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('Native optional choice'),
++      '#options' => [
++        'nc' => $this->t('Native C'),
++        'nd' => $this->t('Native D'),
++      ],
++    ];
++    $form['actions'] = ['#type' => 'actions'];
++    $form['actions']['submit'] = [
++      '#type' => 'submit',
++      '#value' => $this->t('Save native form'),
++    ];
++    return $form;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function submitForm(array &$form, FormStateInterface $form_state): void {
++    $this->messenger()->addStatus($this->t('Native form accepted. No content was saved.'));
++    $form_state->setRebuild();
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_2951317/src/Form/RegressionForm.php b/core/modules/system/tests/modules/lab_radios_2951317/src/Form/RegressionForm.php
+new file mode 100644
+index 0000000000..5af73f2ffc
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_2951317/src/Form/RegressionForm.php
+@@ -0,0 +1,545 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_2951317\Form;
++
++use Drupal\Core\Form\FormBase;
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Extended regression fixture for the #2951317 required-radios comparison.
++ *
++ * Every scenario uses distinct field names and triggers so each can be
++ * evaluated independently. This is test-only code; it is never installed on a
++ * production site.
++ *
++ * @internal
++ */
++final class RegressionForm extends FormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getFormId(): string {
++    return 'lab_radios_2951317_regression';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = [
++      'red' => $this->t('Red'),
++      'blue' => $this->t('Blue'),
++    ];
++
++    $form['#attached']['library'][] = 'lab_radios_2951317/regression';
++
++    // A. Independent static radio groups and non-radio controls.
++    $form['a_section'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('A. Independent static groups'),
++      '#attributes' => ['data-lab-scenario' => 'a-section'],
++    ];
++    $form['a_section']['a_required'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('A required group'),
++      '#options' => $colors,
++      '#required' => TRUE,
++    ];
++    $form['a_section']['a_default'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('A required group with default'),
++      '#options' => $colors,
++      '#required' => TRUE,
++      '#default_value' => 'blue',
++    ];
++    $form['a_section']['a_optional'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('A optional group'),
++      '#options' => $colors,
++    ];
++    $form['a_section']['a_text_required'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('A required text'),
++      '#required' => TRUE,
++    ];
++    $form['a_section']['a_text_optional'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('A optional text'),
++    ];
++    $form['a_section']['a_unrelated'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('A unrelated checkbox'),
++    ];
++
++    // B. Two independent dynamic groups in one ordinary fieldset.
++    $form['b_section'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('B. Independent dynamic groups in one fieldset'),
++      '#attributes' => ['data-lab-scenario' => 'b-section'],
++    ];
++    $form['b_section']['b_require_one'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('B require group one'),
++    ];
++    $form['b_section']['b_group_one'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('B group one'),
++      '#options' => ['one_a' => $this->t('One A'), 'one_b' => $this->t('One B')],
++      '#attributes' => ['data-lab-scenario' => 'b-group-one'],
++      '#states' => [
++        'required' => [
++          ':input[name="b_require_one"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['b_section']['b_require_two'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('B require group two'),
++    ];
++    $form['b_section']['b_group_two'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('B group two'),
++      '#options' => ['two_a' => $this->t('Two A'), 'two_b' => $this->t('Two B')],
++      '#attributes' => ['data-lab-scenario' => 'b-group-two'],
++      '#states' => [
++        'required' => [
++          ':input[name="b_require_two"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++
++    // C. A required state on an enclosing fieldset containing a required and an
++    // optional radio group plus non-radio controls.
++    $form['c_require_container'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('C require the enclosing fieldset'),
++    ];
++    $form['c_group'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('C. Conditional required enclosing fieldset'),
++      '#attributes' => ['data-lab-scenario' => 'c-group'],
++      '#states' => [
++        'required' => [
++          ':input[name="c_require_container"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['c_group']['c_first'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('C required choice'),
++      '#options' => ['a' => $this->t('A'), 'b' => $this->t('B')],
++      '#required' => TRUE,
++    ];
++    $form['c_group']['c_second'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('C optional choice'),
++      '#options' => ['c' => $this->t('C'), 'd' => $this->t('D')],
++      '#required' => FALSE,
++    ];
++    $form['c_group']['c_text_required'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('C required text'),
++      '#required' => TRUE,
++    ];
++    $form['c_group']['c_text_optional'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('C optional text'),
++    ];
++
++    // D1. A container carrying the required state.
++    $form['d_require_container'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('D require the container'),
++    ];
++    $form['d_container'] = [
++      '#type' => 'container',
++      '#attributes' => [
++        'data-lab-scenario' => 'd-container',
++        'id' => 'lab-d-container',
++      ],
++      '#states' => [
++        'required' => [
++          ':input[name="d_require_container"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['d_container']['d_con_first'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('D container required group'),
++      '#options' => ['ca' => $this->t('CA'), 'cb' => $this->t('CB')],
++      '#required' => TRUE,
++    ];
++    $form['d_container']['d_con_second'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('D container optional group'),
++      '#options' => ['cc' => $this->t('CC'), 'cd' => $this->t('CD')],
++    ];
++
++    // D2. A details element carrying the required state.
++    $form['d_require_details'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('D require the details element'),
++    ];
++    $form['d_details'] = [
++      '#type' => 'details',
++      '#title' => $this->t('D. Conditional required details'),
++      '#open' => TRUE,
++      '#attributes' => ['data-lab-scenario' => 'd-details'],
++      '#states' => [
++        'required' => [
++          ':input[name="d_require_details"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['d_details']['d_det_first'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('D details required group'),
++      '#options' => ['da' => $this->t('DA'), 'db' => $this->t('DB')],
++      '#required' => TRUE,
++    ];
++    $form['d_details']['d_det_second'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('D details optional group'),
++      '#options' => ['dc' => $this->t('DC'), 'dd' => $this->t('DD')],
++    ];
++
++    // D3. A nested fieldset inside a fieldset carrying the required state.
++    $form['d_require_nested'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('D require the outer nested fieldset'),
++    ];
++    $form['d_outer'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('D. Conditional required outer fieldset'),
++      '#attributes' => ['data-lab-scenario' => 'd-outer'],
++      '#states' => [
++        'required' => [
++          ':input[name="d_require_nested"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['d_outer']['d_inner'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('D inner fieldset'),
++      '#attributes' => ['data-lab-scenario' => 'd-inner'],
++    ];
++    $form['d_outer']['d_inner']['d_nest_first'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('D nested required group'),
++      '#options' => ['na' => $this->t('NA'), 'nb' => $this->t('NB')],
++      '#required' => TRUE,
++    ];
++    $form['d_outer']['d_inner']['d_nest_second'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('D nested optional group'),
++      '#options' => ['nc' => $this->t('NC'), 'nd' => $this->t('ND')],
++    ];
++
++    // E. Multiple _none options and a generic _none option.
++    $form['e_section'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('E. Multiple _none options'),
++      '#attributes' => ['data-lab-scenario' => 'e-section'],
++    ];
++    $form['e_section']['e_require_one'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('E require group one'),
++    ];
++    $form['e_section']['e_require_two'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('E require group two'),
++    ];
++    $form['e_section']['e_require_shared'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('E require the shared wrapper'),
++    ];
++    $form['e_section']['e_wrapper'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('E shared wrapper'),
++      '#attributes' => ['data-lab-scenario' => 'e-wrapper'],
++      '#states' => [
++        'required' => [
++          ':input[name="e_require_shared"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['e_section']['e_wrapper']['e_group_one'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('E group one'),
++      '#options' => [
++        '_none' => $this->t('- None -'),
++        'e1a' => $this->t('E1 A'),
++        'e1b' => $this->t('E1 B'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'e-group-one'],
++      '#states' => [
++        'required' => [
++          ':input[name="e_require_one"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['e_section']['e_wrapper']['e_group_two'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('E group two'),
++      '#options' => [
++        '_none' => $this->t('- None -'),
++        'e2a' => $this->t('E2 A'),
++        'e2b' => $this->t('E2 B'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'e-group-two'],
++      '#states' => [
++        'required' => [
++          ':input[name="e_require_two"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['e_section']['e_require_generic'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('E require the generic _none group'),
++    ];
++    $form['e_section']['e_generic_none'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('E generic _none group'),
++      '#options' => [
++        '_none' => $this->t('None of these (an ordinary option value)'),
++        'eg1' => $this->t('EG one'),
++        'eg2' => $this->t('EG two'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'e-generic-none'],
++      '#states' => [
++        'required' => [
++          ':input[name="e_require_generic"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++
++    // F. Required-marker isolation on an enclosing wrapper without radios.
++    $form['f_require_outer'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('F require the marker fieldset'),
++    ];
++    $form['f_outer'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('F. Required-marker isolation'),
++      '#attributes' => ['data-lab-scenario' => 'f-outer'],
++      '#states' => [
++        'required' => [
++          ':input[name="f_require_outer"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['f_outer']['f_required_checkboxes'] = [
++      '#type' => 'checkboxes',
++      '#title' => $this->t('F required checkboxes'),
++      '#options' => ['fc1' => $this->t('FC one'), 'fc2' => $this->t('FC two')],
++      '#required' => TRUE,
++    ];
++    $form['f_outer']['f_nested_fieldset'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('F nested required fieldset'),
++      '#required' => TRUE,
++      '#attributes' => ['data-lab-scenario' => 'f-nested-fieldset'],
++    ];
++    $form['f_outer']['f_nested_fieldset']['f_nested_text'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('F nested text'),
++    ];
++    $form['f_outer']['f_text_required'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('F required text'),
++      '#required' => TRUE,
++    ];
++    $form['f_outer']['f_text_optional'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('F optional text'),
++    ];
++
++    // G. Custom validity assigned by an independent script.
++    $form['g_require'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('G require the custom-validity group'),
++    ];
++    $form['g_group'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('G custom-validity group'),
++      '#options' => [
++        '_none' => $this->t('- None -'),
++        'g1' => $this->t('G one'),
++        'g2' => $this->t('G two'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'g-group'],
++      '#states' => [
++        'required' => [
++          ':input[name="g_require"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++
++    // H. Disabled radio options.
++    $form['h_require_first'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('H require the disabled-first group'),
++    ];
++    $form['h_disabled_first'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('H disabled first real option'),
++      '#options' => [
++        '_none' => $this->t('- None -'),
++        'h1' => $this->t('H first (disabled)'),
++        'h2' => $this->t('H second'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'h-disabled-first'],
++      '#states' => [
++        'required' => [
++          ':input[name="h_require_first"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['h_disabled_first']['h1']['#attributes']['disabled'] = 'disabled';
++
++    $form['h_require_selected'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('H require the disabled-selected group'),
++    ];
++    $form['h_selected'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('H disabled selected option'),
++      '#options' => [
++        'h1s' => $this->t('H selected (disabled)'),
++        'h2s' => $this->t('H other'),
++      ],
++      '#default_value' => 'h1s',
++      '#attributes' => ['data-lab-scenario' => 'h-selected'],
++      '#states' => [
++        'required' => [
++          ':input[name="h_require_selected"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['h_selected']['h1s']['#attributes']['disabled'] = 'disabled';
++
++    $form['h_require_mixed'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('H require the mixed group'),
++    ];
++    $form['h_mixed'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('H mixed enabled and disabled choices'),
++      '#options' => [
++        '_none' => $this->t('- None -'),
++        'h3' => $this->t('H enabled'),
++        'h4' => $this->t('H disabled'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'h-mixed'],
++      '#states' => [
++        'required' => [
++          ':input[name="h_require_mixed"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['h_mixed']['h4']['#attributes']['disabled'] = 'disabled';
++
++    $form['h_require_dynamic'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('H require the dynamically disabled group'),
++    ];
++    $form['h_disable_dynamic'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('H dynamically disable the group'),
++    ];
++    $form['h_dynamic'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('H dynamically disabled group'),
++      '#options' => [
++        '_none' => $this->t('- None -'),
++        'h5' => $this->t('H five'),
++        'h6' => $this->t('H six'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'h-dynamic'],
++      '#states' => [
++        'required' => [
++          ':input[name="h_require_dynamic"]' => ['checked' => TRUE],
++        ],
++        'disabled' => [
++          ':input[name="h_disable_dynamic"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++
++    // I. AJAX replacement of a required radio group.
++    $form['i_require'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('I require the AJAX group'),
++    ];
++    $form['i_wrapper'] = [
++      '#type' => 'container',
++      '#attributes' => [
++        'id' => 'lab-i-wrapper',
++        'data-lab-scenario' => 'i-wrapper',
++      ],
++    ];
++    $form['i_wrapper']['i_generation'] = [
++      '#type' => 'hidden',
++      '#value' => 0,
++    ];
++    $form['i_wrapper']['i_group'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('I AJAX group (generation 0)'),
++      '#options' => [
++        '_none' => $this->t('- None -'),
++        'i1' => $this->t('I one'),
++        'i2' => $this->t('I two'),
++      ],
++      '#attributes' => ['data-lab-scenario' => 'i-group'],
++      '#states' => [
++        'required' => [
++          ':input[name="i_require"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['i_replace'] = [
++      '#type' => 'button',
++      '#value' => $this->t('Replace AJAX group'),
++      '#limit_validation_errors' => [],
++      '#ajax' => [
++        'callback' => '::replaceGroup',
++        'wrapper' => 'lab-i-wrapper',
++      ],
++    ];
++
++    $form['actions'] = ['#type' => 'actions'];
++    $form['actions']['submit'] = [
++      '#type' => 'submit',
++      '#value' => $this->t('Save regression form'),
++    ];
++
++    return $form;
++  }
++
++  /**
++   * AJAX callback: rebuilds the radio group and records a generation number.
++   */
++  public function replaceGroup(array &$form, FormStateInterface $form_state): array {
++    $input = $form_state->getUserInput();
++    $generation = (int) ($input['i_generation'] ?? $form_state->getValue('i_generation') ?? 0) + 1;
++    $form['i_wrapper']['i_generation']['#value'] = $generation;
++    $form['i_wrapper']['i_group']['#title'] = $this->t('I AJAX group (generation @generation)', ['@generation' => $generation]);
++    return $form['i_wrapper'];
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function submitForm(array &$form, FormStateInterface $form_state): void {
++    $trigger = $form_state->getTriggeringElement();
++    if (($trigger['#value'] ?? '') == $this->t('Replace AJAX group')) {
++      return;
++    }
++    $this->messenger()->addStatus($this->t('Regression form accepted. No content was saved.'));
++    $form_state->setRebuild();
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_2951317/src/Form/RequiredRadiosForm.php b/core/modules/system/tests/modules/lab_radios_2951317/src/Form/RequiredRadiosForm.php
+new file mode 100644
+index 0000000000..9ec32ec062
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_2951317/src/Form/RequiredRadiosForm.php
+@@ -0,0 +1,78 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_2951317\Form;
++
++use Drupal\Core\Form\FormBase;
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Provides identical radio groups on both sides of the lab comparison.
++ *
++ * @internal
++ */
++final class RequiredRadiosForm extends FormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getFormId(): string {
++    return 'lab_radios_2951317';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $options = ['red' => $this->t('Red'), 'blue' => $this->t('Blue')];
++    $form['static_required'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('Required color'),
++      '#options' => $options,
++      '#required' => TRUE,
++    ];
++    $form['static_default'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('Required color with default'),
++      '#options' => $options,
++      '#default_value' => 'blue',
++      '#required' => TRUE,
++    ];
++    $form['optional'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('Optional color'),
++      '#options' => $options,
++    ];
++    $form['require_dynamic'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require a dynamic color'),
++    ];
++    $form['dynamic'] = [
++      '#type' => 'radios',
++      '#title' => $this->t('Dynamic color'),
++      '#options' => ['_none' => $this->t('- None -')] + $options,
++      '#states' => [
++        'required' => [
++          ':input[name="require_dynamic"]' => ['checked' => TRUE],
++        ],
++      ],
++      '#description' => $this->t('Toggle the checkbox with nothing selected, None selected, or a color selected. The selection must be preserved.'),
++    ];
++    $form['actions'] = ['#type' => 'actions'];
++    $form['actions']['submit'] = [
++      '#type' => 'submit',
++      '#value' => $this->t('Save'),
++    ];
++    return $form;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function submitForm(array &$form, FormStateInterface $form_state): void {
++    $this->messenger()->addStatus($this->t('Test form accepted. No content was saved.'));
++    $form_state->setRebuild();
++  }
++
++}
