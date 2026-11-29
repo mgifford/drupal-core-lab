@@ -4,6 +4,8 @@
 
 Registered comparisons: `3630425-pinned`, `3630425-mr17622` and `3630425-latest`. Pinned main: `dbfce851242d5b082adb8ed14634b4bc9cce374b`. Default Admin explicitly selected in the recipe. No contributed modules. `3630425-mr-only` keeps the unchanged !17421 diff. `3630425-mr17622` is the preferred proposal: MR !17622 head `090a74cd28aa`, base `555acb124a50`. Its production change is equivalent to !17421, but its evidence must not be attributed to !17421 or to the Lab's main port.
 
+As of 2026-11-28 the issue is Reviewed & tested by the community (comments #13 and #14). MR !17622 is unchanged at `090a74cd`, its head pipeline succeeded, and its live diff is byte-identical to the captured patch. Its review threads could not be read (HTTP 401); see [STATUS.md](STATUS.md).
+
 Both proposals add visually hidden Operations text to the previously empty actions-column header. Expect the forms to look the same: inspect the table header, use the viewer's checks, or run the evaluator. Do not interpret a lack of visual difference as an unapplied patch.
 
 Reporter confirmation is in comment #8, responding to the maintainer's Default Admin/main question in comment #7. Independent source inspection agrees. MR !17622 reports one review note; the notes API returned HTTP 401, so its content was not read.
