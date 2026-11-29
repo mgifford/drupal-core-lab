@@ -1,0 +1,24 @@
+Issue #3604037: Apply the November 27 review corrections
+
+Restore the input border colour for active vertical tabs from 76350c2fb34.
+The earlier AI-assisted review commit reverted it by mistake.
+
+Remove the "Details" fallback title from Details::preRenderDetails(). The
+title is left untouched, including an absent title and the title "0".
+
+Move the space into the child error indicator span in every core details
+template, and render the indicator in the Umami and Starterkit templates.
+vertical-tabs.js copies the first child node, so it lost the space and the
+tab name ran together.
+
+Remove the ::after rule that no pseudo-element generated, and the earlier
+.details.error border rule that the later rule always overrode.
+
+Derive child_error_count in FormPreprocess::preprocessDetails() from
+#children_errors. Remove the duplicate assignment in Default Admin.
+
+Set the umamiNodeAddEditor stylesheet expectation to 931549, the value
+measured in pipeline 1068160.
+
+Tests: DetailsTest, a kernel test for each reachable details template, and
+functional JavaScript assertions for the tab name and independent groups.

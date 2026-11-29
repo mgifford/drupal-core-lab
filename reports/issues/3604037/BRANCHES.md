@@ -67,3 +67,55 @@ After any rebase or code correction, rerun affected tests and regenerate both ar
 AI-assisted: Copilot SDK in VS Code generated these artifacts from the attributed upstream MR and lab changes.
 The patch code retains Drupal's licensing; no new license is introduced. Human review and authorization are required
 before posting, opening an upstream MR, or pushing to the issue fork.
+
+## November 27, 2026 review corrections
+
+These artifacts respond to the [November 27 review](https://www.drupal.org/files/issues/2026-11-27/2026-11-27-12-30-summary.md)
+of MR !17947 at `18339ce7ded3f27c42f69a895090da06f82334ac`. They do not replace the MR. Nothing was pushed.
+
+| Patch | Taken from | Applies to | SHA-256 |
+|---|---|---|---|
+| [`branches/3604037-mr17947-18339ce7.patch`](branches/3604037-mr17947-18339ce7.patch) | `git diff 1196ce0d2ef 18339ce7de` | core `1196ce0d2ef` | `f02b49bcec5b81637c49addd1274e79bd2001670e3958719f884b7bc15366a7e` |
+| [`branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch`](branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch) | `git diff 18339ce7de c3ff0043cf` | the reviewed MR tree | `232a78d7b7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b232b1` |
+| [`branches/3604037-nov27-standalone-vs-1196ce0d.patch`](branches/3604037-nov27-standalone-vs-1196ce0d.patch) | `git diff 1196ce0d2ef c3ff0043cf` | core `1196ce0d2ef` | `3130e0792741dae7fe4bf847264ca279f643412ca2997cc2dc32de1025ec4413` |
+
+The first patch is the reviewed MR reconstructed from its verified merge base. The registered `3604037-review-fixes`
+comparison applies it to both sides and the interdiff to After only, so the only production difference is the correction.
+
+The merge base was verified rather than assumed: `1196ce0d2ef` is a direct parent of `18339ce7de`, and the diff against it is
+the MR's own 20-file change. The review compared the MR against `1196ce0d2ef`; that is the same commit.
+
+### Verification
+
+| Stack | Resulting tree | Expected | Verdict |
+|---|---|---|---|
+| `1196ce0d2ef` + MR reconstruction | `2909b874376103458c0821041ed5499df37d9019` | reviewed MR tree | MATCH |
+| `1196ce0d2ef` + standalone patch | `e15075bea046f9e38dccce0df24749a0bcac6290` | candidate tree | MATCH |
+| `18339ce7de` + interdiff | `e15075bea046f9e38dccce0df24749a0bcac6290` | candidate tree | MATCH |
+
+Checks were made with isolated `GIT_INDEX_FILE` indexes (`read-tree`, `apply --cached`, `write-tree`), not by comparing patch
+text. `git diff --check` on the corrected range reports no whitespace errors.
+
+### Fixtures
+
+No Lab fixture patch is part of either stack. Both `support-fixture-*.patch` files still apply to `1196ce0d2ef`, but the MR
+already contains exactly their changes:
+
+| Fixture patch | Blob after applying to `1196ce0d2ef` | MR blob |
+|---|---|---|
+| `support-fixture-two-required-fields.patch` | `4dbc8e950a23e99c66faf6f1e9408fd14ebc3c59` | same |
+| `support-fixture-multiple-vertical-tab-errors.patch` | `957cc3fdc5b1c5d38e1575e422414a551ade8f46` | same |
+
+The historical stacks differed precisely because the MR supplied part of the fixtures itself.
+
+### Corrections to earlier Lab documentation
+
+The November 2026 Lab port and its write-up described two changes as fixes that were not fixes:
+
+- Reverting `--vertical-tabs-border-color` to `var(--admin-color-border)`. This reverted the UX-approved change
+  `76350c2fb34`, which is deliberate and which the MR title describes. It is restored in this correction.
+- Adding a translatable "Details" fallback title in `Details::preRenderDetails()`. It changed every theme's output after
+  validation and replaced a title of "0". It is removed in this correction.
+
+Those decisions are kept in the record above as history. The patches that contained them remain byte-for-byte unchanged and
+must not be reapplied to the current MR.
