@@ -78,6 +78,10 @@ A follow-up repair is prepared: [`branches/3534229-stylelint-fix.patch`](branche
 and the measured forced-colors result is unaffected. The imported MR patch stays byte-identical and the After
 checkout was reverted to `patch-state: verified`. See `BRANCHES.md`.
 
+Upstream adopted this repair on 2026-11-28 as commit `033484e2`, now MR !18007's head; on 2026-11-29 its added and
+removed lines were verified identical to this patch in all 18 files. The measurements below remain those of
+`50833b75`. See `STATUS.md`.
+
 The 27 Nov runs are retained as history but `COVERAGE.md` marks them **stale for the MR stack**: they measured
 the earlier single-patch proposal, not the consolidated MR.
 

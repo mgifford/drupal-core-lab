@@ -2,21 +2,21 @@
 
 Built from the local `status.json` snapshots, `BRANCHES.md` and `ARCHIVED.md` by `node scripts/focus-issues.mjs`. No model was called and nothing here posts to drupal.org. The status and MR data can be stale; open the issue before acting.
 
-**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 6 need review, 3 are RTBC, 16 need work.
+**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 7 need review, 3 are RTBC, 16 need work.
 
 | Tier | Count |
 |---|---|
 | P0 · Reopened archive | 0 |
-| P0 · Review now | 6 |
+| P0 · Review now | 7 |
 | P1 · Final verification | 3 |
 | P2 · Unblock / refresh | 16 |
-| P3 · Watch | 13 |
+| P3 · Watch | 12 |
 | P4 · Postponed | 1 |
 | P5 · Close out | 5 |
 | P6 · Not checked | 2 |
 | P7 · Archived | 0 |
 
-## P0 · Review now — Needs review (6)
+## P0 · Review now — Needs review (7)
 
 Needs review: the most useful place to help a reviewer. If the MR moved since the lab tested it, re-test first; do not review stale evidence.
 
@@ -24,6 +24,7 @@ Needs review: the most useful place to help a reviewer. If the MR moved since th
 |---|---|---|---|---|---|---|
 | [#2847425](2847425/SUMMARY.md) | #states not affecting visibility/requirement of managed_file | Major | [!7305](https://git.drupalcode.org/project/drupal/-/merge_requests/7305) opened at `7362966e` | `7362966e` | Current head tested: review | Review the current evidence and draft a comment |
 | [#3619127](3619127/SUMMARY.md) | Forms sidebar doesn't open with error links from Inline Form Errors module | Major | [!16895](https://git.drupalcode.org/project/drupal/-/merge_requests/16895) opened at `cdff6661` | `cdff6661` | Current head tested: review | Review the current evidence and draft a comment |
+| [#3534229](3534229/SUMMARY.md) | CKEditor config buttons not working in forced-colors mode | Normal | [!18007](https://git.drupalcode.org/project/drupal/-/merge_requests/18007) opened at `033484e2` | `50833b75` | MR head changed: re-test first | `node scripts/test-mr.mjs 3534229` — MR !18007 is at 033484e2; the lab tested 50833b75; then review |
 | [#3637339](3637339/SUMMARY.md) | Skip to main content link is not using the selected focus color in light… | Normal | [!17818](https://git.drupalcode.org/project/drupal/-/merge_requests/17818) opened at `3a86954d` | `8c4a0e70` | MR head changed: re-test first | `node scripts/test-mr.mjs 3637339` — MR !17818 is at 3a86954d; the lab tested 8c4a0e70; then review |
 | [#3606655](3606655/SUMMARY.md) | Allow user-configurable UI settings - starting with dark mode | Normal | [!16432](https://git.drupalcode.org/project/drupal/-/merge_requests/16432) opened at `170be9e3` | `08a4cb4c` | MR head changed: re-test first | `node scripts/test-mr.mjs 3606655` — MR !16432 is at 170be9e3; the lab tested 08a4cb4c; then review |
 | [#3603162](3603162/SUMMARY.md) | Consolidate and cleanup media - icons, SVGs and others | Normal | [!17967](https://git.drupalcode.org/project/drupal/-/merge_requests/17967) null at `null` | `d4728a2a` | MR head changed: re-test first | `node scripts/test-mr.mjs 3603162` — MR metadata incomplete; refresh issue status; then review |
@@ -62,7 +63,7 @@ Needs work: review the queue and decide whether a patch or test can move it. Que
 | [#3083103](3083103/SUMMARY.md) | Programmatically associate error messages with inputs | Normal | [!15692](https://git.drupalcode.org/project/drupal/-/merge_requests/15692) opened at `ed60e948` | `ed60e948` | Queue review | Accessibility, wcag331 | `node scripts/issue-intake.mjs fetch 3083103`; review recent comments/tags and decide whether to update |
 | [#2942404](2942404/SUMMARY.md) | System messages should be accessible | Normal | [!6112](https://git.drupalcode.org/project/drupal/-/merge_requests/6112) opened at `7dc95633` | `7dc95633` | Queue review | Accessibility, wcag131 | `node scripts/issue-intake.mjs fetch 2942404`; review recent comments/tags and decide whether to update |
 
-## P3 · Watch — Active (13)
+## P3 · Watch — Active (12)
 
 Active: no reviewable change yet.
 
@@ -71,7 +72,6 @@ Active: no reviewable change yet.
 | [#867830](867830/SUMMARY.md) | "Unpublished" style of rendered entities is not accessible (and looks bad) | Major | none found | Monitor |
 | [#3619933](3619933/) | Drupal Admin Theme Colors | Major | [!16922](https://git.drupalcode.org/project/drupal/-/merge_requests/16922) opened at `63ea50be` | Monitor |
 | [#3046089](3046089/SUMMARY.md) | Accessibility of Main toolbar items and internal editing | Major | none found | Monitor |
-| [#3534229](3534229/SUMMARY.md) | CKEditor config buttons not working in forced-colors mode | Normal | [!18007](https://git.drupalcode.org/project/drupal/-/merge_requests/18007) opened at `50833b75` | Monitor |
 | [#3636987](3636987/SUMMARY.md) | The position of the caret on select elements is shifted in forced color mode | Normal | none found | Monitor |
 | [#3637163](3637163/SUMMARY.md) | The custom accent color field is in lack of a form validation check | Normal | none found | Monitor |
 | [#3243173](3243173/SUMMARY.md) | Form focus / screen reader issues related to server side form validation | Normal | none found | Monitor |

@@ -3,7 +3,8 @@
 The consolidated implementation is published in [MR !18007](https://git.drupalcode.org/project/drupal/-/merge_requests/18007).
 
 - Source branch: `3534229-ckeditor-config-buttons`
-- Published commit: `50833b7592fcb0ceee39815724ea9420710e486f`
+- Published commit: `50833b7592fcb0ceee39815724ea9420710e486f` (the tip the Lab tested)
+- Current MR head: `033484e28b3f4c634896a2d2d301e59d887813c3` (2026-11-28, stylelint formatting only; this is the Lab repair below)
 - Drupal issue: [#3534229](https://www.drupal.org/project/drupal/issues/3534229)
 
 The implementation builds on kentr's CSS mask proof of concept in comment #7 and subsequent development and testing in Drupal Core Lab.
@@ -17,7 +18,7 @@ Earlier implementations and their testing evidence are retained for historical c
 | [`branches/3534229-mr-18007.patch`](branches/3534229-mr-18007.patch) | [MR !18007](https://git.drupalcode.org/project/drupal/-/merge_requests/18007), branch `3534229-ckeditor-config-buttons` | `50833b7592` | `c706424d7e` | Consolidated forced-colors fix | 18 |
 | [`branches/3534229-forced-colors-mask.patch`](branches/3534229-forced-colors-mask.patch) | authored in the lab (no merge request), captured from `issue-3534229` on 2026-11-27 with `scripts/capture-patch.mjs`; sha256 c1c969bd33b681a0 | - | 8a7df6cc3e69 | 2026-11-27, "fix: #2778345 Views argument validators …" | 18 |
 
-## Follow-up: stylelint repair for MR !18007 (review finding, not applied upstream)
+## Follow-up: stylelint repair for MR !18007 (applied upstream as `033484e2`)
 
 MR !18007 fails Drupal core's commit checks because of CSS linting. Running the Lab's core lint on the
 MR-identical `3534229-pinned` checkout reproduces it: **35 stylelint errors in 18 files**, 34 auto-fixable. The
@@ -37,9 +38,12 @@ Verification:
 - the imported MR patch `3534229-mr-18007.patch` was not modified; the After checkout was reverted after
   capture and reads `patch-state: verified` against the Lab stack.
 
-This is a proposal for the MR author to apply and push; it has not been pushed to the MR. The other failed CI
-jobs in pipeline 1071935 (PHPUnit Unit 8.6, Nightwatch) were not reproduced in the Lab and are out of scope for
-this CSS repair.
+The MR author applied and pushed this repair on 2026-11-28 as commit `033484e2` ("Issue #3534229: Resolve
+Stylelint formatting violations"), which is now MR !18007's head; the merged-result pipeline 1072137 reports
+success-with-warnings and the issue returned to Needs review. Compared on 2026-11-29, the commit's added and removed
+lines are identical to this patch in all 18 files (0 differences), so the Lab proposal is what landed. The other
+failed CI jobs in pipeline 1071935 (PHPUnit Unit 8.6, Nightwatch) were not reproduced in the Lab and are out of scope
+for this CSS repair.
 
 ## Revision artifacts (Lab rule 17: full patch and interdiff)
 

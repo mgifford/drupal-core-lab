@@ -110,7 +110,29 @@ failures were not reproduced locally.
 The imported MR patch was not modified and the After checkout was reverted to the imported state (`patch-state:
 verified`). The MR author still needs to apply and push it, then re-run the review queue.
 
-**Still outstanding:** pushing the repair to MR !18007 and re-running the review queue; the unrelated failed CI
-jobs (PHPUnit Unit 8.6, Nightwatch) were not reproduced locally; real Windows contrast themes; a human keyboard and
-screen-reader pass. Nothing was posted to drupal.org; MR !18007 has not been reviewed or commented on by this
-session.
+**Still outstanding at that point:** pushing the repair to MR !18007 and re-running the review queue; the unrelated
+failed CI jobs (PHPUnit Unit 8.6, Nightwatch) were not reproduced locally; real Windows contrast themes; a human
+keyboard and screen-reader pass. Nothing was posted to drupal.org; MR !18007 has not been reviewed or commented on by
+this session.
+
+## Update 2026-11-29: the repair was applied upstream
+
+**Upstream now:** issue #3534229 is **Needs review** (status 8, 14 comments); [MR !18007](https://git.drupalcode.org/project/drupal/-/merge_requests/18007)
+head advanced `50833b75` → `033484e2` ("Issue #3534229: Resolve Stylelint formatting violations"), which clears the
+Needs-work status the NRQ bot set. The MR's merged-result pipeline 1072137 reports success-with-warnings and the MR is
+`can_be_merged`. Snapshot: [`STATUS-2026-11-29.md`](STATUS-2026-11-29.md).
+
+**The Lab's repair is what landed:** the upstream commit changes the same 18 CKEditor stylesheets and, compared file
+by file on 2026-11-29, its added and removed lines are identical to
+[`branches/3534229-stylelint-fix.patch`](branches/3534229-stylelint-fix.patch) (18/18 files, 0 differences). This
+resolves the "push the repair" item above. The MR-identical evidence was measured on `50833b75`; `033484e2` changes
+formatting only, so the Before/After conclusions and the current `COVERAGE.md` rows stand.
+
+**Refreshed records:** `status.json` and `intake/` now carry the 14-comment, `033484e2` state, and
+`reports/issues/README.md` lists #3534229 under Needs attention with the "lab tested `50833b75`" re-test note. The
+review threads of MR !18007 still could not be read (GitLab API answered 401), so this note says nothing about
+unresolved review discussions.
+
+**Still outstanding:** the *other* failed jobs in the earlier pipeline (PHPUnit Unit 8.6, Nightwatch) were never
+reproduced, so their cause is unknown; real Windows contrast themes; a person's keyboard and screen-reader pass.
+Nothing was posted to drupal.org by this session.
