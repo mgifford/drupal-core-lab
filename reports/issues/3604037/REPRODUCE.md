@@ -2,77 +2,107 @@
 
 Issue: https://www.drupal.org/project/drupal/issues/3604037
 
-Merge request: !17078, refreshed tip `c3c52b00`
-
-Latest core checked for patch application: `29b0a0b2256e` (2026-11-17)
+Reviewed merge request: !17947, tip `18339ce7ded3f27c42f69a895090da06f82334ac`
 
 Recipe: [`recipes/repro_3604037/`](../../../recipes/repro_3604037/)
 
-Comparison: `3604037-latest`
+Comparison for the November 27 review: `3604037-review-fixes`
 
-## Current patch stacks
+## Current patch stacks (November 27 correction)
 
-- **Before:** `support-fixture-two-required-fields.patch`, then `support-fixture-multiple-vertical-tab-errors.patch`.
-- **After:** `support-fixture-multiple-vertical-tab-errors.patch`, then the lab-authored
-  [`3604037-comment61-current-main.patch`](branches/3604037-comment61-current-main.patch), a port of MR !17078 tip
-  `c3c52b00` onto core `29b0a0b2256e`.
+Both sides use the same core base and the same MR reconstruction, so the only production difference is the correction.
 
-The test-support patches are applied to both sides. The After port includes the MR's second required field. See
-[`BRANCHES.md`](BRANCHES.md) for exact provenance and hashes. The `3604037-pinned` variant remains the historical
-comparison against the original MR patch; use `3604037-latest` to review Comment #61 fixes.
+- **Core base:** `1196ce0d2ef` — verified merge base of the reviewed MR, and the commit the review diffed against.
+- **Before:** `branches/3604037-mr17947-18339ce7.patch` (the reviewed MR, reconstructed).
+- **After:** the same patch, then
+  `branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch` (the correction).
+
+No Lab fixture patch is applied. Both historical `support-fixture-*.patch` files are already inside the MR; applying them
+again conflicts. See [`BRANCHES.md`](BRANCHES.md) for hashes and tree-identity checks.
+
+| Artifact | SHA-256 |
+|---|---|
+| MR reconstruction | `f02b49bcec5b81637c49addd1274e79bd2001670e3958719f884b7bc15366a7e` |
+| Corrective interdiff | `232a78d7b7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b2321b` |
 
 ## Build and run
 
-Patch application was checked with:
+These commands were **not** run in the session that produced the correction; there was no DDEV environment. They are the
+next step.
 
-    node tools/compare/setup.mjs 3604037-latest --check-patches
+    node scripts/doctor.mjs 3604037-review-fixes
+    node tools/compare/setup.mjs 3604037-review-fixes
+    node tools/compare/setup.mjs 3604037-review-fixes --check-patches
+    node scripts/lab-env.mjs start 3604037-review-fixes --browser
 
-Both current patch stacks apply cleanly to core `29b0a0b2256e`. The Before and After DDEV sites are now built and the
-`repro_3604037` recipe and Farsi locale are applied.
+Expect two DDEV projects: `baseline-3604037-review-fixes` and `issue-3604037-review-fixes`, both on core `1196ce0d2ef`, with
+the `repro_3604037` recipe (Article content type, `form_test`) and the Farsi locale.
 
-## Current automated verification
+Then:
 
-The following After tests passed:
+    node tools/playwright/evaluate-3604037.mjs 3604037-review-fixes --modes=tabstates
+    node tools/playwright/evaluate-3604037.mjs 3604037-review-fixes --modes=light,dark,forced,forced-dark
+    node scripts/css-build.mjs 3604037-review-fixes --check
+    node scripts/lint.mjs 3604037-review-fixes
+    node scripts/coverage.mjs 3604037
 
-- `DetailsTest.php`: 1 test, 8 assertions.
-- Core `FormGroupingElementsTest.php`: 6 tests, 50 assertions.
-- Default Admin `FormGroupingElementsTest.php`: 3 tests, 15 assertions.
-- `NodeEditFormTest.php`: 4 tests, 112 assertions.
+The evaluator now accepts `--browser=chromium|firefox|webkit` and `--viewport=WxH`. `--modes=tabstates` records the four
+vertical tab combinations (active or not, contains errors or not) in light, dark, forced colours and forced colours dark,
+plus hover, keyboard focus and pointer-down, and writes patch hashes and the core commits into `results.json`.
 
-`node scripts/lint.mjs 3604037-latest` passed on 20 changed files. The browser evaluation at
-[`playwright/2026-11-17T23-46-32-155Z-evaluate/`](playwright/2026-11-17T23-46-32-155Z-evaluate/)
-checked the registered Before/After pair across light, dark, forced-colours, and RTL scenarios. It reported six light-mode
-hover text contrast checks at 4.17:1 (below 4.5:1); this remains unresolved. Automated evaluation is a draft, not a human
-keyboard or screen-reader review. [COVERAGE.md](COVERAGE.md) shows that the 480px cross-browser matrix remains untested.
+## What to look at in the viewer
 
-To rebuild or start the comparison later:
+1. `/form-test/group-vertical-tabs`: type `bad` in the field of each tab, press Save. Both tabs are marked. In Default
+   Admin, After reads "First group element (contains error)"; Before reads "First group element(contains error)".
+2. The same page: compare an active error tab with an inactive error tab. Both keep the error bar and icon; the active tab
+   is still distinguishable.
+3. `/admin/config/people/accounts`: clear a required field, save, then select a tab without an error. After uses the input
+   border colour for the active tab; Before uses the general border colour. Repeat in dark mode, where the difference is
+   larger (`#999` versus `#43454a`).
+4. `/form_test/details-contains-required-fields`: submit empty. All three sections are marked with their own counts (2, 1, 1).
+   No element other than `details` carries `data-child-error-count`.
+5. Forced colours, narrow width (480 px and 320 px), and `/fa/...` for right-to-left.
 
-    node scripts/doctor.mjs 3604037-latest
-    node tools/compare/setup.mjs 3604037-latest
-    node scripts/lab-env.mjs start 3604037-latest --browser
+## Tests for the correction
 
-Follow the registered steps in the viewer. The main cases are:
+| Test | What it covers | Needs a site |
+|---|---|---|
+| `core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php` | title preservation, counts, no error attributes without errors | No |
+| `core/tests/Drupal/KernelTests/Core/Render/Element/DetailsIndicatorTemplateTest.php` | Stark, Default Admin and Starterkit templates; indicator space; no fallback title | No (SQLite is enough) |
+| `core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php` | tab name after JavaScript; independent error groups | Yes |
+| `core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php` | both Default Admin tab names after JavaScript | Yes |
+| `core/modules/node/tests/src/Functional/NodeEditFormTest.php` | `data-child-error-count="3"` for one invalid date | Yes |
+| `core/modules/system/tests/src/Functional/Form/ElementsVerticalTabsTest.php` | vertical tabs behaviour | Yes |
 
-1. Submit `/form_test/details-contains-required-fields` with required fields empty; close the details section.
-2. Submit `/node/add/article` with a URL alias that has no leading slash; inspect the closed URL alias group.
-3. At a wide viewport, submit `/admin/config/people/accounts` with the required email Subject empty; switch to another tab.
-4. Repeat relevant steps in dark mode, forced colours, narrow width, with JavaScript off, and in right-to-left layout.
+The two database-free tests were run in the correction session against both the reviewed MR and the correction:
 
-Use these tests for automated checks:
+    php vendor/bin/phpunit -c core core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php
+    SIMPLETEST_DB="sqlite://localhost/sites/default/files/.ht.sqlite-test" php vendor/bin/phpunit -c core core/tests/Drupal/KernelTests/Core/Render/Element/DetailsIndicatorTemplateTest.php
 
-- `core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php` (fallback title).
-- `core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php` (group indicators and vertical tabs).
-- `core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php` (theme behavior and multiple error tabs).
-- `core/modules/node/tests/src/Functional/NodeEditFormTest.php` (node form details).
+From the DDEV environment, run the rest with the project's PHPUnit, or with:
 
-Run them through the lab's DDEV setup. The current After results are recorded above.
+    node scripts/try-tests.mjs 3604037-review-fixes core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php
 
-## Current evidence gaps
+## Historical comparisons
 
-- No human keyboard or real screen-reader review; no Firefox/Safari or real Windows forced-colors testing.
-- The 480px cross-browser matrix and zoom/reflow checks are outstanding.
-- The browser evaluator reports six light-mode hover text contrast failures at 4.17:1; their scope and relation to this patch need human review.
-- Historical screenshots, tests, and measurements use an older core and patch; they are not evidence for this port.
-- The GitLab review discussions could not be fetched (HTTP 401); Comment #61 itself was retrieved.
+`3604037-pinned` and `3604037-latest` are kept unchanged.
+
+- `3604037-pinned`: core `c321043bb82d`, original MR snapshot, historical fixture patch.
+- `3604037-latest`: core `29b0a0b2256e`, Lab port of !17078 at `c3c52b00`, two historical fixture patches.
+
+Their patches are imported history. Do not reapply `3604037-comment61-current-main.patch`,
+`3604037-comment61-standalone.patch` or `3604037-comment61-vs-mr17078-c3c52b00.interdiff.patch` to the current MR: those
+changes are already in it.
+
+## Evidence gaps
+
+- No browser, functional-JavaScript, performance or manual evidence for this correction yet.
+- Umami's template cannot be covered by a kernel test; it needs a functional test with the `demo_umami` profile or a manual
+  check.
+- The Umami `StylesheetBytes` value is the pipeline measurement of the reviewed MR, 238 bytes above the projected corrected
+  tree.
+- No human keyboard or real screen-reader review; no real Windows High Contrast; no Firefox or WebKit.
 
 All results remain DRAFT until a person reviews them. Do not post or push without approval.
+
+Generated with the help of an LLM.

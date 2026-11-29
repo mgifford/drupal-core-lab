@@ -4931,6 +4931,152 @@
       "executionEvidence": null
     },
     {
+      "slug": "3604037-review-fixes",
+      "issue": "3604037",
+      "label": "#3604037: November 27 review corrections on the reviewed MR !17947",
+      "description": "Before is the reviewed MR !17947 at 18339ce7de, reconstructed from its verified merge base 1196ce0d2ef. After is the same MR tree plus the corrective interdiff for the November 27 review. Both sides apply the identical MR patch, so the only production-code difference is the correction. The 3604037-pinned comparison still shows the change against pristine core; use this pair to inspect the correction itself.",
+      "issueMeta": {
+        "status": "Needs work",
+        "status_code": 13,
+        "priority": "Major",
+        "category": "Bug report",
+        "changed": "2026-11-18",
+        "comments": 63,
+        "title": "Indicate that grouping elements have child element errors for UX and a11y",
+        "since": "2026-11-23",
+        "tags": [
+          "Accessibility",
+          "wcag331",
+          "Usability",
+          "11.5.0 release priority"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "c3c52b00",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Both sides already mark a grouping element that contains an error. This pair compares the November 27 corrections, not the original change.",
+          "how": "recipe"
+        },
+        {
+          "text": "Open /form-test/group-vertical-tabs in Page. Click \"Second group element\", type bad in its field, click \"First group element\", type bad in its field, then press Save.",
+          "how": "mirror",
+          "lookFor": "Both tabs contain an error. In Default Admin, After reads \"First group element (contains error)\"; Before reads \"First group element(contains error)\" because the separating space sat outside the indicator span."
+        },
+        {
+          "text": "Click the first tab, then compare the active tab that contains an error with the inactive tab that also contains an error.",
+          "how": "each",
+          "lookFor": "Both tabs keep the error bar and the icon. The active tab is still distinguishable, and its border is the darker input border colour in After."
+        },
+        {
+          "text": "Open /admin/config/people/accounts, clear a required field in one tab, press Save, then select a tab that contains no error.",
+          "how": "mirror",
+          "lookFor": "After: the active tab border uses the input border colour (gray-500, #999 in dark mode). Before: the general border colour (gray-200, #43454a in dark mode). The approved change intentionally affects active tabs without errors."
+        },
+        {
+          "text": "Set Colour mode to Dark and repeat the previous step.",
+          "how": "each",
+          "lookFor": "The two border colours differ more clearly in dark mode, and the error colour stays readable."
+        },
+        {
+          "text": "Forced colours: open the forced-colours window, log in on both frames and repeat the two tab steps.",
+          "how": "each",
+          "lookFor": "The error icon and bar stay visible, and the active tab stays distinguishable without colour."
+        },
+        {
+          "text": "Narrow width: set Device width to Mobile (480 px) and repeat the vertical tab step; try 320 px as well.",
+          "how": "each",
+          "lookFor": "The tabs become accordion sections. The error border and the spacing still apply, and the focus outline does not cover the error bar."
+        },
+        {
+          "text": "Right to left: type /fa/form-test/group-vertical-tabs and repeat the tab step.",
+          "how": "each",
+          "lookFor": "The error bar moves to the inline-start (right) edge, and the indicator keeps its separating space."
+        }
+      ],
+      "expected": "After differs from Before only in the November 27 corrections: the approved active-tab border colour, the separating space in the tab name, the removed dead CSS rule, the removed duplicate error border rule, and no fallback title. Group marking, the child error count and the forced-colours icon behaviour are unchanged.",
+      "actual": "Before is the reviewed MR. It reverts the approved active-tab border colour, and its Default Admin tab names run the title and the indicator together because the space sits outside the indicator span. It also keeps a ::after rule that never renders.",
+      "setup": "node tools/compare/setup.mjs 3604037-review-fixes (core 1196ce0d2ef, the reviewed MR patch on both sides, and the corrective interdiff on After).",
+      "observe": [
+        {
+          "label": "The active tab border is the input border colour (After) and the general border colour (Before)",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "An error tab's name reads \"... (contains error)\" with a space (After) and without one (Before)",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "The active tab stays distinguishable when it also contains an error",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "The error icon and bar stay visible in forced colours",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "Anything else looks broken, overlapped or unreadable",
+          "expectBefore": false,
+          "expectAfter": false
+        }
+      ],
+      "checks": [
+        {
+          "label": "Setup reached: a vertical tab contains an error",
+          "probe": "!!document.querySelector('.vertical-tabs__menu-item.error')",
+          "expect": true,
+          "kind": "precondition",
+          "onlyOn": "/form-test/group-vertical-tabs"
+        },
+        {
+          "label": "The tab name separates the title and the indicator with a space",
+          "probe": "/\\S\\s\\(contains error\\)/.test(document.querySelector('.vertical-tabs__menu-item.error .vertical-tabs__menu-link')?.textContent || '')",
+          "expect": true,
+          "kind": "fix",
+          "onlyOn": "/form-test/group-vertical-tabs"
+        },
+        {
+          "label": "The separating space belongs to the indicator span",
+          "probe": "(document.querySelector('.vertical-tabs__menu-item.error .child-error-indicator')?.textContent || '').startsWith(' ')",
+          "expect": true,
+          "kind": "fix",
+          "onlyOn": "/form-test/group-vertical-tabs"
+        },
+        {
+          "label": "The active tab border uses the input border colour",
+          "probe": "getComputedStyle(document.documentElement).getPropertyValue('--vertical-tabs-border-color').trim() === getComputedStyle(document.documentElement).getPropertyValue('--admin-color-border-input').trim()",
+          "expect": true,
+          "kind": "fix",
+          "onlyOn": "/admin/config/people/accounts"
+        },
+        {
+          "label": "The child error count is still exposed on the details element",
+          "probe": "!!document.querySelector('details[data-child-error-count]')",
+          "expect": true,
+          "kind": "precondition",
+          "onlyOn": "/form_test/details-contains-required-fields"
+        }
+      ],
+      "pages": [
+        "/form-test/group-vertical-tabs",
+        "/form_test/details-contains-required-fields",
+        "/admin/config/people/accounts"
+      ],
+      "demo": {
+        "start": "/form-test/group-vertical-tabs"
+      },
+      "executionEvidence": null
+    },
+    {
       "slug": "2847425-pinned",
       "issue": "2847425",
       "label": "#2847425: #states visibility and requirement of managed_file (MR !7305), pinned core",
