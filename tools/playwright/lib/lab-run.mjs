@@ -47,6 +47,7 @@ export function runArgs({ slug: defaultSlug, viewport = '1280x900' } = {}) {
   if (!v) throw new Error(`variant ${slug} not found`);
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const envTag = `${browser}-${scheme}${forced ? '-forced' : ''}${reducedMotion === 'reduce' ? '-reduced' : ''}-${vw}x${vh}`;
+  const direct = argv.includes('--direct');
   const out = path.resolve(opt('out', '') || path.join(labRoot, reportsDir(v), 'playwright', `${stamp}-${envTag}`));
   fs.mkdirSync(out, { recursive: true });
   // Observability is opt-in. --observe adds W3C trace context to same-origin document/XHR/fetch requests and writes a
@@ -54,7 +55,7 @@ export function runArgs({ slug: defaultSlug, viewport = '1280x900' } = {}) {
   const observe = argv.includes('--observe');
   const playwrightTrace = argv.includes('--playwright-trace');
   const runId = observe ? newRunId(v.slug) : null;
-  return { v, slug, browser, scheme, forced, reducedMotion, viewport: { width: vw, height: vh }, envTag, out, observe, playwrightTrace, runId, scenarioId: v.slug };
+  return { v, slug, browser, scheme, forced, reducedMotion, viewport: { width: vw, height: vh }, envTag, out, observe, playwrightTrace, runId, scenarioId: v.slug, direct };
 }
 
 // What each side's patches are, by content (tools/compare/patch-state.mjs). Recorded in every run; a run does not start on a mismatch.
@@ -96,7 +97,8 @@ export async function openSide(run, side) {
   const spec = run.v[side];
   const info = envInfo(spec.env);
   const host = info.hosts.slice().sort((a, b) => a.length - b.length)[0];
-  const base = `https://${host}`;
+  // --direct: bypass the shared router and use the project's own HTTPS port (hosts/DNS not needed).
+  const base = run.baseUrls?.[side] || `https://${host}`;
   const ctx = await run.browser.newContext({ viewport: run.viewport, colorScheme: run.scheme, forcedColors: run.forced ? 'active' : 'none', reducedMotion: run.reducedMotion || 'no-preference', ignoreHTTPSErrors: true });
   await ctx.addInitScript(RECORDER);
   const changes = [];   // changes after input arrive as each action's window ends, from every page of this side
@@ -138,10 +140,26 @@ export async function openSide(run, side) {
   return { page, base, rec, obs };
 }
 
-export const pageContext = (page) => page.evaluate(() => ({
-  path: location.pathname, theme: window.drupalSettings?.labActiveTheme ?? window.drupalSettings?.ajaxPageState?.theme ?? null,
-  lang: document.documentElement.lang || null, dir: document.documentElement.dir || null, title: document.title,
-}));
+export const pageContext = (page) => page.evaluate(() => {
+  // drupalSettings.ajaxPageState.theme exists only when the page has AJAX
+  // elements. Fall back to the theme named by a loaded theme asset, which is a
+  // page-level signal (the configured default theme alone is not).
+  const themeFromAssets = () => {
+    const urls = [...document.querySelectorAll('link[rel="stylesheet"][href], script[src]')].map((e) => e.href || e.src);
+    for (const u of urls) {
+      const m = u.match(/\/themes\/(?:custom|contrib)\/([^/]+)\/|\/themes\/([^/]+)\//);
+      if (m) return m[1] || m[2];
+    }
+    return null;
+  };
+  return {
+    path: location.pathname,
+    theme: window.drupalSettings?.labActiveTheme ?? window.drupalSettings?.ajaxPageState?.theme ?? themeFromAssets(),
+    lang: document.documentElement.lang || null,
+    dir: document.documentElement.dir || null,
+    title: document.title,
+  };
+});
 
 // axe on the page as it is now. The no-argument shape is unchanged for every existing evaluator; the options are the
 // checkpoint-aware extension (component scope, rule lists, best practice, tags) and the compact report still keeps at

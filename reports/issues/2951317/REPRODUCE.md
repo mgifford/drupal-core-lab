@@ -30,3 +30,30 @@ Before: shared fixture only. After: shared fixture, then exact MR patch. No loca
 - `branches/2951317-radios-element-missing-required-attr.patch`: SHA-256 `27550bbdd14990cfe34b3180fe9ccd49472ccb9ab93d4d795b394f0f01d39f28`.
 
 To test newer main, replace the slug with `2951317-latest`. Check applicability first with `node tools/compare/setup.mjs 2951317-latest --check-patches`. Re-fetch an updated MR explicitly with `node scripts/new-issue.mjs 2951317 --branch 2951317-radios-element-missing-required-attr --refresh`, then refresh stacks, regenerate the Coder prompt, and rerun evidence. Previous results may become stale.
+
+## 2026-11-29 extended comparison (new)
+
+The extended comparison uses the same shared Core mirror and two declared variants. All commands run from the Lab root.
+
+```sh
+node tools/compare/setup.mjs 2951317-regression
+node tools/playwright/evaluate-2951317.mjs 2951317-regression
+node tools/compare/setup.mjs 2951317-native-validation
+node tools/playwright/evaluate-2951317.mjs 2951317-native-validation
+```
+
+- `2951317-regression` is Before = fixture v3, After = fixture v3 + `branches/2951317-mr-c76e9244.patch`, both on
+  Core `29b0a0b22`. It keeps `novalidate` (the Drupal default).
+- `2951317-native-validation` is the minimal native form with `enable_html5_validation` on for both sides
+  (`repro_2951317_native`). It is a separate declared comparison, not a change to the main one.
+- If the shared DDEV router or `/etc/hosts` is unavailable, add `--direct` to the evaluator. It reads each project's own
+  HTTPS port from `ddev describe` and serves the same site without the hostname. The default remains
+  `https://<hostname>`.
+- The corrective experiment is `2951317-corrected` (Before: the MR-only `issue-2951317-regression`; After: the same plus
+  `branches/2951317-foreign-custom-validity-guard.patch`). Build it with `node tools/compare/setup.mjs 2951317-corrected`
+  and run `node tools/playwright/evaluate-2951317.mjs 2951317-corrected`. The result is in
+  `playwright/2026-11-29T11-09-00-543Z-chromium-light-1280x900/`. Run the proposed test with
+  `node scripts/try-tests.mjs 2951317-corrected reports/issues/2951317/tests-proposal/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesForeignValidityTest.php`;
+  the recorded result is `tests-proposal/TRY-TESTS.md`.
+- The fixture is test-only and must never be deployed. The main comparison's After side is the unmodified MR; do not
+  fold the guard into it.
