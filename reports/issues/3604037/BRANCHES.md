@@ -76,8 +76,8 @@ of MR !17947 at `18339ce7ded3f27c42f69a895090da06f82334ac`. They do not replace 
 | Patch | Taken from | Applies to | SHA-256 |
 |---|---|---|---|
 | [`branches/3604037-mr17947-18339ce7.patch`](branches/3604037-mr17947-18339ce7.patch) | `git diff 1196ce0d2ef 18339ce7de` | core `1196ce0d2ef` | `f02b49bcec5b81637c49addd1274e79bd2001670e3958719f884b7bc15366a7e` |
-| [`branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch`](branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch) | `git diff 18339ce7de c3ff0043cf` | the reviewed MR tree | `232a78d7b7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b232b1` |
-| [`branches/3604037-nov27-standalone-vs-1196ce0d.patch`](branches/3604037-nov27-standalone-vs-1196ce0d.patch) | `git diff 1196ce0d2ef c3ff0043cf` | core `1196ce0d2ef` | `3130e0792741dae7fe4bf847264ca279f643412ca2997cc2dc32de1025ec4413` |
+| [`branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch`](branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch) | `git diff 18339ce7de 39cde2b1` | the reviewed MR tree | `54279c8a603162a9f9ce472c77fa28c5f60155f7e307ebe947a5203f0eb6f67e` |
+| [`branches/3604037-nov27-standalone-vs-1196ce0d.patch`](branches/3604037-nov27-standalone-vs-1196ce0d.patch) | `git diff 1196ce0d2ef 39cde2b1` | core `1196ce0d2ef` | `e39ad04046a82247bac13309f08f747bd0e432f9eb7e26440f464d819bd5f1a3` |
 
 The first patch is the reviewed MR reconstructed from its verified merge base. The registered `3604037-review-fixes`
 comparison applies it to both sides and the interdiff to After only, so the only production difference is the correction.
@@ -90,8 +90,8 @@ the MR's own 20-file change. The review compared the MR against `1196ce0d2ef`; t
 | Stack | Resulting tree | Expected | Verdict |
 |---|---|---|---|
 | `1196ce0d2ef` + MR reconstruction | `2909b874376103458c0821041ed5499df37d9019` | reviewed MR tree | MATCH |
-| `1196ce0d2ef` + standalone patch | `e15075bea046f9e38dccce0df24749a0bcac6290` | candidate tree | MATCH |
-| `18339ce7de` + interdiff | `e15075bea046f9e38dccce0df24749a0bcac6290` | candidate tree | MATCH |
+| `1196ce0d2ef` + standalone patch | `abd8943c92f84bd1373cdd50048e281c24e2dde7` | candidate tree | MATCH |
+| `18339ce7de` + interdiff | `abd8943c92f84bd1373cdd50048e281c24e2dde7` | candidate tree | MATCH |
 
 Checks were made with isolated `GIT_INDEX_FILE` indexes (`read-tree`, `apply --cached`, `write-tree`), not by comparing patch
 text. `git diff --check` on the corrected range reports no whitespace errors.

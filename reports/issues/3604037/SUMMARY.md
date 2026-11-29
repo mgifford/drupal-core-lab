@@ -2,7 +2,7 @@
 
 Last updated: 2026-11-28.
 
-**Corrective interdiff prepared; independent review, CI and browser verification remain outstanding.**
+**Corrective interdiff prepared and verified in a browser and with functional tests. Independent review, CI and manual accessibility verification remain outstanding.**
 
 - Issue: [#3604037](https://www.drupal.org/project/drupal/issues/3604037)
 - Current contribution: [MR !17947](https://git.drupalcode.org/project/drupal/-/merge_requests/17947)
@@ -10,6 +10,7 @@ Last updated: 2026-11-28.
 - [Published contribution branch](https://git.drupalcode.org/issue/drupal-3604037/-/tree/3604037-grouping-errors-review-fixes)
 - [November 27 review](https://www.drupal.org/files/issues/2026-11-27/2026-11-27-12-30-summary.md)
 - [Response to the November 27 review](REVIEW-2026-11-27-RESPONSE.md)
+- [Verification run, 2026-11-29](VERIFICATION-2026-11-29.md)
 
 ## Problem
 
@@ -101,13 +102,13 @@ prevent publication of the updated contribution branch.
 |---|---|
 | Core merge base | `1196ce0d2ef2c48aa0a6b77d7433f74fa9a00833` (verified merge base, not assumed) |
 | Reviewed MR tree | `2909b874376103458c0821041ed5499df37d9019` |
-| Corrected tree | `e15075bea046f9e38dccce0df24749a0bcac6290` |
+| Corrected tree | `abd8943c92f84bd1373cdd50048e281c24e2dde7` |
 | Corrective interdiff | [3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch](branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch) |
-| Interdiff SHA-256 | `232a78d7b7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b232b1` |
+| Interdiff SHA-256 | `54279c8a603162a9f9ce472c77fa28c5f60155f7e307ebe947a5203f0eb6f67e` |
 | Standalone patch from the merge base | [3604037-nov27-standalone-vs-1196ce0d.patch](branches/3604037-nov27-standalone-vs-1196ce0d.patch) |
-| Standalone SHA-256 | `3130e0792741dae7fe4bf847264ca279f643412ca2997cc2dc32de1025ec4413` |
+| Standalone SHA-256 | `e39ad04046a82247bac13309f08f747bd0e432f9eb7e26440f464d819bd5f1a3` |
 | Registered comparison | `3604037-review-fixes` |
-| Files changed by the interdiff | 20 (409 insertions, 57 deletions) |
+| Files changed by the interdiff | 20 (408 insertions, 57 deletions) |
 
 Patch stacks for the registered comparison, applied to core `1196ce0d2ef`:
 
@@ -119,7 +120,24 @@ not applied: both changes are already inside the MR, and applying them again con
 
 ## Automated testing evidence
 
-### November 27/28 (this correction)
+### November 29 (this correction, in a browser and with functional tests)
+
+Built the registered pair (`baseline-3604037-review-fixes`, `issue-3604037-review-fixes`) on core `1196ce0d2ef` and ran the
+browser evaluator and the functional tests. Full results: [VERIFICATION-2026-11-29.md](VERIFICATION-2026-11-29.md).
+
+| Check | After | Reviewed MR |
+|---|---|---|
+| Active tab border, light / dark | `#8e929c` / `#999` (input border) | `#d4d4d8` / `#43454a` (general border) |
+| Tab name, Default Admin | `Second group element (contains error)` | `Second group element(contains error)` |
+| `FormGroupingElementsTest::testVerticalTabValidationVisibility` | pass, 10 assertions | fail on the missing space |
+| Default Admin `FormGroupingElementsTest` indicator test | pass, 11 assertions | fail |
+| New independent-error-groups test | pass, 10 assertions | n/a (introduced by the correction) |
+| `NodeEditFormTest` | pass, 4 tests, 112 assertions | not run |
+| `ElementsVerticalTabsTest` | pass, 3 tests, 23 assertions | not run |
+| Hover contrast `4.17:1` rows | present, identical to Before | present |
+| Browser run errors | 0 | 0 |
+
+### November 27/28 (this correction, no DDEV)
 
 Run without DDEV, on the host, in `envs/3604037-review`:
 
@@ -130,8 +148,8 @@ Run without DDEV, on the host, in `envs/3604037-review`:
 
 Logs are in [phpunit/](phpunit/) (`2026-11-27-nov27-*`). Code checks: [lint/2026-11-27-3604037-review-fixes.md](lint/2026-11-27-3604037-review-fixes.md).
 
-Not run: every Functional and FunctionalJavascript test, the Umami performance test, and every browser or forced-colours
-check. There is no DDEV environment for this variant.
+Not run in that step: the Functional and FunctionalJavascript tests, the Umami performance test and every browser check.
+They were run on November 29, above.
 
 ### November 17 (historical, older implementation)
 
@@ -203,9 +221,9 @@ those fixture changes, so no Lab fixture patch is applied.
 
 ## Remaining verification
 
-- Build and run the registered `3604037-review-fixes` comparison in a browser, including the four vertical tab combinations.
-- Run the Functional and FunctionalJavascript tests, including the new tab-name assertions.
 - Measure the Umami `umamiNodeAddEditor` stylesheet bytes on the corrected tree.
+- Re-run the complete `FormGroupingElementsTest` file in one pass; one earlier attempt hit a Selenium session error.
+- Narrow (480 px and 320 px) and `/fa/` right-to-left browser runs; the tab-state run used 1000x900 only.
 - Confirm the accessible name in a browser and with VoiceOver or NVDA.
 - Real Windows High Contrast testing.
 - Firefox and Safari verification.

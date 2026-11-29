@@ -1,8 +1,9 @@
 # Evidence: issue 3604037 (Indicate that grouping elements have child element errors)
 
-Status: **DRAFT.** The November 27 correction was built and checked with tests that need no database, code checks and a CSS
-build. No DDEV environment was created in this session, so browser, FunctionalJavascript, performance and manual evidence
-is missing. Historical runs below do not verify the current candidate.
+Status: **DRAFT.** The November 27 correction was verified with database-free tests, code checks, a CSS build, a browser
+evaluation of the four vertical tab states, and Functional and FunctionalJavascript tests. The Umami performance test,
+narrow and RTL browser runs, real screen readers and real Windows High Contrast are still missing. Historical runs below do
+not verify the current candidate.
 
 ## Identity of the November 27 candidate
 
@@ -12,12 +13,12 @@ is missing. Historical runs below do not verify the current candidate.
 | Reviewed MR | !17947, tip `18339ce7ded3f27c42f69a895090da06f82334ac` |
 | Reviewed MR tree | `2909b874376103458c0821041ed5499df37d9019` |
 | Core merge base (verified) | `1196ce0d2ef2c48aa0a6b77d7433f74fa9a00833` |
-| Candidate commit | `c3ff0043cf8465cdd526911e7760877015492370` |
-| Candidate tree | `e15075bea046f9e38dccce0df24749a0bcac6290` |
+| Candidate commit | `39cde2b11cb7b662b9effe19cff9869608963ee5` |
+| Candidate tree | `abd8943c92f84bd1373cdd50048e281c24e2dde7` |
 | Local branch | `review/3604037-nov27-fixes` (worktree `envs/3604037-review`) |
 | MR reconstruction patch | `branches/3604037-mr17947-18339ce7.patch`, SHA-256 `f02b49bcec5b81637c49addd1274e79bd2001670e3958719f884b7bc15366a7e` |
-| Corrective interdiff (primary) | `branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch`, SHA-256 `232a78d7b7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b232b1` |
-| Standalone patch from the merge base | `branches/3604037-nov27-standalone-vs-1196ce0d.patch`, SHA-256 `3130e0792741dae7fe4bf847264ca279f643412ca2997cc2dc32de1025ec4413` |
+| Corrective interdiff (primary) | `branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch`, SHA-256 `54279c8a603162a9f9ce472c77fa28c5f60155f7e307ebe947a5203f0eb6f67e` |
+| Standalone patch from the merge base | `branches/3604037-nov27-standalone-vs-1196ce0d.patch`, SHA-256 `e39ad04046a82247bac13309f08f747bd0e432f9eb7e26440f464d819bd5f1a3` |
 | Fixture patches applied | none: both historical fixture patches are already in the MR |
 
 The merge base was verified, not assumed: `1196ce0d2ef` is a direct parent of the reviewed merge commit, so the reviewed MR
@@ -28,10 +29,10 @@ tree is exactly `1196ce0d2ef` plus the MR patch.
 | Stack | Result | Expected | Verdict |
 |---|---|---|---|
 | `1196ce0d2ef` + MR reconstruction patch | `2909b874376103458c0821041ed5499df37d9019` | reviewed MR tree | MATCH |
-| `1196ce0d2ef` + standalone patch | `e15075bea046f9e38dccce0df24749a0bcac6290` | candidate tree | MATCH |
-| `18339ce7de` + corrective interdiff | `e15075bea046f9e38dccce0df24749a0bcac6290` | candidate tree | MATCH |
+| `1196ce0d2ef` + standalone patch | `abd8943c92f84bd1373cdd50048e281c24e2dde7` | candidate tree | MATCH |
+| `18339ce7de` + corrective interdiff | `abd8943c92f84bd1373cdd50048e281c24e2dde7` | candidate tree | MATCH |
 
-`git diff --check 18339ce7de..c3ff0043cf` reports no whitespace errors. The interdiff applies cleanly to the reviewed MR.
+`git diff --check 18339ce7de..39cde2b1` reports no whitespace errors. The interdiff applies cleanly to the reviewed MR.
 
 ### Fixture equivalence
 
@@ -74,6 +75,28 @@ template was used (core's template has no `.details-wrapper`, the three overridi
 false pass in the first draft, where Umami was silently rendering with Stark. Umami was removed from the matrix rather than
 left as a false pass; it needs a functional test with the `demo_umami` profile.
 
+## November 29 browser and functional verification
+
+The registered pair was built on core `1196ce0d2ef` — Before is the reviewed MR, After is the same MR plus the corrective
+interdiff. Details and limitations: [VERIFICATION-2026-11-29.md](VERIFICATION-2026-11-29.md).
+
+| Check | Result |
+|---|---|
+| Four vertical tab states (active x contains errors), light, dark, forced light, forced dark | captured; 0 run errors; `playwright/2026-11-29T11-54-53-802Z-evaluate/` |
+| Active tab border | Before `#d4d4d8` / `#43454a`; After `#8e929c` / `#999` (the input border colour) |
+| Error tab name | Before `Second group element(contains error)`; After `Second group element (contains error)` |
+| Details, tabs, accordion and narrow layouts in four colour modes | 0 measurement errors; `playwright/2026-11-29T12-34-19-642Z-evaluate/` |
+| Hover contrast, marked versus unmarked summary | identical before and after; 4.17:1 against 4.79:1; `hover-contrast/2026-11-29T14-10-58-418Z/` |
+| Core `FormGroupingElementsTest::testVerticalTabValidationVisibility` | After pass (10 assertions); reviewed MR fails on the missing space |
+| Core `FormGroupingElementsTest::testVerticalTabErrorGroupsAreIndependent` (new) | After pass (10 assertions) |
+| Default Admin `FormGroupingElementsTest::testVerticalTabsIndicateTabChildErrors` | After pass (11 assertions); reviewed MR fails |
+| `NodeEditFormTest` | After pass, 4 tests, 112 assertions |
+| `ElementsVerticalTabsTest` | After pass, 3 tests, 23 assertions |
+
+The Before-side failures were produced by copying the After test files into the Before checkout, running the two methods,
+then restoring those files from the reviewed MR commit; the Before checkout then held exactly the MR's 18 modified and 2
+added files and nothing else.
+
 ## Performance baseline
 
 `umamiNodeAddEditor.yml` now says `StylesheetBytes: 931549`, the value measured in pipeline 1068160 for the reviewed MR.
@@ -103,11 +126,9 @@ Historical measurements, screenshots, test logs and lint results are linked from
 
 ## Not verified for the current candidate
 
-- Every browser check: the four vertical tab combinations, light, dark, forced colours and RTL. No site exists for this
-  variant.
-- Browser-computed accessible names, and the whole manual keyboard pass.
-- `FormGroupingElementsTest` (Core and Default Admin), `NodeEditFormTest` and `ElementsVerticalTabsTest`. The new JavaScript
-  assertions in those files were written but not executed.
+- The whole manual keyboard pass, and browser-computed accessible names read with a screen reader.
+- The complete `FormGroupingElementsTest` file in one pass: one earlier attempt hit a Selenium `InvalidSessionID`.
+- Narrow (480 px, 320 px) and `/fa/` right-to-left browser runs; the tab-state run used 1000x900 only.
 - The Umami performance measurement on the corrected tree.
 - Real VoiceOver, NVDA or JAWS testing; real Windows High Contrast testing.
 - Firefox and WebKit.

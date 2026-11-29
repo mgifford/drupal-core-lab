@@ -11,10 +11,11 @@ indicator span in every core details template, including Umami and Starterkit. I
 calculates `child_error_count` once in `FormPreprocess` from `#children_errors`, and sets the Umami stylesheet baseline to
 `931549`, the value pipeline 1068160 measured.
 
-`DetailsTest` and a new kernel template test fail on `18339ce7de` and pass with the interdiff. The interdiff and the review
-response are attached.
+`DetailsTest`, a new kernel template test and the functional tests pass with the interdiff. The new tab-name assertions fail
+on `18339ce7de`. In a browser the active tab border changes from `#d4d4d8` to `#8e929c` in light mode, and from `#43454a`
+to `#999` in dark mode. Tab names gain the missing space.
 
-Functional JavaScript tests, the Umami performance test, and browser checks were not run locally. Keyboard, screen reader,
-real Windows High Contrast and the performance measurement still need a person.
+The Umami performance measurement, 480 px and right-to-left runs, keyboard, screen reader and real Windows High Contrast
+still need a person.
 
 Generated with the help of an LLM.
