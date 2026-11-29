@@ -8,7 +8,7 @@ something changed. "Lab tested" is the merge request commit in the issue's `BRAN
 an issue is archived: [docs/ISSUE-LIFECYCLE.md](../../docs/ISSUE-LIFECYCLE.md). To start a new issue:
 `node scripts/new-issue.mjs <nid> --branch <fork-branch>` ([docs/NEW-ISSUE.md](../../docs/NEW-ISSUE.md)).
 
-## Needs attention (22)
+## Needs attention (23)
 
 Something changed upstream, or a reviewable change is ready; act on these first.
 
@@ -22,6 +22,7 @@ Something changed upstream, or a reviewable change is ready; act on these first.
 | [3207233](3207233/SUMMARY.md) | Improve the visual indication of the active workspace in the Workspaces listing… | Needs review, updated 2026-10-16 | !17464 opened at `278ea9ee` | no MR commit recorded ([how](3207233/REPRODUCE.md)) | Test MR !17464 (at 278ea9ee): BRANCHES.md records no MR commit the lab tested |
 | [3273806](3273806/SUMMARY.md) | WCAG color constrast fails on toolbar direction icon | Closed (duplicate), updated 2026-10-15 | none found | no MR commit recorded | Closed (duplicate): archive (node scripts/issue-archive.mjs 3273806) |
 | [3370946](3370946/SUMMARY.md) | Page title should contextualize the local navigation | Needs work, updated 2026-08-24 | !4479 opened at `1ff37e70` | no MR commit recorded ([how](3370946/REPRODUCE.md)) | Test MR !4479 (at 1ff37e70): BRANCHES.md records no MR commit the lab tested |
+| [3534229](3534229/SUMMARY.md) | CKEditor config buttons not working in forced-colors mode | Needs review, updated 2026-11-28 | !18007 opened at `033484e2` | `50833b75` ([how](3534229/REPRODUCE.md)) | Re-test: MR !18007 is at 033484e2; the lab tested 50833b75 |
 | [3587661](3587661/SUMMARY.md) | Missing labels in "Limited files with a single pre-existing value (required)… | Needs work, updated 2026-11-12 | !16335 opened at `3ec7eefd` | no MR commit recorded ([how](3587661/REPRODUCE.md)) | Test MR !16335 (at 3ec7eefd): BRANCHES.md records no MR commit the lab tested |
 | [3593502](3593502/SUMMARY.md) | Introduce a new Menu UI to resolve memory issues and improve user experience | Needs work, updated 2026-10-18 | !15975 opened at `0a887245` | `6d566c31` ([how](3593502/REPRODUCE.md)) | Re-test: MR !15975 is at 0a887245; the lab tested 6d566c31 |
 | [3603162](3603162/SUMMARY.md) | Consolidate and cleanup media - icons, SVGs and others | Needs review, updated null | !17967 null at `null` | `d4728a2a` ([how](3603162/REPRODUCE.md)) | Re-test: MR metadata incomplete; refresh issue status |
@@ -37,7 +38,7 @@ Something changed upstream, or a reviewable change is ready; act on these first.
 | [3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions (Remove)… | Reviewed & tested by the community, updated 2026-11-27 | !17622 opened at `090a74cd` | `090a74cd` ([how](3630425/REPRODUCE.md)) | RTBC: one final run on current core main |
 | [3637339](3637339/SUMMARY.md) | Skip to main content link is not using the selected focus color in light and… | Needs review, updated 2026-11-24 | !17818 opened at `3a86954d` | `8c4a0e70` ([how](3637339/REPRODUCE.md)) | Re-test: MR !17818 is at 3a86954d; the lab tested 8c4a0e70 |
 
-## Waiting (22)
+## Waiting (21)
 
 Nothing for the lab to do until the issue moves.
 
@@ -53,7 +54,6 @@ Nothing for the lab to do until the issue moves.
 | [3415961](3415961/SUMMARY.md) | [drupalMedia] Using the Insert Media button causes the window to scroll to the… | Needs work, updated 2026-10-14 | !12348 opened at `2dfd37b4` | `2dfd37b4` ([how](3415961/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3419891](3419891/SUMMARY.md) | Increase size of alternative text field in Image dialog | Needs work, updated 2026-10-16 | !16984 opened at `1931822c` | `1931822c` ([how](3419891/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3426468](3426468/SUMMARY.md) | Make the active menu item visually stand out more | Needs work, updated 2026-11-23 | !8446 opened at `da537706` | `da537706` ([how](3426468/REPRODUCE.md)) | Needs work: waiting on the MR |
-| [3534229](3534229/SUMMARY.md) | CKEditor config buttons not working in forced-colors mode | Active, updated 2026-11-28 | !18007 opened at `50833b75` | `50833b75` ([how](3534229/REPRODUCE.md)) | Active |
 | [3587680](3587680/SUMMARY.md) | empty-heading: Ensure headings have discernible text | Active, updated 2026-08-07 | none found | no MR commit recorded ([how](3587680/REPRODUCE.md)) | Active; no MR found |
 | [3593539](3593539/SUMMARY.md) | [PP-1] Replace compact mode link with a switch to improve accessibility | Postponed, updated 2026-08-20 | none found | no MR commit recorded ([how](3593539/REPRODUCE.md)) | Postponed; no MR found |
 | [3614293](3614293/SUMMARY.md) | Automated Form Validation Accessibility Testing | Active, updated 2026-08-06 | none found | no MR commit recorded ([how](3614293/REPRODUCE.md)) | Active; no MR found |
