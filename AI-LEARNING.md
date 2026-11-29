@@ -601,3 +601,31 @@ Built the "evaluate the state the person reached, not just the page load" capabi
 - **Scope the claim to what was verified.** The checkpoint work has live Before/After evidence for five states and ten
   negative controls, but no person and no real screen reader ever reviewed it. Every manual checklist item is
   `not-run`; the image-dialog state was not reached. Write that in the PR, the report and the final message.
+
+## 2026-11-28/29: #3630425 RTBC refresh — the index is a cache
+
+- **The index lags because `status.json` lags.** #3630425 went RTBC with MR !17622 on 2026-11-27, but the index still
+  said Needs work / !17421 because the snapshot was from 2026-11-02. `issue-status.mjs 3630425 --write` read !17622 from
+  BRANCHES.md and moved README/FOCUS to RTBC, leaving !17421 as `otherMrs`. Check `since` first.
+- **`git diff` on a shared checkout's old branch is not a change set.** Files tracked on main and untracked here show as
+  deletions, so a seven-file change read as 103 files / 10,632 deletions. Build the commit in a worktree from
+  `origin/main` (compare with `git archive origin/main <paths>` + `diff -r`), never from the branch that happens to be
+  checked out.
+- **Hand-editing a generated index from the old base silently reverts other sessions' rows.** A targeted FOCUS edit
+  dropped #2847425, #3534229, #3636987, #3466040 and #3545814. Regenerating in the worktree gave a 12-line FOCUS diff
+  (one move, two counts) and a 1-line README diff.
+- **One `status.json` feeds README, FOCUS and `cloud/variants.json`.** Refresh the snapshot, then run `build-cloud.mjs`;
+  selftest's `cloud/ up to date` is the check that catches it.
+- **Classify a local `ready-to-push` failure before believing it.** All three here were environmental: missing deps in
+  the worktree (`deps.mjs link` refuses when lockfiles differ; `npm ci --cache /tmp/...` works), a root-owned shared npm
+  cache (use a private `--cache`, not `sudo chown`), and `@playwright/mcp` 0.0.84 vs main's 0.0.86 assertion, which CI
+  skips because browsers are not downloaded. CI was green; the version assertion still deserves its own fix.
+- **`node.status` is "published", not the queue state.** Use `node.field_issue_status` (14 = RTBC); `.status` read "1"
+  and briefly looked like "Active".
+- **A fork's `main` is invisible to branch-name MR discovery.** !17622's source branch is `issue/drupal-3630425:main`, so
+  `issue-intake fetch` names !17421 and 401s on its discussions. `status.json` reads BRANCHES.md first, so the index is
+  right and the brief is not. Teach intake the BRANCHES.md MR, as `fetchStatus` already does.
+- **"CI passes" can mean "passed with warnings".** The head pipeline was `success` while two `allow_failure` PHP 8.6
+  Unit jobs failed and the test-only job stayed manual. Name the jobs.
+- **GitLab review threads are still unreadable.** API 401 and a "Client Challenge" page even in headless Chromium;
+  "discussions addressed" is a person's check, not the lab's.
