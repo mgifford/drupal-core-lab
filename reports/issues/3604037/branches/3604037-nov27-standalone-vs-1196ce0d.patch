@@ -205,10 +205,10 @@ index 0a8a0d6032..ecbcffefa2 100644
    <div class="details-wrapper">
      {% if errors %}
 diff --git a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php
-index a5239d3bc3..ca355aca02 100644
+index a5239d3bc3..76a9f60f27 100644
 --- a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php
 +++ b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php
-@@ -165,6 +165,81 @@ public function testVerticalTabValidationVisibility(): void {
+@@ -165,6 +165,80 @@ public function testVerticalTabValidationVisibility(): void {
  
      // Confirm the tab containing the field with error is open.
      $this->assertNotNull($assert_session->waitForElementVisible('css', '[name="element_2"].error'));
@@ -233,8 +233,7 @@ index a5239d3bc3..ca355aca02 100644
 +    // The tab has no aria-label, so its accessible name is its text: the title,
 +    // one space, then the indicator.
 +    $tab_name = $this->getSession()->evaluateScript(<<<'JS'
-+const item = document.querySelector('.vertical-tabs__menu-item.error');
-+return item.querySelector('a').textContent.replace(/\s+/g, ' ').trim();
++return document.querySelector('.vertical-tabs__menu-item.error a').textContent.replace('(active tab)', '').replace(/\s+/g, ' ').trim();
 +JS);
 +    $this->assertSame('Second group element (contains error)', $tab_name);
 +  }
@@ -290,7 +289,7 @@ index a5239d3bc3..ca355aca02 100644
    }
  
    /**
-@@ -198,6 +273,23 @@ public function testDetailsContainsRequiredTextfield(): void {
+@@ -198,6 +272,23 @@ public function testDetailsContainsRequiredTextfield(): void {
      $this->assertTrue($textfield->isVisible(), 'Text field is visible');
      $this->assertTrue($textarea->isVisible(), 'Text area field is visible');
      $this->assertTrue($select->isVisible(), 'Select field is visible');
@@ -1198,7 +1197,7 @@ index 32602ecc96..519fc758e0 100644
    <div{{ content_attributes.addClass(content_wrapper_classes) }}>
 diff --git a/core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php b/core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php
 new file mode 100644
-index 0000000000..afca48dd11
+index 0000000000..e1e667b0cc
 --- /dev/null
 +++ b/core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php
 @@ -0,0 +1,138 @@
@@ -1320,7 +1319,7 @@ index 0000000000..afca48dd11
 +    // to belong to the indicator: vertical-tabs.js copies the first child node
 +    // only, then moves the span into the tab.
 +    $tab_names = $this->getSession()->evaluateScript(<<<'JS'
-+return Array.from(document.querySelectorAll('.vertical-tabs__menu-item.error a')).map((link) => link.textContent.replace(/\s+/g, ' ').trim());
++return Array.from(document.querySelectorAll('.vertical-tabs__menu-item.error a')).map((link) => link.textContent.replace('(active tab)', '').replace(/\s+/g, ' ').trim());
 +JS);
 +    $this->assertSame(['First group element (contains error)', 'Second group element (contains error)'], $tab_names);
 +  }

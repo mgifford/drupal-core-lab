@@ -23,7 +23,7 @@ again conflicts. See [`BRANCHES.md`](BRANCHES.md) for hashes and tree-identity c
 | Artifact | SHA-256 |
 |---|---|
 | MR reconstruction | `f02b49bcec5b81637c49addd1274e79bd2001670e3958719f884b7bc15366a7e` |
-| Corrective interdiff | `232a78d7b7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b2321b` |
+| Corrective interdiff | `54279c8ab7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b2321b` |
 
 ## Build and run
 
