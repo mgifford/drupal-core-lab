@@ -14,7 +14,7 @@ provenance in [BRANCHES.md](BRANCHES.md), results in [EVIDENCE.md](EVIDENCE.md),
 |---|---|
 | Issue | https://www.drupal.org/project/drupal/issues/2848307 — **Needs review**, 32 comments |
 | Current MR | [!17981](https://git.drupalcode.org/project/drupal/-/merge_requests/17981), opened 2026-11-26 by `mgifford`, not draft, mergeable |
-| Head / base | `6b32368ac0db` / `7208feae113` |
+| Head / base | `6b32368ac0db` / `d559a2ede5` (core main, 2026-11-30) |
 | CI | pipeline `1070185` **success** on the merge result; two allowed PHP 8.6 unit failures in unrelated classes |
 | Review threads | none (only the Tugboat preview note) |
 | Earlier MR | !16355 — conflicting, pipeline failed, branch hidden; superseded by !17981 |
@@ -45,7 +45,10 @@ the real table ID. The earlier whole-form recursive renderer is removed.
 - **Fresh local run on `7208feae` (2026-11-30)**: pair `2848307-mr17981` built; PHPUnit on the exact
   `.diff` — IFE **28/147**, uninstall **3/90**, tableselect **9/30** + **2/19**, uninstall filter
   **1/8**, all OK. Same numbers as November, now observed on the MR's own base.
-- **CI**: green as above; [pipeline](https://git.drupalcode.org/project/drupal/-/pipelines/1070185).
+- **Updated to current main (2026-12-01)**: base `d559a2ed`; IFE **32/163**, functional **15/37**,
+  uninstall **3/90**, tableselect **9/30** and **2/19**. The two fixture scenarios now live in
+  `form_test`, so the functional test covers them.
+- **CI**: pipeline `1070185` was green on the previous base; it reruns after the MR is updated.
 
 ## Outstanding
 
