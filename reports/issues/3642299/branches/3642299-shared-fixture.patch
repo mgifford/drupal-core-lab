@@ -1,0 +1,1508 @@
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/js/custom-validity.js b/core/modules/system/tests/modules/lab_radios_3642299/js/custom-validity.js
+new file mode 100644
+index 0000000000000000000000000000000000000000..f40c9c90deffe59fbfd8040698823b0bb7d30b21
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/js/custom-validity.js
+@@ -0,0 +1,22 @@
++/**
++ * @file
++ * Test support for #3642299: constraint validation messages the fixture owns.
++ *
++ * This is deliberately not production behaviour. It sets a custom validity
++ * message on radio inputs carrying data-lab-custom-validity, so a run can see
++ * whether a required-state handler leaves a message it does not own alone.
++ */
++
++((Drupal, once) => {
++  Drupal.behaviors.labRadios3642299CustomValidity = {
++    attach(context) {
++      once(
++        'lab-radios-3642299-custom-validity',
++        'input[type="radio"][data-lab-custom-validity]',
++        context,
++      ).forEach((input) => {
++        input.setCustomValidity(input.dataset.labCustomValidity);
++      });
++    },
++  };
++})(Drupal, once);
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.info.yml b/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.info.yml
+new file mode 100644
+index 0000000000000000000000000000000000000000..e1d6e5e193499af22305bcf8daf4d6cb427de932
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.info.yml
+@@ -0,0 +1,5 @@
++name: 'Lab radios 3642299'
++type: module
++description: 'Shared radio-group fixture for #3642299: scenario pages for static, dynamic, isolation, validation, AJAX, semantics, error, keyboard and presentation investigation. Test environments only; no production code lives here.'
++package: Testing
++core_version_requirement: ^11 || ^12
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.libraries.yml b/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.libraries.yml
+new file mode 100644
+index 0000000000000000000000000000000000000000..8bd1f41e3988ffa3cc7ee0b777a8be5278efc3cf
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.libraries.yml
+@@ -0,0 +1,6 @@
++custom_validity:
++  js:
++    js/custom-validity.js: {}
++  dependencies:
++    - core/drupal
++    - core/once
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.routing.yml b/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.routing.yml
+new file mode 100644
+index 0000000000000000000000000000000000000000..688d0e9837acfc2f8956fbf5b9ee910ad3f2811c
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/lab_radios_3642299.routing.yml
+@@ -0,0 +1,129 @@
++lab_radios_3642299.index:
++  path: '/admin/config/development/lab-radios-3642299'
++  defaults:
++    _controller: '\Drupal\lab_radios_3642299\Controller\IndexController::page'
++    _title: 'Radio group investigation (#3642299)'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.static:
++  path: '/admin/config/development/lab-radios-3642299/static'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\StaticForm'
++    _title: 'Radio groups: static groups'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.values:
++  path: '/admin/config/development/lab-radios-3642299/values'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\ValuesForm'
++    _title: 'Radio groups: option values'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.states:
++  path: '/admin/config/development/lab-radios-3642299/states'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\DynamicStatesForm'
++    _title: 'Radio groups: conditional required states'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.isolation:
++  path: '/admin/config/development/lab-radios-3642299/isolation'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\IsolationForm'
++    _title: 'Radio groups: independent and nested groups'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.validation:
++  path: '/admin/config/development/lab-radios-3642299/validation'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\ValidationForm'
++    _title: 'Radio groups: server-side validation'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.custom_validity:
++  path: '/admin/config/development/lab-radios-3642299/custom-validity'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\CustomValidityForm'
++    _title: 'Radio groups: custom validity'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.ajax:
++  path: '/admin/config/development/lab-radios-3642299/ajax'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\AjaxForm'
++    _title: 'Radio groups: AJAX rebuilding'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.semantics:
++  path: '/admin/config/development/lab-radios-3642299/semantics'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\SemanticsForm'
++    _title: 'Radio groups: names and descriptions'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.errors:
++  path: '/admin/config/development/lab-radios-3642299/errors'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\ErrorsForm'
++    _title: 'Radio groups: errors and recovery'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.keyboard:
++  path: '/admin/config/development/lab-radios-3642299/keyboard'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\KeyboardForm'
++    _title: 'Radio groups: keyboard and focus'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.presentation:
++  path: '/admin/config/development/lab-radios-3642299/presentation'
++  defaults:
++    _form: '\Drupal\lab_radios_3642299\Form\PresentationForm'
++    _title: 'Radio groups: presentation'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
++
++lab_radios_3642299.multiple_forms:
++  path: '/admin/config/development/lab-radios-3642299/multiple-forms'
++  defaults:
++    _controller: '\Drupal\lab_radios_3642299\Controller\MultipleFormsController::page'
++    _title: 'Radio groups: two forms on one page'
++  requirements:
++    _permission: 'administer site configuration'
++  options:
++    _admin_route: TRUE
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Controller/IndexController.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Controller/IndexController.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..2db528dc50b4635db388fd4cbadb1b4133a2bfe2
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Controller/IndexController.php
+@@ -0,0 +1,80 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Controller;
++
++use Drupal\Core\Controller\ControllerBase;
++use Drupal\Core\Link;
++use Drupal\Core\Url;
++
++/**
++ * The fixture's test index.
++ *
++ * It says what each scenario evaluates and where it is. Expected results are
++ * deliberately not written into the pages under test: an accessible name must
++ * not carry the answer a run is checking for.
++ */
++final class IndexController extends ControllerBase {
++
++  /**
++   * Scenario groups, in the order they are worth reading.
++   *
++   * The stable identifiers match reports/issues/3642299/scenarios.json; the
++   * registry is authoritative and this list only links to it.
++   */
++  private const GROUPS = [
++    'Static groups' => [
++      ['route' => 'lab_radios_3642299.static', 'label' => 'Static groups (STATIC)'],
++    ],
++    'Values' => [
++      ['route' => 'lab_radios_3642299.values', 'label' => 'Option values and empty options (VALUES)'],
++    ],
++    'Conditional states' => [
++      ['route' => 'lab_radios_3642299.states', 'label' => 'Conditional required states (STATES)'],
++      ['route' => 'lab_radios_3642299.isolation', 'label' => 'Independent and nested groups (ISOLATION)'],
++    ],
++    'Validation' => [
++      ['route' => 'lab_radios_3642299.validation', 'label' => 'Server-side validation (VALIDATION)'],
++      ['route' => 'lab_radios_3642299.custom_validity', 'label' => 'Custom validity (CUSTOM-VALIDITY)'],
++      ['route' => 'lab_radios_3642299.errors', 'label' => 'Errors and recovery (ERRORS)'],
++    ],
++    'Behaviour' => [
++      ['route' => 'lab_radios_3642299.ajax', 'label' => 'AJAX rebuilding (AJAX)'],
++      ['route' => 'lab_radios_3642299.keyboard', 'label' => 'Keyboard and focus (KEYBOARD)'],
++      ['route' => 'lab_radios_3642299.multiple_forms', 'label' => 'Two forms on one page (MULTIPLE)'],
++    ],
++    'Semantics and presentation' => [
++      ['route' => 'lab_radios_3642299.semantics', 'label' => 'Names and descriptions (SEMANTICS)'],
++      ['route' => 'lab_radios_3642299.presentation', 'label' => 'Presentation (PRESENTATION)'],
++    ],
++  ];
++
++  /**
++   * Builds the index page.
++   */
++  public function page(): array {
++    $build['intro'] = [
++      '#markup' => '<p>' . $this->t('A shared test-only fixture for radio groups in dynamic forms. Both sides of every comparison install this same module, so a difference between them comes from the change under test, not from the fixture. It is not a support contract: it makes no claim about what core should do.') . '</p>',
++    ];
++
++    foreach (self::GROUPS as $title => $items) {
++      $links = [];
++      foreach ($items as $item) {
++        $links[] = Link::fromTextAndUrl($item['label'], Url::fromRoute($item['route']))->toRenderable();
++      }
++      $build['groups'][$title] = [
++        '#theme' => 'item_list',
++        '#title' => $title,
++        '#items' => $links,
++      ];
++    }
++
++    $build['note'] = [
++      '#markup' => '<p>' . $this->t('Field widgets (real Drupal field widgets using radio buttons) are not registered yet: they need recipe configuration and are a later phase. Recorded as not tested rather than passed.') . '</p>',
++    ];
++
++    return $build;
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Controller/MultipleFormsController.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Controller/MultipleFormsController.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..a03e9f55d5c889279c6d67549bd9f5b42f43275f
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Controller/MultipleFormsController.php
+@@ -0,0 +1,33 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Controller;
++
++use Drupal\Core\Controller\ControllerBase;
++use Drupal\lab_radios_3642299\Form\MultipleOneForm;
++use Drupal\lab_radios_3642299\Form\MultipleTwoForm;
++
++/**
++ * Two independent Drupal forms with the same input names, on one page.
++ *
++ * Both are built through the normal form pipeline, so each renders its own
++ * form element, build ID and token. What they share is the radio input name,
++ * which is what a selector that crosses a form boundary would get wrong.
++ */
++final class MultipleFormsController extends ControllerBase {
++
++  /**
++   * Builds the page.
++   */
++  public function page(): array {
++    return [
++      'intro' => [
++        '#markup' => '<p>' . $this->t('Two forms, each with a radio group named <code>choice</code> and its own submit handler. The first form can make its group required; the second form must not change.') . '</p>',
++      ],
++      'first' => $this->formBuilder()->getForm(MultipleOneForm::class),
++      'second' => $this->formBuilder()->getForm(MultipleTwoForm::class),
++    ];
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/AjaxForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/AjaxForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..7e37931a72c44f28c7118b8ef674119e7f9fd295
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/AjaxForm.php
+@@ -0,0 +1,137 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * AJAX rebuilding of radio groups.
++ *
++ * Every trigger is a checkbox or a select: a non-submit trigger rebuilds the
++ * form without running the submit handler, so the page stays put and only the
++ * named wrapper is replaced. Dynamic option lists are computed from the user
++ * input Drupal has already received, because buildForm() runs before the
++ * callback returns the wrapper.
++ */
++final class AjaxForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'ajax';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++    $input = $form_state->getUserInput();
++    $empty = ['_none' => $this->t('- None -')] + $colors;
++
++    $form['add_option'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Add a third option to the choice group'),
++      '#ajax' => [
++        'callback' => [$this, 'rebuildOptions'],
++        'wrapper' => 'lab-radios-ajax-options',
++      ],
++    ];
++    $choice_options = $colors;
++    if (!empty($input['add_option'])) {
++      $choice_options['green'] = $this->t('Green');
++    }
++    $form['options_wrapper'] = [
++      '#type' => 'container',
++      '#attributes' => ['id' => 'lab-radios-ajax-options'],
++    ];
++    $form['options_wrapper']['choice'] = $this->radio($this->t('Choice that gains an option'), $choice_options);
++
++    $form['require_rebuilt'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require the rebuilt group'),
++      '#ajax' => [
++        'callback' => [$this, 'rebuildContainer'],
++        'wrapper' => 'lab-radios-ajax-container',
++      ],
++    ];
++    $form['container_wrapper'] = [
++      '#type' => 'container',
++      '#attributes' => ['id' => 'lab-radios-ajax-container'],
++    ];
++    $form['container_wrapper']['rebuilt'] = $this->radio($this->t('Group rebuilt by AJAX'), $empty, [
++      '#states' => [
++        'required' => [
++          ':input[name="require_rebuilt"]' => ['checked' => TRUE],
++        ],
++      ],
++    ]);
++    $form['container_wrapper']['also_rebuilt'] = $this->radio($this->t('Second group in the rebuilt container'), $colors);
++
++    $form['mode'] = [
++      '#type' => 'select',
++      '#title' => $this->t('Controlling field'),
++      '#options' => [
++        'simple' => $this->t('Simple'),
++        'extended' => $this->t('Extended'),
++      ],
++      '#ajax' => [
++        'callback' => [$this, 'rebuildMode'],
++        'wrapper' => 'lab-radios-ajax-mode',
++      ],
++    ];
++    $form['mode_wrapper'] = [
++      '#type' => 'container',
++      '#attributes' => ['id' => 'lab-radios-ajax-mode'],
++    ];
++    $mode = empty($input['mode']) ? 'simple' : $input['mode'];
++    $form['mode_wrapper']['mode_choice'] = $this->radio($this->t('Choice set by the controlling field'), $mode === 'extended' ? $empty : $colors);
++
++    $form['replace_all'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Rebuild both independent groups'),
++      '#ajax' => [
++        'callback' => [$this, 'rebuildAll'],
++        'wrapper' => 'lab-radios-ajax-all',
++      ],
++    ];
++    $form['all_wrapper'] = [
++      '#type' => 'container',
++      '#attributes' => ['id' => 'lab-radios-ajax-all'],
++    ];
++    $form['all_wrapper']['independent_a'] = $this->radio($this->t('Independent group A'), $colors);
++    $form['all_wrapper']['independent_b'] = $this->radio($this->t('Independent group B'), $empty);
++
++    return $this->withActions($form);
++  }
++
++  /**
++   * Returns the wrapper holding the group whose options changed.
++   */
++  public function rebuildOptions(array &$form, FormStateInterface $form_state): array {
++    return $form['options_wrapper'];
++  }
++
++  /**
++   * Returns the wrapper holding a group with a conditional required state.
++   */
++  public function rebuildContainer(array &$form, FormStateInterface $form_state): array {
++    return $form['container_wrapper'];
++  }
++
++  /**
++   * Returns the wrapper whose options follow the controlling field.
++   */
++  public function rebuildMode(array &$form, FormStateInterface $form_state): array {
++    return $form['mode_wrapper'];
++  }
++
++  /**
++   * Returns the wrapper holding both independent groups.
++   */
++  public function rebuildAll(array &$form, FormStateInterface $form_state): array {
++    return $form['all_wrapper'];
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/CustomValidityForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/CustomValidityForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..337f81974ab46d4c4295fd5f95455487163feb60
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/CustomValidityForm.php
+@@ -0,0 +1,71 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Custom validity messages set by test-support JavaScript.
++ *
++ * The script sets constraint validation messages that the fixture owns, so a
++ * required-state handler can be observed either preserving or overwriting a
++ * message it does not own. That script is evidence support, not production
++ * behaviour.
++ */
++final class CustomValidityForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'custom_validity';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++
++    $form['#attached']['library'][] = 'lab_radios_3642299/custom_validity';
++
++    $form['existing_error'] = $this->radio($this->t('Group with an existing custom error'), [
++      'one' => $this->t('One'),
++      'two' => $this->t('Two'),
++    ]);
++    $form['existing_error']['#description'] = $this->t('The fixture sets a custom validity message on the second option when the page loads.');
++
++    $form['require_toggled'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require the toggled group'),
++    ];
++    $form['toggled'] = $this->radio($this->t('Group with a conditional required state'), [
++      '_none' => $this->t('- None -'),
++    ] + $colors, [
++      '#states' => [
++        'required' => [
++          ':input[name="require_toggled"]' => ['checked' => TRUE],
++        ],
++      ],
++    ]);
++
++    $form['disabled_first'] = $this->radio($this->t('Conditional group whose first option is disabled'), [
++      '_none' => $this->t('- None -'),
++    ] + $colors, [
++      '#states' => [
++        'required' => [
++          ':input[name="require_toggled"]' => ['checked' => TRUE],
++        ],
++      ],
++    ]);
++    $form['disabled_first']['red'] = ['#attributes' => ['disabled' => 'disabled']];
++
++    $form['loaded_error'] = $this->radio($this->t('Group carrying a custom error set on load'), $colors, [
++      '#default_value' => 'blue',
++    ]);
++    $form['loaded_error']['blue'] = ['#attributes' => ['data-lab-custom-validity' => 'Existing fixture error']];
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/DynamicStatesForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/DynamicStatesForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..a16ea3a8c5507bbadf8e8b477213e0fc8c3c450b
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/DynamicStatesForm.php
+@@ -0,0 +1,112 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Conditional required states on radio groups.
++ *
++ * Each group has its own trigger and a stable element name. One transition
++ * must not change any other group on this page.
++ */
++final class DynamicStatesForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'states';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++    $empty = ['_none' => $this->t('- None -')] + $colors;
++
++    $form['require_dynamic'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require the dynamic group'),
++    ];
++    $form['dynamic'] = $this->radio($this->t('Conditional group'), $empty, [
++      '#description' => $this->t('Its required state is controlled by the checkbox above.'),
++      '#states' => [
++        'required' => [
++          ':input[name="require_dynamic"]' => ['checked' => TRUE],
++        ],
++      ],
++    ]);
++
++    $form['optional_trigger'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Relax the initially required group'),
++    ];
++    $form['initially_required'] = $this->radio($this->t('Initially required group'), $empty, [
++      '#required' => TRUE,
++      '#states' => [
++        'required' => [
++          ':input[name="optional_trigger"]' => ['checked' => FALSE],
++        ],
++      ],
++    ]);
++
++    $form['and_a'] = ['#type' => 'checkbox', '#title' => $this->t('Condition A')];
++    $form['and_b'] = ['#type' => 'checkbox', '#title' => $this->t('Condition B')];
++    $form['and_group'] = $this->radio($this->t('Group required when both conditions hold'), $empty, [
++      '#states' => [
++        'required' => [
++          ':input[name="and_a"]' => ['checked' => TRUE],
++          ':input[name="and_b"]' => ['checked' => TRUE],
++        ],
++      ],
++    ]);
++
++    $form['or_c'] = ['#type' => 'checkbox', '#title' => $this->t('Condition C')];
++    $form['or_d'] = ['#type' => 'checkbox', '#title' => $this->t('Condition D')];
++    $form['or_group'] = $this->radio($this->t('Group required when either condition holds'), $empty, [
++      '#states' => [
++        'required' => [
++          [':input[name="or_c"]' => ['checked' => TRUE]],
++          [':input[name="or_d"]' => ['checked' => TRUE]],
++        ],
++      ],
++    ]);
++
++    $form['radio_trigger'] = $this->radio($this->t('Controlling radio group'), [
++      'yes' => $this->t('Yes'),
++      'no' => $this->t('No'),
++      'maybe' => $this->t('Maybe'),
++    ]);
++    $form['radio_controlled'] = $this->radio($this->t('Group controlled by another radio group'), $empty, [
++      '#states' => [
++        'required' => [
++          ':input[name="radio_trigger"]' => ['value' => 'yes'],
++        ],
++      ],
++    ]);
++
++    $form['select_trigger'] = [
++      '#type' => 'select',
++      '#title' => $this->t('Controlling select'),
++      '#options' => [
++        'quiet' => $this->t('Quiet'),
++        'strict' => $this->t('Strict'),
++      ],
++      '#empty_option' => $this->t('- Select -'),
++    ];
++    $form['select_controlled'] = $this->radio($this->t('Group controlled by a select'), $empty, [
++      '#states' => [
++        'required' => [
++          ':input[name="select_trigger"]' => ['value' => 'strict'],
++        ],
++      ],
++    ]);
++
++    $form['unrelated_static'] = $this->radio($this->t('Unrelated group, always optional'), $colors);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ErrorsForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ErrorsForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..fc1dea0d61cb9eb06823409e93644e0596ad204d
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ErrorsForm.php
+@@ -0,0 +1,78 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Error identification and recovery for radio groups.
++ *
++ * Submitting without a selection is the trigger. Inline Form Errors is on in
++ * both comparison sites, so the summary, the inline message and the focus
++ * destination are all part of the evidence.
++ */
++final class ErrorsForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'errors';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++
++    $form['required_one'] = $this->radio($this->t('First required group'), $colors, [
++      '#required' => TRUE,
++    ]);
++
++    $form['required_two'] = $this->radio($this->t('Second required group'), $colors, [
++      '#required' => TRUE,
++    ]);
++
++    $form['details_required'] = [
++      '#type' => 'details',
++      '#tree' => TRUE,
++      '#title' => $this->t('Required group inside a collapsed details element'),
++      '#open' => FALSE,
++    ];
++    $form['details_required']['inside'] = $this->radio($this->t('Required choice inside details'), $colors, [
++      '#required' => TRUE,
++    ]);
++
++    $form['show_hidden'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Show the conditionally hidden region'),
++    ];
++    $form['hidden_region'] = [
++      '#type' => 'container',
++      '#states' => [
++        'visible' => [
++          ':input[name="show_hidden"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['hidden_region']['hidden_required'] = $this->radio($this->t('Required group in a conditionally hidden region'), $colors, [
++      '#required' => TRUE,
++      '#description' => $this->t('The server requires this group even while #states hides it, because #states is a client-side contract.'),
++    ]);
++
++    $form['conditional_required'] = $this->radio($this->t('Group required only by a client-side state'), [
++      '_none' => $this->t('- None -'),
++    ] + $colors, [
++      '#states' => [
++        'required' => [
++          ':input[name="show_hidden"]' => ['checked' => TRUE],
++        ],
++      ],
++      '#description' => $this->t('Only the browser enforces this requirement; the server accepts the form without a value.'),
++    ]);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/IsolationForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/IsolationForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..306f50a33e4e10f140d7379911404ae5b857dfdc
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/IsolationForm.php
+@@ -0,0 +1,111 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Independent and nested radio groups sharing containers.
++ *
++ * The primary investigation page. A required state on an enclosing container
++ * is a diagnostic case: whether #states supports it on a fieldset is a
++ * Form API contract question this page exists to expose, not to answer.
++ */
++final class IsolationForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'isolation';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++
++    $form['require_container'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require container'),
++    ];
++
++    $form['group'] = [
++      '#type' => 'fieldset',
++      '#tree' => TRUE,
++      '#title' => $this->t('Independent radio groups'),
++      '#states' => [
++        'required' => [
++          ':input[name="require_container"]' => ['checked' => TRUE],
++        ],
++      ],
++    ];
++    $form['group']['first'] = $this->radio($this->t('Required choice'), [
++      'a' => $this->t('A'),
++      'b' => $this->t('B'),
++    ], ['#required' => TRUE]);
++    $form['group']['second'] = $this->radio($this->t('Optional choice'), [
++      'c' => $this->t('C'),
++      'd' => $this->t('D'),
++    ]);
++
++    $form['group']['nested_fieldset'] = [
++      '#type' => 'fieldset',
++      '#title' => $this->t('Nested fieldset'),
++    ];
++    $form['group']['nested_fieldset']['nested'] = $this->radio($this->t('Nested optional choice'), $colors);
++    $form['group']['nested_fieldset']['nested_first'] = $this->radio($this->t('Nested first choice'), [
++      'x' => $this->t('X'),
++      'y' => $this->t('Y'),
++    ]);
++
++    $form['details_group'] = [
++      '#type' => 'details',
++      '#tree' => TRUE,
++      '#title' => $this->t('Radio group inside a details element'),
++      '#open' => FALSE,
++    ];
++    $form['details_group']['collapsed_radios'] = $this->radio($this->t('Collapsed choice'), $colors, [
++      '#required' => TRUE,
++    ]);
++
++    $form['mixed_container'] = [
++      '#type' => 'fieldset',
++      '#tree' => TRUE,
++      '#title' => $this->t('Radio groups sharing a container with other controls'),
++    ];
++    $form['mixed_container']['text'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('Text field'),
++    ];
++    $form['mixed_container']['check'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Checkbox'),
++    ];
++    $form['mixed_container']['select'] = [
++      '#type' => 'select',
++      '#title' => $this->t('Select'),
++      '#options' => ['one' => $this->t('One'), 'two' => $this->t('Two')],
++      '#empty_option' => $this->t('- Select -'),
++    ];
++    $form['mixed_container']['mixed_radios'] = $this->radio($this->t('Optional choice beside other controls'), $colors);
++
++    $form['separate_trigger'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require the separate group'),
++    ];
++    $form['separate_group'] = $this->radio($this->t('Separate conditional group'), [
++      '_none' => $this->t('- None -'),
++    ] + $colors, [
++      '#states' => [
++        'required' => [
++          ':input[name="separate_trigger"]' => ['checked' => TRUE],
++        ],
++      ],
++    ]);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/KeyboardForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/KeyboardForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..9938d0e1ab3ddf23cea72a9b7e6006ef805ee541
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/KeyboardForm.php
+@@ -0,0 +1,74 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Keyboard and focus behaviour for radio groups.
++ *
++ * Native radio keyboard behaviour is not implemented here: the fixture only
++ * provides groups to operate, plus one group that can be hidden while it holds
++ * focus, so a run can record where focus goes.
++ */
++final class KeyboardForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'keyboard';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $form['first_group'] = $this->radio($this->t('First group'), [
++      'one' => $this->t('One'),
++      'two' => $this->t('Two'),
++      'three' => $this->t('Three'),
++    ]);
++
++    $form['disabled_middle'] = $this->radio($this->t('Group with a disabled middle option'), [
++      'first' => $this->t('First'),
++      'second' => $this->t('Second, disabled'),
++      'third' => $this->t('Third'),
++    ]);
++    $form['disabled_middle']['second'] = ['#attributes' => ['disabled' => 'disabled']];
++
++    $form['third_group'] = $this->radio($this->t('Third group'), $this->colors());
++
++    $form['hide_group'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Hide the group that holds focus'),
++    ];
++    $form['vanish'] = $this->radio($this->t('Group that can be hidden'), [
++      'keep' => $this->t('Keep'),
++      'lose' => $this->t('Lose'),
++    ], [
++      '#states' => [
++        'visible' => [
++          ':input[name="hide_group"]' => ['checked' => FALSE],
++        ],
++      ],
++    ]);
++
++    $form['require_after_state'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require the last group'),
++    ];
++    $form['last_group'] = $this->radio($this->t('Last group, conditionally required'), [
++      '_none' => $this->t('- None -'),
++    ] + $this->colors(), [
++      '#states' => [
++        'required' => [
++          ':input[name="require_after_state"]' => ['checked' => TRUE],
++        ],
++      ],
++    ]);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/LabRadiosFormBase.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/LabRadiosFormBase.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..667ef066fef71f6dde87d69cefc827c8bcdc25dd
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/LabRadiosFormBase.php
+@@ -0,0 +1,94 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormBase;
++use Drupal\Core\Form\FormStateInterface;
++use Drupal\Core\StringTranslation\TranslatableMarkup;
++
++/**
++ * Shared scaffolding for the #3642299 radio-group fixtures.
++ *
++ * Test support only. Every control is a plain Form API element rendered by
++ * core's own pipeline: this module never adds production behaviour and never
++ * compensates for a defect in core. Scenario form IDs are stable and are
++ * recorded in reports/issues/3642299/scenarios.json.
++ */
++abstract class LabRadiosFormBase extends FormBase {
++
++  /**
++   * Stable scenario identifier (STATIC-001 and friends live in the registry).
++   */
++  protected const SCENARIO = 'base';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getFormId(): string {
++    return 'lab_radios_3642299_' . static::SCENARIO;
++  }
++
++  /**
++   * The two-colour option set most scenarios share.
++   */
++  protected function colors(): array {
++    return [
++      'red' => $this->t('Red'),
++      'blue' => $this->t('Blue'),
++    ];
++  }
++
++  /**
++   * A plain radios element; overrides are merged without losing #options.
++   *
++   * @param string|\Drupal\Core\StringTranslation\TranslatableMarkup $title
++   *   The group title, normally a TranslatableMarkup from $this->t().
++   * @param array $options
++   *   The option labels, keyed by the value each radio submits.
++   * @param array $overrides
++   *   Extra element properties, merged without losing #options.
++   */
++  protected function radio(string|TranslatableMarkup $title, array $options, array $overrides = []): array {
++    return [
++      '#type' => 'radios',
++      '#title' => $title,
++      '#options' => $options,
++    ] + $overrides;
++  }
++
++  /**
++   * Adds the single submit button the fixture forms use.
++   */
++  protected function withActions(array $form): array {
++    $form['actions'] = ['#type' => 'actions'];
++    $form['actions']['submit'] = [
++      '#type' => 'submit',
++      '#value' => $this->t('Save'),
++    ];
++    return $form;
++  }
++
++  /**
++   * {@inheritdoc}
++   *
++   * Reports the scalar values actually received, so a run can tell a real POST
++   * from a blocked one and can see what the browser sent for each group.
++   */
++  public function submitForm(array &$form, FormStateInterface $form_state): void {
++    $received = [];
++    foreach ($form_state->getUserInput() as $key => $value) {
++      if (is_array($value) || str_starts_with((string) $key, 'form_') || in_array($key, ['op', 'submit'], TRUE)) {
++        continue;
++      }
++      $received[(string) $key] = $value;
++    }
++    ksort($received);
++    $this->messenger()->addStatus($this->t('Fixture accepted the submission. Received: @values. No content was saved.', [
++      '@values' => $received === [] ? '(no scalar values)' : json_encode($received, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE),
++    ]));
++    $form_state->setRebuild();
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/MultipleOneForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/MultipleOneForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..8faf6c05c4d6aed7b70707102e4a0b1b117efde2
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/MultipleOneForm.php
+@@ -0,0 +1,44 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * The first of two forms on one page, with the same input names as the second.
++ *
++ * Used by MultipleFormsController. The identical names are the point: a
++ * selector that reaches across a form boundary shows up here.
++ */
++final class MultipleOneForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'multiple_one';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $form['choice'] = $this->radio($this->t('Choice in the first form'), [
++      'first_a' => $this->t('First form A'),
++      'first_b' => $this->t('First form B'),
++    ]);
++
++    $form['require_choice'] = [
++      '#type' => 'checkbox',
++      '#title' => $this->t('Require the choice in the first form'),
++    ];
++    $form['choice']['#states'] = [
++      'required' => [
++        ':input[name="require_choice"]' => ['checked' => TRUE],
++      ],
++    ];
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/MultipleTwoForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/MultipleTwoForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..db27a4a01073446acff820086da4eae720e51836
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/MultipleTwoForm.php
+@@ -0,0 +1,34 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * The second of two forms on one page, with the same input names as the first.
++ *
++ * Its optional group must stay optional when the first form's group becomes
++ * required, and vice versa.
++ */
++final class MultipleTwoForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'multiple_two';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $form['choice'] = $this->radio($this->t('Choice in the second form'), [
++      'second_a' => $this->t('Second form A'),
++      'second_b' => $this->t('Second form B'),
++    ]);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/PresentationForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/PresentationForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..7de11339ac59ba25920231d6b63ce5affc8b3816
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/PresentationForm.php
+@@ -0,0 +1,60 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Visual presentation of radio groups across themes and user preferences.
++ *
++ * No CSS is added: the point is what the theme and the browser do with long
++ * labels, disabled options and the required marker at narrow widths or in
++ * forced-colours mode.
++ */
++final class PresentationForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'presentation';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $form['required_long'] = $this->radio($this->t('Required group with long labels'), [
++      'narrow' => $this->t('A label that keeps going for long enough to wrap at a narrow viewport, which is where a required marker can end up alone on a line'),
++      'short' => $this->t('Short label'),
++      'disabled' => $this->t('Disabled option with a long label, so the disabled styling and the wrapping are both visible'),
++    ], [
++      '#required' => TRUE,
++    ]);
++    $form['required_long']['disabled'] = ['#attributes' => ['disabled' => 'disabled']];
++
++    $form['dense'] = $this->radio($this->t('Group with eight options'), [
++      'one' => $this->t('One'),
++      'two' => $this->t('Two'),
++      'three' => $this->t('Three'),
++      'four' => $this->t('Four'),
++      'five' => $this->t('Five'),
++      'six' => $this->t('Six'),
++      'seven' => $this->t('Seven'),
++      'eight' => $this->t('Eight'),
++    ]);
++
++    $form['checked_and_disabled'] = $this->radio($this->t('Checked option that is also disabled'), $this->colors(), [
++      '#default_value' => 'blue',
++    ]);
++    $form['checked_and_disabled']['blue'] = ['#attributes' => ['disabled' => 'disabled']];
++
++    $form['with_description'] = $this->radio($this->t('Group with a description and a required state'), $this->colors(), [
++      '#required' => TRUE,
++      '#description' => $this->t('The description sits between the title and the options in the default admin theme.'),
++    ]);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/SemanticsForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/SemanticsForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..e09f2eb90bc918ee2f489e7d15a91330d8e137ab
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/SemanticsForm.php
+@@ -0,0 +1,54 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Accessible names, descriptions and associations for radio groups.
++ *
++ * These are plain Form API properties; nothing here adds ARIA by hand. The
++ * page records what core produces, not what a maintainer hoped it would.
++ */
++final class SemanticsForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'semantics';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++
++    $form['described_required'] = $this->radio($this->t('Required group with a description'), $colors, [
++      '#required' => TRUE,
++      '#description' => $this->t('Choose one. A required group with a description still needs a name, a required state and instructions.'),
++    ]);
++
++    $form['hidden_title'] = $this->radio($this->t('Visually hidden group title'), $colors, [
++      '#title_display' => 'invisible',
++      '#description' => $this->t('The title is present for assistive technology but not shown.'),
++    ]);
++
++    $form['per_option'] = $this->radio($this->t('Group with per-option descriptions'), [
++      'with' => $this->t('Option with a description'),
++      'without' => $this->t('Option without a description'),
++    ]);
++    $form['per_option']['with']['#description'] = $this->t('The description belongs to this option only.');
++
++    $form['long_description'] = $this->radio($this->t('Group with a long description'), $colors, [
++      '#description' => $this->t('This description is deliberately long so that a reader has to follow several sentences before choosing. It explains the effect of each choice, the cost of changing the choice later, and where the chosen value appears after the form is saved. Instructions that run this long are a common source of difficulty for people who use magnification or a screen reader, so the association between the group and this text has to survive every state change.'),
++      '#description_display' => 'before',
++    ]);
++
++    $form['no_title'] = $this->radio('', $colors);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/StaticForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/StaticForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..d89d8a98fac3b8964de164d6f14b54217830afbd
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/StaticForm.php
+@@ -0,0 +1,83 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Basic static radio groups: the baseline for every other scenario.
++ *
++ * Nothing here is conditional and nothing is required dynamically, so a change
++ * to #states handling must leave every group on this page untouched.
++ */
++final class StaticForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'static';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++
++    $form['optional_no_default'] = $this->radio($this->t('Optional group, nothing selected'), $colors);
++
++    $form['required_no_default'] = $this->radio($this->t('Required group, nothing selected'), $colors, [
++      '#required' => TRUE,
++    ]);
++
++    $form['required_with_default'] = $this->radio($this->t('Required group with a default'), $colors, [
++      '#required' => TRUE,
++      '#default_value' => 'blue',
++    ]);
++
++    $form['optional_with_default'] = $this->radio($this->t('Optional group with a default'), $colors, [
++      '#default_value' => 'red',
++    ]);
++
++    $form['single_option'] = $this->radio($this->t('Single option group'), [
++      'only' => $this->t('The only option'),
++    ]);
++
++    $form['many_options'] = $this->radio($this->t('Group with many options'), [
++      'one' => $this->t('One'),
++      'two' => $this->t('Two'),
++      'three' => $this->t('Three'),
++      'four' => $this->t('Four'),
++      'five' => $this->t('Five'),
++      'six' => $this->t('Six'),
++      'seven' => $this->t('Seven'),
++      'eight' => $this->t('Eight'),
++    ]);
++
++    $form['disabled_option'] = $this->radio($this->t('Group with one disabled option'), $colors);
++    $form['disabled_option']['blue'] = ['#attributes' => ['disabled' => 'disabled']];
++
++    $form['disabled_default'] = $this->radio($this->t('Group whose default option is disabled'), $colors, [
++      '#default_value' => 'blue',
++    ]);
++    $form['disabled_default']['blue'] = ['#attributes' => ['disabled' => 'disabled']];
++
++    $form['all_disabled'] = $this->radio($this->t('Group whose options are all disabled'), $colors);
++    foreach (array_keys($colors) as $key) {
++      $form['all_disabled'][$key] = ['#attributes' => ['disabled' => 'disabled']];
++    }
++
++    $form['long_labels'] = $this->radio($this->t('Group with long labels'), [
++      'long_a' => $this->t('The first choice, whose label is long enough to wrap onto a second line at a narrow viewport width'),
++      'long_b' => $this->t('The second choice, whose label is also long enough that a reader must follow the text to the end of the line'),
++    ]);
++
++    $form['hidden_title'] = $this->radio($this->t('Visually hidden group title'), $colors, [
++      '#title_display' => 'invisible',
++    ]);
++
++    return $this->withActions($form);
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ValidationForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ValidationForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..b2f452575faf3c3c6a8f18ef8ceab247f38ac46b
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ValidationForm.php
+@@ -0,0 +1,60 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Server-side validation of radio groups, independent of native validation.
++ *
++ * The rejection of one option is provided by this fixture's own element
++ * validator and is clearly labelled as such. General server-side enforcement
++ * of dynamic #states is outside this investigation.
++ */
++final class ValidationForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'validation';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $colors = $this->colors();
++
++    $form['required_static'] = $this->radio($this->t('Required group, nothing selected'), $colors, [
++      '#required' => TRUE,
++    ]);
++
++    $form['required_with_value'] = $this->radio($this->t('Required group with a default'), $colors, [
++      '#required' => TRUE,
++      '#default_value' => 'red',
++    ]);
++
++    $form['optional_empty'] = $this->radio($this->t('Optional group, nothing selected'), $colors);
++
++    $form['strict_choice'] = $this->radio($this->t('Group whose second option the fixture rejects'), [
++      'accepted' => $this->t('Accepted option'),
++      'rejected' => $this->t('Option the fixture rejects'),
++    ]);
++    $form['strict_choice']['#element_validate'][] = [self::class, 'validateFixtureRejection'];
++
++    $form['unrelated_kept'] = $this->radio($this->t('Unrelated optional group'), $colors);
++
++    return $this->withActions($form);
++  }
++
++  /**
++   * Fixture-owned validation: rejects one option with a message of its own.
++   */
++  public static function validateFixtureRejection(array &$element, FormStateInterface $form_state, array &$complete_form): void {
++    if (($element['#value'] ?? NULL) === 'rejected') {
++      $form_state->setError($element, t('The fixture rejects this option.'));
++    }
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ValuesForm.php b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ValuesForm.php
+new file mode 100644
+index 0000000000000000000000000000000000000000..d1dddbe1638da7ae31ae9b338cd9e2cd03de13f6
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_radios_3642299/src/Form/ValuesForm.php
+@@ -0,0 +1,101 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_radios_3642299\Form;
++
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Option values, including the empty-value conventions.
++ *
++ * PHP array keys, render arrays and rendered HTML do not preserve every
++ * distinction between values. This page records what each one actually becomes
++ * in the submitted markup; it makes no claim about which are supported.
++ */
++final class ValuesForm extends LabRadiosFormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected const SCENARIO = 'values';
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $form['numeric_zero'] = $this->radio($this->t('Numeric zero'), [
++      0 => $this->t('Zero'),
++      1 => $this->t('One'),
++    ]);
++
++    $form['string_zero'] = $this->radio($this->t('String zero'), [
++      '0' => $this->t('String zero'),
++      '00' => $this->t('Double zero'),
++      '0.0' => $this->t('Zero point zero'),
++    ]);
++
++    $form['signed'] = $this->radio($this->t('Positive and negative numbers'), [
++      -2 => $this->t('Minus two'),
++      -1 => $this->t('Minus one'),
++      1 => $this->t('One'),
++      2 => $this->t('Two'),
++    ]);
++
++    $form['spaces_and_punctuation'] = $this->radio($this->t('Spaces and punctuation'), [
++      'two words' => $this->t('Two words'),
++      'a.b.c' => $this->t('Dots'),
++      'a&b' => $this->t('Ampersand'),
++      'a/b' => $this->t('Slash'),
++      'a"b' => $this->t('Quotation mark'),
++      "a'b" => $this->t('Apostrophe'),
++    ]);
++
++    $form['non_latin'] = $this->radio($this->t('Non-Latin text'), [
++      'naïve' => $this->t('Latin with a diacritic'),
++      '日本語' => $this->t('Japanese'),
++      'العربية' => $this->t('Arabic'),
++    ]);
++
++    $form['long_value'] = $this->radio($this->t('Long value'), [
++      str_repeat('long-value-', 12) => $this->t('A long value'),
++      'short' => $this->t('A short value'),
++    ]);
++
++    $form['none_convention'] = $this->radio($this->t('Empty option with the _none convention'), [
++      '_none' => $this->t('- None -'),
++    ] + $this->colors());
++
++    $form['none_meaningful'] = $this->radio($this->t('_none used as a real application value'), [
++      '_none' => $this->t('Deliberately meaningful choice'),
++    ] + $this->colors());
++
++    $form['other_empty'] = $this->radio($this->t('Empty option with another value'), [
++      '' => $this->t('- None -'),
++    ] + $this->colors());
++
++    $form['no_empty'] = $this->radio($this->t('Group with no empty option'), $this->colors());
++
++    $form['require_empty_group'] = ['#type' => 'checkbox', '#title' => $this->t('Make the group with another empty value required')];
++
++    $form['other_empty_dynamic'] = $this->radio($this->t('Empty option with another value, conditionally required'), [
++      '' => $this->t('- None -'),
++    ] + $this->colors());
++    $form['other_empty_dynamic']['#states'] = [
++      'required' => [
++        ':input[name="require_empty_group"]' => ['checked' => TRUE],
++      ],
++    ];
++
++    $form['require_none_group'] = ['#type' => 'checkbox', '#title' => $this->t('Make the _none group required')];
++
++    $form['none_convention']['#states'] = [
++      'required' => [
++        ':input[name="require_none_group"]' => ['checked' => TRUE],
++      ],
++    ];
++
++    return $this->withActions($form);
++  }
++
++}

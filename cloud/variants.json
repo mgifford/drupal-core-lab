@@ -5077,6 +5077,532 @@
       "executionEvidence": null
     },
     {
+      "slug": "3642299-pinned",
+      "issue": "3642299",
+      "label": "#3642299: Improve the robustness and accessibility of radio groups in dynamic forms, pinned core",
+      "description": "Radio groups in dynamic forms, with one shared test-only fixture on both sides. This phase holds no candidate patch, so both sides run the same production code: it is an investigation baseline, not a fix. A difference between the frames therefore means noise, an environment mismatch, or a finding to record — never an improvement.",
+      "issueMeta": null,
+      "before": {
+        "label": "core + shared fixture"
+      },
+      "after": {
+        "label": "core + shared fixture (no candidate patch yet)"
+      },
+      "steps": [
+        {
+          "text": "Open the test index and confirm that both frames show the same scenario list. The recipe installs the same fixture on both sides.",
+          "how": "recipe",
+          "lookFor": "Twelve links under six headings, and the note that field widgets are not registered yet."
+        },
+        {
+          "text": "Open Static groups. Confirm the required group carries required inputs, one legend marker and no marker beside the options, and that the disabled options cannot be chosen.",
+          "how": "each",
+          "lookFor": "required on both radio inputs of the required group, a single legend marker, disabled options unfocusable."
+        },
+        {
+          "text": "Open Independent and nested groups. Tick Require container and watch every radio group on the page, not just the two in the container.",
+          "how": "each",
+          "lookFor": "Whether the optional choice, the nested groups, the group in details, the mixed container group and the separate conditional group stay exactly as they were."
+        },
+        {
+          "text": "On the same page, tick Require the separate group and then Require container. Record every group required count and legend markers after each step.",
+          "how": "each",
+          "lookFor": "Each trigger may change only its own group: no required attribute, legend marker or selection may move to a neighbour."
+        },
+        {
+          "text": "Open Conditional required states. Toggle each trigger in turn and confirm only its own group changes. Try the AND and OR groups with one condition at a time.",
+          "how": "each",
+          "lookFor": "AND group required only with A and B; OR group required with C or D; the initially required group relaxes when its trigger is ticked."
+        },
+        {
+          "text": "Open Option values. Compare the rendered value attributes with the PHP keys in the fixture, including the empty option with another value and _none used as a real value.",
+          "how": "each",
+          "lookFor": "What each key actually becomes in the markup, and what the conditionally required empty group does when it is not _none."
+        },
+        {
+          "text": "Open AJAX rebuilding. Tick Add a third option, Require the rebuilt group and change the controlling field, several times each.",
+          "how": "each",
+          "lookFor": "The wrapper is replaced, the selection survives, the required state applies after the rebuild, and no JavaScript error appears in the dock."
+        }
+      ],
+      "expected": "Each trigger changes only the group it names: required attributes, required markers, empty-option visibility and the selected value of every other group stay as they were.",
+      "actual": "Phase A: no candidate patch is applied, so the two frames should not differ. What differs between the scenarios is recorded in reports/issues/3642299/FINDINGS.md.",
+      "observe": [
+        {
+          "label": "Ticking Require container leaves the optional choice group optional",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "A required marker appears only on the group whose trigger is ticked",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "Ticking Require the separate group does not change any group in the container",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "The selected option in every other group survives each toggle",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        }
+      ],
+      "checks": [
+        {
+          "label": "Fixture is present on the isolation page",
+          "probe": "!!document.querySelector('form#lab-radios-3642299-isolation')",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Required attributes on the container required group",
+          "probe": "[...document.getElementsByName('group[first]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Legend required markers in the container",
+          "probe": "(() => { const i = document.getElementsByName('group[first]')[0]; return i ? i.closest('fieldset').querySelectorAll('legend .form-required').length : -1; })()",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Optional choice beside the required one is never required",
+          "probe": "[...document.getElementsByName('group[second]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "The separate conditional group is untouched",
+          "probe": "[...document.getElementsByName('separate_group')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Selected value in the optional choice group",
+          "probe": "(document.querySelector('input[name=\"group[second]\"]:checked') || {}).value || null",
+          "expect": "same",
+          "kind": "regression"
+        }
+      ],
+      "pages": [
+        "/admin/config/development/lab-radios-3642299",
+        "/admin/config/development/lab-radios-3642299/static",
+        "/admin/config/development/lab-radios-3642299/values",
+        "/admin/config/development/lab-radios-3642299/states",
+        "/admin/config/development/lab-radios-3642299/isolation",
+        "/admin/config/development/lab-radios-3642299/validation",
+        "/admin/config/development/lab-radios-3642299/custom-validity",
+        "/admin/config/development/lab-radios-3642299/ajax",
+        "/admin/config/development/lab-radios-3642299/semantics",
+        "/admin/config/development/lab-radios-3642299/errors",
+        "/admin/config/development/lab-radios-3642299/keyboard",
+        "/admin/config/development/lab-radios-3642299/presentation",
+        "/admin/config/development/lab-radios-3642299/multiple-forms"
+      ],
+      "demo": {
+        "start": "/admin/config/development/lab-radios-3642299/isolation"
+      },
+      "executionEvidence": null
+    },
+    {
+      "slug": "3642299-latest",
+      "issue": "3642299",
+      "label": "#3642299: same steps against the LATEST core main",
+      "description": "Radio groups in dynamic forms, with one shared test-only fixture on both sides. This phase holds no candidate patch, so both sides run the same production code: it is an investigation baseline, not a fix. A difference between the frames therefore means noise, an environment mismatch, or a finding to record — never an improvement.",
+      "issueMeta": null,
+      "before": {
+        "label": "core + shared fixture"
+      },
+      "after": {
+        "label": "core + shared fixture (no candidate patch yet)"
+      },
+      "steps": [
+        {
+          "text": "Open the test index and confirm that both frames show the same scenario list. The recipe installs the same fixture on both sides.",
+          "how": "recipe",
+          "lookFor": "Twelve links under six headings, and the note that field widgets are not registered yet."
+        },
+        {
+          "text": "Open Static groups. Confirm the required group carries required inputs, one legend marker and no marker beside the options, and that the disabled options cannot be chosen.",
+          "how": "each",
+          "lookFor": "required on both radio inputs of the required group, a single legend marker, disabled options unfocusable."
+        },
+        {
+          "text": "Open Independent and nested groups. Tick Require container and watch every radio group on the page, not just the two in the container.",
+          "how": "each",
+          "lookFor": "Whether the optional choice, the nested groups, the group in details, the mixed container group and the separate conditional group stay exactly as they were."
+        },
+        {
+          "text": "On the same page, tick Require the separate group and then Require container. Record every group required count and legend markers after each step.",
+          "how": "each",
+          "lookFor": "Each trigger may change only its own group: no required attribute, legend marker or selection may move to a neighbour."
+        },
+        {
+          "text": "Open Conditional required states. Toggle each trigger in turn and confirm only its own group changes. Try the AND and OR groups with one condition at a time.",
+          "how": "each",
+          "lookFor": "AND group required only with A and B; OR group required with C or D; the initially required group relaxes when its trigger is ticked."
+        },
+        {
+          "text": "Open Option values. Compare the rendered value attributes with the PHP keys in the fixture, including the empty option with another value and _none used as a real value.",
+          "how": "each",
+          "lookFor": "What each key actually becomes in the markup, and what the conditionally required empty group does when it is not _none."
+        },
+        {
+          "text": "Open AJAX rebuilding. Tick Add a third option, Require the rebuilt group and change the controlling field, several times each.",
+          "how": "each",
+          "lookFor": "The wrapper is replaced, the selection survives, the required state applies after the rebuild, and no JavaScript error appears in the dock."
+        }
+      ],
+      "expected": "Each trigger changes only the group it names: required attributes, required markers, empty-option visibility and the selected value of every other group stay as they were.",
+      "actual": "Phase A: no candidate patch is applied, so the two frames should not differ. What differs between the scenarios is recorded in reports/issues/3642299/FINDINGS.md.",
+      "observe": [
+        {
+          "label": "Ticking Require container leaves the optional choice group optional",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "A required marker appears only on the group whose trigger is ticked",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "Ticking Require the separate group does not change any group in the container",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "The selected option in every other group survives each toggle",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        }
+      ],
+      "checks": [
+        {
+          "label": "Fixture is present on the isolation page",
+          "probe": "!!document.querySelector('form#lab-radios-3642299-isolation')",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Required attributes on the container required group",
+          "probe": "[...document.getElementsByName('group[first]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Legend required markers in the container",
+          "probe": "(() => { const i = document.getElementsByName('group[first]')[0]; return i ? i.closest('fieldset').querySelectorAll('legend .form-required').length : -1; })()",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Optional choice beside the required one is never required",
+          "probe": "[...document.getElementsByName('group[second]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "The separate conditional group is untouched",
+          "probe": "[...document.getElementsByName('separate_group')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Selected value in the optional choice group",
+          "probe": "(document.querySelector('input[name=\"group[second]\"]:checked') || {}).value || null",
+          "expect": "same",
+          "kind": "regression"
+        }
+      ],
+      "pages": [
+        "/admin/config/development/lab-radios-3642299",
+        "/admin/config/development/lab-radios-3642299/static",
+        "/admin/config/development/lab-radios-3642299/values",
+        "/admin/config/development/lab-radios-3642299/states",
+        "/admin/config/development/lab-radios-3642299/isolation",
+        "/admin/config/development/lab-radios-3642299/validation",
+        "/admin/config/development/lab-radios-3642299/custom-validity",
+        "/admin/config/development/lab-radios-3642299/ajax",
+        "/admin/config/development/lab-radios-3642299/semantics",
+        "/admin/config/development/lab-radios-3642299/errors",
+        "/admin/config/development/lab-radios-3642299/keyboard",
+        "/admin/config/development/lab-radios-3642299/presentation",
+        "/admin/config/development/lab-radios-3642299/multiple-forms"
+      ],
+      "demo": {
+        "start": "/admin/config/development/lab-radios-3642299/isolation"
+      },
+      "executionEvidence": null
+    },
+    {
+      "slug": "3642299-native-validation",
+      "issue": "3642299",
+      "label": "#3642299: same fixture with native HTML5 validation enabled",
+      "description": "The same fixture and the same patch stack, with Drupal rendering forms without novalidate (the enable_html5_validation site setting, which is deprecated and goes away in Drupal 13). It answers a different question from constraint validity: does the browser actually block the submission?",
+      "comparisonGroup": null,
+      "issueMeta": null,
+      "before": {
+        "label": "core + shared fixture"
+      },
+      "after": {
+        "label": "core + shared fixture (no candidate patch yet)"
+      },
+      "steps": [
+        {
+          "text": "Open the test index and confirm that both frames show the same scenario list. The recipe installs the same fixture on both sides.",
+          "how": "recipe",
+          "lookFor": "Twelve links under six headings, and the note that field widgets are not registered yet."
+        },
+        {
+          "text": "Open Static groups. Confirm the required group carries required inputs, one legend marker and no marker beside the options, and that the disabled options cannot be chosen.",
+          "how": "each",
+          "lookFor": "required on both radio inputs of the required group, a single legend marker, disabled options unfocusable."
+        },
+        {
+          "text": "Open Independent and nested groups. Tick Require container and watch every radio group on the page, not just the two in the container.",
+          "how": "each",
+          "lookFor": "Whether the optional choice, the nested groups, the group in details, the mixed container group and the separate conditional group stay exactly as they were."
+        },
+        {
+          "text": "On the same page, tick Require the separate group and then Require container. Record every group required count and legend markers after each step.",
+          "how": "each",
+          "lookFor": "Each trigger may change only its own group: no required attribute, legend marker or selection may move to a neighbour."
+        },
+        {
+          "text": "Open Conditional required states. Toggle each trigger in turn and confirm only its own group changes. Try the AND and OR groups with one condition at a time.",
+          "how": "each",
+          "lookFor": "AND group required only with A and B; OR group required with C or D; the initially required group relaxes when its trigger is ticked."
+        },
+        {
+          "text": "Open Option values. Compare the rendered value attributes with the PHP keys in the fixture, including the empty option with another value and _none used as a real value.",
+          "how": "each",
+          "lookFor": "What each key actually becomes in the markup, and what the conditionally required empty group does when it is not _none."
+        },
+        {
+          "text": "Open AJAX rebuilding. Tick Add a third option, Require the rebuilt group and change the controlling field, several times each.",
+          "how": "each",
+          "lookFor": "The wrapper is replaced, the selection survives, the required state applies after the rebuild, and no JavaScript error appears in the dock."
+        }
+      ],
+      "expected": "Each trigger changes only the group it names: required attributes, required markers, empty-option visibility and the selected value of every other group stay as they were.",
+      "actual": "Phase A: no candidate patch is applied, so the two frames should not differ. What differs between the scenarios is recorded in reports/issues/3642299/FINDINGS.md.",
+      "observe": [
+        {
+          "label": "Ticking Require container leaves the optional choice group optional",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "A required marker appears only on the group whose trigger is ticked",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "Ticking Require the separate group does not change any group in the container",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "The selected option in every other group survives each toggle",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        }
+      ],
+      "checks": [
+        {
+          "label": "Fixture is present on the isolation page",
+          "probe": "!!document.querySelector('form#lab-radios-3642299-isolation')",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Required attributes on the container required group",
+          "probe": "[...document.getElementsByName('group[first]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Legend required markers in the container",
+          "probe": "(() => { const i = document.getElementsByName('group[first]')[0]; return i ? i.closest('fieldset').querySelectorAll('legend .form-required').length : -1; })()",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Optional choice beside the required one is never required",
+          "probe": "[...document.getElementsByName('group[second]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "The separate conditional group is untouched",
+          "probe": "[...document.getElementsByName('separate_group')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Selected value in the optional choice group",
+          "probe": "(document.querySelector('input[name=\"group[second]\"]:checked') || {}).value || null",
+          "expect": "same",
+          "kind": "regression"
+        }
+      ],
+      "pages": [
+        "/admin/config/development/lab-radios-3642299",
+        "/admin/config/development/lab-radios-3642299/static",
+        "/admin/config/development/lab-radios-3642299/values",
+        "/admin/config/development/lab-radios-3642299/states",
+        "/admin/config/development/lab-radios-3642299/isolation",
+        "/admin/config/development/lab-radios-3642299/validation",
+        "/admin/config/development/lab-radios-3642299/custom-validity",
+        "/admin/config/development/lab-radios-3642299/ajax",
+        "/admin/config/development/lab-radios-3642299/semantics",
+        "/admin/config/development/lab-radios-3642299/errors",
+        "/admin/config/development/lab-radios-3642299/keyboard",
+        "/admin/config/development/lab-radios-3642299/presentation",
+        "/admin/config/development/lab-radios-3642299/multiple-forms"
+      ],
+      "demo": {
+        "start": "/admin/config/development/lab-radios-3642299/isolation"
+      },
+      "executionEvidence": null
+    },
+    {
+      "slug": "3642299-parent-comparison",
+      "issue": "3642299",
+      "label": "#3642299: does #2951317's MR change these scenarios?",
+      "description": "Before is pinned core plus the shared fixture; After adds #2951317's merge request !15536 at c76e9244 on top of the same fixture. A difference here is attributable to that MR rather than to this investigation, which is how a confirmed regression gets routed to the issue that caused it.",
+      "comparisonGroup": null,
+      "issueMeta": null,
+      "before": {
+        "label": "core + shared fixture"
+      },
+      "after": {
+        "label": "core + shared fixture + #2951317 MR !15536 @ c76e9244"
+      },
+      "steps": [
+        {
+          "text": "Open the test index and confirm that both frames show the same scenario list. The recipe installs the same fixture on both sides.",
+          "how": "recipe",
+          "lookFor": "Twelve links under six headings, and the note that field widgets are not registered yet."
+        },
+        {
+          "text": "Open Static groups. Confirm the required group carries required inputs, one legend marker and no marker beside the options, and that the disabled options cannot be chosen.",
+          "how": "each",
+          "lookFor": "required on both radio inputs of the required group, a single legend marker, disabled options unfocusable."
+        },
+        {
+          "text": "Open Independent and nested groups. Tick Require container and watch every radio group on the page, not just the two in the container.",
+          "how": "each",
+          "lookFor": "Whether the optional choice, the nested groups, the group in details, the mixed container group and the separate conditional group stay exactly as they were."
+        },
+        {
+          "text": "On the same page, tick Require the separate group and then Require container. Record every group required count and legend markers after each step.",
+          "how": "each",
+          "lookFor": "Each trigger may change only its own group: no required attribute, legend marker or selection may move to a neighbour."
+        },
+        {
+          "text": "Open Conditional required states. Toggle each trigger in turn and confirm only its own group changes. Try the AND and OR groups with one condition at a time.",
+          "how": "each",
+          "lookFor": "AND group required only with A and B; OR group required with C or D; the initially required group relaxes when its trigger is ticked."
+        },
+        {
+          "text": "Open Option values. Compare the rendered value attributes with the PHP keys in the fixture, including the empty option with another value and _none used as a real value.",
+          "how": "each",
+          "lookFor": "What each key actually becomes in the markup, and what the conditionally required empty group does when it is not _none."
+        },
+        {
+          "text": "Open AJAX rebuilding. Tick Add a third option, Require the rebuilt group and change the controlling field, several times each.",
+          "how": "each",
+          "lookFor": "The wrapper is replaced, the selection survives, the required state applies after the rebuild, and no JavaScript error appears in the dock."
+        }
+      ],
+      "expected": "Each trigger changes only the group it names: required attributes, required markers, empty-option visibility and the selected value of every other group stay as they were.",
+      "actual": "Phase A: no candidate patch is applied, so the two frames should not differ. What differs between the scenarios is recorded in reports/issues/3642299/FINDINGS.md.",
+      "observe": [
+        {
+          "label": "Ticking Require container leaves the optional choice group optional",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "A required marker appears only on the group whose trigger is ticked",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "Ticking Require the separate group does not change any group in the container",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        },
+        {
+          "label": "The selected option in every other group survives each toggle",
+          "expectBefore": "yes",
+          "expectAfter": "yes"
+        }
+      ],
+      "checks": [
+        {
+          "label": "Fixture is present on the isolation page",
+          "probe": "!!document.querySelector('form#lab-radios-3642299-isolation')",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Required attributes on the container required group",
+          "probe": "[...document.getElementsByName('group[first]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Legend required markers in the container",
+          "probe": "(() => { const i = document.getElementsByName('group[first]')[0]; return i ? i.closest('fieldset').querySelectorAll('legend .form-required').length : -1; })()",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Optional choice beside the required one is never required",
+          "probe": "[...document.getElementsByName('group[second]')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "The separate conditional group is untouched",
+          "probe": "[...document.getElementsByName('separate_group')].filter((i) => i.required).length",
+          "expect": "same",
+          "kind": "regression"
+        },
+        {
+          "label": "Selected value in the optional choice group",
+          "probe": "(document.querySelector('input[name=\"group[second]\"]:checked') || {}).value || null",
+          "expect": "same",
+          "kind": "regression"
+        }
+      ],
+      "pages": [
+        "/admin/config/development/lab-radios-3642299",
+        "/admin/config/development/lab-radios-3642299/static",
+        "/admin/config/development/lab-radios-3642299/values",
+        "/admin/config/development/lab-radios-3642299/states",
+        "/admin/config/development/lab-radios-3642299/isolation",
+        "/admin/config/development/lab-radios-3642299/validation",
+        "/admin/config/development/lab-radios-3642299/custom-validity",
+        "/admin/config/development/lab-radios-3642299/ajax",
+        "/admin/config/development/lab-radios-3642299/semantics",
+        "/admin/config/development/lab-radios-3642299/errors",
+        "/admin/config/development/lab-radios-3642299/keyboard",
+        "/admin/config/development/lab-radios-3642299/presentation",
+        "/admin/config/development/lab-radios-3642299/multiple-forms"
+      ],
+      "demo": {
+        "start": "/admin/config/development/lab-radios-3642299/isolation"
+      },
+      "executionEvidence": null
+    },
+    {
       "slug": "2847425-pinned",
       "issue": "2847425",
       "label": "#2847425: #states visibility and requirement of managed_file (MR !7305), pinned core",
