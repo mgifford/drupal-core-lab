@@ -216,7 +216,28 @@ to agree. One production file and one test file; no other behaviour changes.
   `6b32368`), [full patch](branches/2848307-b-lookup-full.patch) (`333c5956…`, applies to
   `7208feae`). Both apply and produce tree `dc0bac2f0e21`.
 
-### What a minimal correction would change
+### Correction A — applied 2026-11-30
+
+Ownership is now recorded when the errors are handled: an element whose `#parents` match an error
+key is marked `#inline_form_errors_owns_error` and its `#errors` is set to **its own** message.
+`clearInheritedError()` no longer compares message text; it clears only elements that do not own an
+error, keeps nested tables with their own error, and still descends into an owner to remove inherited
+copies below it.
+
+- `FormErrorHandlerTest`: **7 tests, 72 assertions, OK** (new ownership test).
+  [output](tests/fix-a-handler-unit.txt)
+- `RenderElementHelperTest`: **5 tests, 26 assertions, OK** (owner with the same text as the table
+  is kept). [output](tests/fix-a-helper-unit.txt)
+- Full `inline_form_errors` suite: **30 tests, 158 assertions, OK**. [output](tests/fix-a-ife-suite.txt)
+- Probe: the differently worded child error now renders inline ("This name is not allowed.") and
+  the field is `aria-invalid`; the same-text case keeps both messages because there are two real
+  errors. The child's inline message still has no ID — that is the pre-existing `form-element`
+  template gap owned by #3083103. [run](lab/2026-11-30T09-09-46-324Z-weaknesses/SUMMARY.md)
+- Artifacts: [interdiff](branches/2848307-a-ownership-interdiff.patch) (`0f9ddaa0…`, applies to the
+  B tree `dc0bac2f`), [full patch](branches/2848307-a-ownership-full.patch) (`b16f0eba…`, applies to
+  `7208feae`). Both produce tree `763b9b781`.
+
+### Design summary
 
 1. **Lookup (B):** use `FormElementHelper::getElementByName($name, $form)` to find the element by
    `#parents` (the same way `displayErrorMessages()` already does), then take a reference through its
@@ -228,9 +249,8 @@ to agree. One production file and one test file; no other behaviour changes.
    distinguish the two cases. This is bounded to the elements named by errors plus the flagged table's
    subtree, not a whole-form renderer.
 
-Correction B is produced and verified above. Correction A is not: the ownership change alters the
-existing unit tests' expectations and needs its own tests and review; the fixture runs above are the
-regression evidence it must satisfy.
+Both corrections are produced and verified above. They are separate commits, so each can be reviewed
+and reverted alone; the fixture runs remain the regression evidence for both.
 
 ## Not verified
 
