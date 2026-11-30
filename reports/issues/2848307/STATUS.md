@@ -1,32 +1,34 @@
-# Status of #2848307 (snapshot 2026-11-26)
+# Status of #2848307
 
-Re-check drupal.org before relying on this. It is a local snapshot, not a posted status.
+**Current snapshot: 2026-11-30.** Generated and hand-checked. The machine-readable copy is
+[status.json](status.json); the change note written by the tool is
+[STATUS-2026-11-30.md](STATUS-2026-11-30.md).
 
 | Field | Value |
 |---|---|
 | Issue | https://www.drupal.org/project/drupal/issues/2848307 |
-| Issue status when read | Needs work |
-| Existing MR | !16355, tip `46e9b7e7` (2026-07-18) |
-| Core base | `0387fb948f786bc344a5cc54aa0d98b8f552e378` |
-| Consolidated patch | [branches/2848307-table-inline-errors.patch](branches/2848307-table-inline-errors.patch) |
-| Interdiff | [branches/2848307-interdiff-experimental-to-consolidated.patch](branches/2848307-interdiff-experimental-to-consolidated.patch) |
-| Lab variant | `2848307-latest` |
-| Tests | Before: 19 tests, 4 errors, 10 failures; After: 19 tests, OK. Uninstall before fails, after passes. Full IFE suite after: 28 tests, OK. |
-| Lint | PASS (`scripts/lint.mjs 2848307-latest`) |
-| Lab evidence | [lab/2026-11-26T08-02-42-656Z](lab/2026-11-26T08-02-42-656Z/SUMMARY.md) |
-| Posted / pushed | **No.** Draft only. |
+| Issue status | **Needs review** (was Needs work until 2026-11-26) |
+| Comments | 32 |
+| Current MR | !17981, opened 2026-11-26, head `6b32368ac0db`, base `7208feae113`, mergeable, not draft |
+| CI | pipeline `1070185` success; two allowed PHP 8.6 unit failures in unrelated classes |
+| Review threads | none; the only note is Tugboat's preview |
+| Earlier MR | !16355, conflicting, pipeline failed, branch hidden — superseded |
+| Lab comparison | `2848307-mr17981` (registered 2026-11-30) |
+| Evidence | 2026-11-26 results on `0387fb94`; 2026-11-30 PHPUnit on `7208feae` with the exact MR diff (all suites OK). Two implementation defects reproduced on 2026-11-30. |
+| Posted / pushed by the lab | **No** |
 
 ## Next actions
 
-1. A person reviews the patch, the evidence and the comment draft.
-2. Decide whether the uninstall template change is acceptable or whether the form should be
-   restructured into a real tableselect in a follow-up.
-3. Re-run the Lab pair after any MR update, then read the MR review threads again before posting.
-4. If the patch is acceptable, follow [UPSTREAM.md](UPSTREAM.md). Do not push without approval.
+1. Decide on a correction for the two reproduced defects; the fix design is in
+   [EVIDENCE.md](EVIDENCE.md#what-a-minimal-correction-would-change). They are confirmed, so a minimal
+   interdiff against `6b32368` is justified — but not written yet.
+2. A person reviews the patch, the evidence and the (superseded) comment draft.
+3. Run the evaluator and axe on the fresh pair, and a human keyboard/screen-reader pass.
+4. If a correction is approved: produce the interdiff, re-run the weakness probe and the suites, and
+   update !17981 ([UPSTREAM.md](UPSTREAM.md)). Do not open a new MR.
 
-## Related
+## Historical
 
-- #3083103: general programmatic error association. Not integrated here; see
-  [SOURCE-REVIEW.md](SOURCE-REVIEW.md#5-scope-check-against-3083103) and
-  `../3083103/SOURCE-REVIEW.md`.
-- #2509268: the earlier repeated-child-error fix for the uninstall form.
+The 2026-11-26 snapshot said *Needs work*, 28 comments, and listed !16355 as the MR. That is kept in
+git history and in [STATUS-2026-11-30.md](STATUS-2026-11-30.md)'s "since the last check" line; it is
+not current.

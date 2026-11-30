@@ -1,21 +1,26 @@
 # Reproduce #2848307
 
 Issue: https://www.drupal.org/project/drupal/issues/2848307
-Variant: `2848307-latest` ([variants.json](variants.json)).
+Current comparison: **`2848307-mr17981`**. Historical comparison: `2848307-latest` (kept for the
+2026-11-26 evidence; see the bottom of this page).
 
-## Build the pair
+## Current pair: `2848307-mr17981`
 
-    node scripts/doctor.mjs 2848307-latest
-    node tools/compare/setup.mjs 2848307-latest
-    node scripts/lab-env.mjs start 2848307-latest --browser
+Registered in the root `tools/compare/variants.json`.
 
-- Before `baseline-2848307`: core `0387fb948f786bc344a5cc54aa0d98b8f552e378` plus
+    node scripts/doctor.mjs 2848307-mr17981
+    node tools/compare/setup.mjs 2848307-mr17981
+    node scripts/lab-env.mjs start 2848307-mr17981 --browser
+
+- Before `baseline-2848307-mr17981`: core `7208feae113a1a3d06e6385772efadb8a90a4a39` plus
   [the test-only fixture](branches/2848307-tests-only.patch).
-- After `issue-2848307`: the same core plus
-  [the consolidated patch](branches/2848307-table-inline-errors.patch).
+- After `issue-2848307-mr17981`: the same core plus
+  [the exact MR !17981 diff](branches/2848307-mr17981.patch) (head `6b32368ac0db`).
+- Recipe `repro_2848307` installs `inline_form_errors` and `form_test`; `testExtensions` is on so the
+  test module can be installed.
 
-The sites use the Standard install with `default_admin`; `form_test` is enabled so the fixture
-form exists at `/form-test/table-error/{variant}`.
+The Before fixture and the After patch both carry the same `form_test` routes. Do not apply the
+test-only fixture to After as well: the MR diff already contains those files, and applying both fails.
 
 ## Pages to try
 
@@ -32,43 +37,80 @@ form exists at `/form-test/table-error/{variant}`.
 
 ## Tests
 
-All commands run in the After environment:
+In the After environment:
 
-    cd envs/issue-2848307
+    cd envs/issue-2848307-mr17981
     ddev phpunit core/modules/inline_form_errors/tests/src
     ddev phpunit core/modules/system/tests/src/Functional/Module/UninstallTest.php
     ddev phpunit core/modules/system/tests/src/Functional/Form/ElementsTableSelectTest.php
     ddev phpunit core/modules/system/tests/src/FunctionalJavascript/Form/ElementsTableSelectTest.php
     ddev phpunit core/modules/system/tests/src/FunctionalJavascript/ModuleUninstallFilterTest.php
 
-The Before environment has the same test files; the new tests and the uninstall assertions are
-expected to fail there. To re-run that comparison, apply only
-`branches/2848307-tests-only.patch` to a clean `0387fb94` checkout.
+The same test files exist on Before (fixture only); the new tests and the uninstall assertions are
+expected to fail there.
 
-Lint on the After side:
+Lint:
 
-    node scripts/lint.mjs 2848307-latest
+    node scripts/lint.mjs 2848307-mr17981
+
+## Weakness fixtures (Lab-only, not in the variant)
+
+The two suspected defects are exercised by a Lab-only module that the variant does not list, so a
+plain rebuild does not include it. Apply it to both checkouts after setup:
+
+    P="$PWD/reports/issues/2848307/branches/2848307-lab-weakness-fixture.patch"
+    git -C envs/baseline-2848307-mr17981 apply "$P"
+    git -C envs/issue-2848307-mr17981 apply "$P"
+    cd envs/issue-2848307-mr17981
+    ddev exec php core/scripts/dr en lab_2848307_fixture -y
+    ddev exec php core/scripts/dr cr
+    cd ../baseline-2848307-mr17981
+    ddev exec php core/scripts/dr en lab_2848307_fixture -y
+    ddev exec php core/scripts/dr cr
+
+Then probe both sides:
+
+    node tools/playwright/probe-2848307-weaknesses.mjs 2848307-mr17981
+    node tools/playwright/probe-2848307-weaknesses.mjs 2848307-mr17981 --before
+
+Results go to `reports/issues/2848307/lab/<stamp>-weaknesses/`. The four routes are
+`/lab-2848307/child-own-error-same`, `-different`, `/lab-2848307/nested-container` and
+`/lab-2848307/nested-container-tree`.
 
 ## Rendered evidence
 
-    node tools/playwright/evaluate-2848307.mjs
+    node tools/playwright/evaluate-2848307.mjs 2848307-mr17981
 
-Writes `reports/issues/2848307/lab/<stamp>/` with `results.json`, `SUMMARY.md` and the
-light/dark/forced-colours screenshots. The Guidepup virtual screen reader is synthetic; no real
-VoiceOver or NVDA run is made by this script.
+Writes `reports/issues/2848307/lab/<stamp>/` with `results.json`, `SUMMARY.md` and light/dark/forced
+colours screenshots. The Guidepup virtual screen reader is synthetic; no real VoiceOver or NVDA run is
+made by this script.
 
 ## Patches
 
-| File | Purpose |
-|---|---|
-| `branches/2848307-table-inline-errors.patch` | The consolidated change against `0387fb94`. |
-| `branches/2848307-tests-only.patch` | The fixture and tests only, for the regression comparison. |
-| `branches/2848307-interdiff-experimental-to-consolidated.patch` | Applies on top of the experimental combined patch and produces the consolidated tree. |
+| File | Applies to | Purpose |
+|---|---|---|
+| `branches/2848307-mr17981.patch` | `7208feae113` | The exact MR !17981 diff, saved unmodified (`a4c7c991…`). Current. |
+| `branches/2848307-tests-only.patch` | `0387fb94` and `7208feae` | Fixture only, for the Before side (`d7dc0f08…`). |
+| `branches/2848307-table-inline-errors.patch` | `0387fb94` | Historical consolidated patch (`76eb82ba…`); same tree as the MR change commit. |
+| `branches/2848307-interdiff-experimental-to-consolidated.patch` | experimental patch tree | Historical only; **not** an interdiff from !16355 or against !17981. |
 
-Verify the interdiff on a tree that has the experimental patch:
+Check the equivalence without building anything (uses a temporary index, changes no checkout):
 
-    git apply -p1 branches/2848307-interdiff-experimental-to-consolidated.patch
+    export GIT_INDEX_FILE="$PWD/.lab-cache/tmp/idx"
+    git -C envs/core.git read-tree 0387fb948f786bc344a5cc54aa0d98b8f552e378
+    git -C envs/core.git apply --cached "$PWD/reports/issues/2848307/branches/2848307-table-inline-errors.patch"
+    git -C envs/core.git write-tree
 
-The consolidated patch applies to the recorded base. It was applied to
-`~/drupal-2848307-review` on branch `2848307-table-inline-errors` (uncommitted) after restoring the
-two files that held the experimental patch.
+The result is `8c37c5865ffd147c31e5435ef8648d22a0d98609`, the tree of `f0189f2c5896`.
+
+## Historical reproduction: `2848307-latest` (2026-11-26)
+
+Kept in [variants.json](variants.json) and in the report, not in the root variants file.
+
+- Before `baseline-2848307`: core `0387fb94` + test-only fixture.
+- After `issue-2848307`: core `0387fb94` + the consolidated patch.
+- Results: [EVIDENCE.md](EVIDENCE.md#historical-results-2026-11-26).
+
+Its environments no longer exist, and `~/drupal-2848307-review` was removed; both are rebuilt by
+`node tools/compare/setup.mjs 2848307-latest` after adding that variant to the root file, or by
+applying the two patches to a worktree of `envs/core.git` at `0387fb94`.

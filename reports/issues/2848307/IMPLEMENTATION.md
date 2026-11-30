@@ -1,9 +1,14 @@
 # Implementation: what changed, and what was removed
 
-Patch: [branches/2848307-table-inline-errors.patch](branches/2848307-table-inline-errors.patch)
-against core `0387fb948f786bc344a5cc54aa0d98b8f552e378`.
-Interdiff from the experimental combined patch:
-[branches/2848307-interdiff-experimental-to-consolidated.patch](branches/2848307-interdiff-experimental-to-consolidated.patch).
+Published as [MR !17981](https://git.drupalcode.org/project/drupal/-/merge_requests/17981), head
+`6b32368ac0db`, base `7208feae113`. The Lab patch used for the November evidence,
+[branches/2848307-table-inline-errors.patch](branches/2848307-table-inline-errors.patch), applies to
+`0387fb94` and produces exactly the MR change commit's tree; see
+[BRANCHES.md](BRANCHES.md#equivalence-proof). The historical interdiff from the experimental combined
+patch is kept for provenance only: it is **not** an interdiff from !16355, nor against !17981.
+
+This page records the design and the rejected alternatives. Status, test counts and commands live in
+[SUMMARY.md](SUMMARY.md), [EVIDENCE.md](EVIDENCE.md) and [REPRODUCE.md](REPRODUCE.md).
 
 ## The rendering path
 
