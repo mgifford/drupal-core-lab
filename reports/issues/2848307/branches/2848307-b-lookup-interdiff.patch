@@ -1,0 +1,79 @@
+diff --git a/core/modules/inline_form_errors/src/FormErrorHandler.php b/core/modules/inline_form_errors/src/FormErrorHandler.php
+index 104c9a528c..ee431c4dd8 100644
+--- a/core/modules/inline_form_errors/src/FormErrorHandler.php
++++ b/core/modules/inline_form_errors/src/FormErrorHandler.php
+@@ -83,10 +83,20 @@ protected function flagTableElementErrors(array &$form, FormStateInterface $form
+       if ($name === '') {
+         continue;
+       }
+-      $element = &NestedArray::getValue($form, explode('][', $name));
+-      if (is_array($element) && in_array($element['#type'] ?? NULL, ['table', 'tableselect'], TRUE)) {
+-        $element['#inline_form_errors_own_error'] = TRUE;
++      // The error key follows #parents, which is the value path. The element's
++      // place in the render array can differ: a table inside a #tree => FALSE
++      // container, or an element with explicit #parents. Find the element by
++      // its #parents and take the reference from the location FormBuilder
++      // recorded, instead of assuming both paths are the same.
++      $element = FormElementHelper::getElementByName($name, $form);
++      if (empty($element['#array_parents'])) {
++        continue;
++      }
++      if (!in_array($element['#type'] ?? NULL, ['table', 'tableselect'], TRUE)) {
++        continue;
+       }
++      $reference = &NestedArray::getValue($form, $element['#array_parents']);
++      $reference['#inline_form_errors_own_error'] = TRUE;
+     }
+   }
+ 
+diff --git a/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php b/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
+index f803915b75..a473618b8a 100644
+--- a/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
++++ b/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
+@@ -217,6 +217,46 @@ public function testTableErrorsAreFlaggedButNotRendered(): void {
+     $this->assertArrayNotHasKey('#inline_form_errors_own_error', $form['details']['table']);
+   }
+ 
++  /**
++   * Tests a table whose value path differs from its render path.
++   *
++   * A #tree => FALSE container flattens the table's #parents to ['table'],
++   * while the element still lives under 'wrapper' in the render array. The
++   * lookup must follow #array_parents, not the error key.
++   */
++  public function testTableErrorInNonTreeContainerIsFlagged(): void {
++    $this->messenger->expects($this->atLeastOnce())->method('addError');
++    $this->renderer->expects($this->once())
++      ->method('renderInIsolation')
++      ->willReturn('summary');
++
++    $form = [
++      '#parents' => [],
++      '#form_id' => 'test_form',
++      '#array_parents' => [],
++    ];
++    $form['wrapper'] = [
++      '#type' => 'container',
++      '#tree' => FALSE,
++      '#parents' => ['wrapper'],
++      '#array_parents' => ['wrapper'],
++    ];
++    $form['wrapper']['table'] = [
++      '#type' => 'table',
++      '#caption' => 'Table in a container',
++      '#parents' => ['table'],
++      '#array_parents' => ['wrapper', 'table'],
++      '#id' => 'edit-table',
++      '#attributes' => [],
++    ];
++
++    $form_state = new FormState();
++    $form_state->setErrorByName('table', 'No rows selected.');
++    $this->formErrorHandler->handleFormErrors($form, $form_state);
++
++    $this->assertTrue($form['wrapper']['table']['#inline_form_errors_own_error']);
++  }
++
+   /**
+    * Tests the summary link text for a table without its own title.
+    */
