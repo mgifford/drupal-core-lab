@@ -629,3 +629,33 @@ Built the "evaluate the state the person reached, not just the page load" capabi
   Unit jobs failed and the test-only job stayed manual. Name the jobs.
 - **GitLab review threads are still unreadable.** API 401 and a "Client Challenge" page even in headless Chromium;
   "discussions addressed" is a person's check, not the lab's.
+
+## 2026-11-29/30: verifying a core correction in a browser (what cost time)
+
+- **Verify before packaging, not after.** I opened the artifacts PR (#156) and the owner merged it while the browser
+  verification was still running. That verification then found two bugs in the new test code, which changed the tested
+  tree, so both patch files had to be regenerated and a second PR (#158) was needed. The production diff never changed;
+  only the test assertions did. If evidence can still change the artifact, do not open the PR yet.
+- **The harness "elapsed" figure is turn latency, not job runtime.** Three times a background job looked hung for 20+
+  minutes when it had only just started; I killed one healthy run. Judge progress from the job's own output or its output
+  directory (screenshot count, log size), never from the turn header.
+- **Measuring a hover or focus state needs the transition to settle.** Removing a 250 ms wait in favour of
+  condition-based waits made contrast numbers vary between identical elements, and briefly invented a focus-contrast
+  failure that did not exist. With a 400 ms settle the November 17 `4.17:1` rows reproduced exactly. A CSS transition has
+  no DOM event to await; say so in a comment and wait.
+- **Attribute contrast with a control that matches the state.** Comparing a hovered open error summary with a closed plain
+  one produced 4.17 against 4.79 and nearly mis-attributed the cause. The decisive facts were that Before and After gave
+  identical numbers, and that the failing colour (`#015efe`, `--admin-color-primary`) is not one this change sets.
+- **A tab with an error is also the active tab.** Its accessible name carries core's `(active tab)` marker, appended with
+  no space, so any name assertion has to normalise it. The missing space before `(active tab)` is a separate pre-existing
+  core issue, not this change.
+- **Keep other tools' output out of `playwright/`.** `coverage.mjs` assumes each `results.json` there is an evaluator run;
+  the contrast tool now writes to `hover-contrast/`.
+- **The shared checkout is live.** `variants.json` was rewritten by another session mid-run: one read was torn and invalid,
+  and the rewrite dropped the variant I had registered (54 entries to 39). Verify the file parses before relying on it, and
+  do not edit it while another session is writing. The entry survives in `main` and in the PR.
+- **Check PR state before pushing to a PR branch.** After the squash merge, my next push reported `[new branch]` and revived
+  a branch GitHub had deleted; `gh pr view <n>` would have shown `MERGED` first.
+- **`ddev start` belongs in a project directory.** In the Lab root it fails; `lab-env.mjs start <slug>` starts both sides
+  and the viewer. With `/etc/hosts` untouched, the host browser still reaches the sites through
+  `--host-resolver-rules=MAP *.ddev.site 127.0.0.1`.
