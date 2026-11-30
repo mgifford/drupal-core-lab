@@ -45,7 +45,10 @@ const atLeast = (have, want) => { for (let i = 0; i < want.length; i++) { if ((h
 
 // Node
 const nv = process.versions.node.split('.').map(Number);
-add(atLeast(nv, [20]) ? (atLeast(nv, [22, 19]) ? 'PASS' : 'WARN') : 'FAIL', 'Node.js', process.versions.node, atLeast(nv, [20]) ? 'Lighthouse (optional) needs 22.19 or newer' : 'Install Node 20 or newer');
+// Node 24 LTS is the tested baseline (the full selftest passes on 24.22.3); 22 still works and 20 is end-of-life.
+const nodeLevel = atLeast(nv, [22, 19]) ? 'PASS' : atLeast(nv, [22]) ? 'WARN' : 'FAIL';
+const nodeFix = atLeast(nv, [24]) ? 'tested baseline' : atLeast(nv, [22, 19]) ? 'Node 22 works; Node 24 LTS is the tested baseline' : atLeast(nv, [22]) ? 'Lighthouse (optional) needs 22.19 or newer' : 'Install Node 24 LTS or newer (Node 20 is end-of-life)';
+add(nodeLevel, 'Node.js', process.versions.node, nodeFix);
 // git
 const g = sh('git', ['--version']); add(g.ok ? 'PASS' : 'FAIL', 'git', g.out, 'Install git');
 // Docker

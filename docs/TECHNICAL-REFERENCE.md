@@ -194,7 +194,7 @@ Local use generally requires:
 - Docker.
 - DDEV 1.24 or newer.
 - Git.
-- Node.js 20 or newer.
+- Node.js 22 or newer; Node.js 24 LTS is the tested baseline.
 - Sufficient memory and disk space for multiple Drupal installations.
 
 Some optional tools, including Lighthouse integration, require a newer Node.js version.
