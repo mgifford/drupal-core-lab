@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-accent="blue" style="--accent-base: #015efe;" data-admin-focus="default" data-layout-density="default">
+  <head>
+    <meta charset="utf-8" />
+<meta name="Generator" content="Drupal 12 (https://www.drupal.org)" />
+<meta name="MobileOptimized" content="width" />
+<meta name="HandheldFriendly" content="true" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<noscript><link rel="stylesheet" href="/core/themes/default_admin/css/components/dropbutton-noscript.css?tp656e" />
+</noscript><noscript><link rel="stylesheet" href="/core/themes/default_admin/css/components/views-ui-noscript.css?tp656e" />
+</noscript><script type="application/json" id="default-admin-setting-dark_mode">{ "defaultAdminDarkMode": "auto" }</script>
+<link rel="icon" href="/core/misc/favicon.ico" type="image/vnd.microsoft.icon" />
+<link href="/core/misc/fonts/inter-latin.woff2" rel="preload" as="font" type="font/woff2" crossorigin="anonymous" />
+
+    <title>Table scope fixture (#3566687) | Drupal core test site</title>
+    <link rel="stylesheet" media="all" href="/sites/default/files/css/css_sEA51UhYKyOtl5aL7yUZqXJzn7dCnUf9uQwdctP6Q1o.css?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1c_LL8pNzMmsSgUAKcsFqg&amp;category=base" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_6oRlGOI6Ktlu0O75dxMf4skxhv282V1aSD2F6j6cxoc.css?language=en&amp;theme=default_admin&amp;libraries=eJwrriwuSc3VT0osTtUpJo0NALKpFtw&amp;category=base" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_8Uyg49wXgG6WlaKL29W33jyHunbghFIaeMqYLJ_DDww.css?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1U_LzysBABGYA5A&amp;category=base" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_ZOSMJCzkjB3nt8Z6Nn7Y-AoQIZRAve7qgNKvpPxZ0hw.css?delta=3&amp;language=en&amp;theme=default_admin&amp;include=eJxdi0EOgCAMwD6E8iQz2CRLBiNjHPT1xngxHNu0WY0i2uwgu0MSGmoe8mubWgXhmz78R2hQAtIJU_wArNwi5EzNF1lEE8g2_BJu6-Gq4twf570yrQ" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_Yd86Tx2jbLGAnv2ds6qZEPN_Wd6ZtVbCAAxDY-otJck.css?language=en&amp;theme=default_admin&amp;libraries=eJxLSU1LLM0piU9Myc3M00_PyU9KzNEtLqnMycxL10kZlUwHAPokcPU&amp;category=base" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_ngDr_keIPZw-EiNWSPm_hyndSRRIC3imTl4vMVGeeV0.css?language=en&amp;theme=default_admin&amp;libraries=eJwrriwuSc3VT0zJzczTSUlNSyzNKYkH8_TTc_KTEnN0i0sqczLz0vFKAgDPCRt-&amp;category=layout" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_DYJ9gLZYNlWJKdM8BABtgFIxRFdo2wxfS2d87csrMPg.css?delta=6&amp;language=en&amp;theme=default_admin&amp;include=eJxdi0EOgCAMwD6E8iQz2CRLBiNjHPT1xngxHNu0WY0i2uwgu0MSGmoe8mubWgXhmz78R2hQAtIJU_wArNwi5EzNF1lEE8g2_BJu6-Gq4twf570yrQ" />
+<link rel="stylesheet" media="all" href="/sites/default/files/css/css_VH8Lkckads_6h65mCD_jFkJ9O9-1bsG-S8ydLxh_X4E.css?language=en&amp;theme=default_admin&amp;libraries=eJxLSU1LLM0piU9Myc3M009MTk7NKwEAU5MH6w&amp;category=theme" />
+
+    <script type="application/json" data-drupal-selector="drupal-settings-json">{"path":{"baseUrl":"\/","pathPrefix":"","currentPath":"repro-3566687","currentPathIsAdmin":false,"isFront":false,"currentLanguage":"en"},"pluralDelimiter":"\u0003","suppressDeprecationErrors":true,"defaultAdmin":{"dark_mode":"auto","dark_mode_class":"dark-mode","accent_colors":{"blue":{"label":"Blue (Default)","hex":"#015efe"},"light_blue":{"label":"Light Blue","hex":"#2f6dd0"},"dark_purple":{"label":"Dark Purple","hex":"#4300bf"},"purple":{"label":"Purple","hex":"#5b00ff"},"teal":{"label":"Teal","hex":"#0e7772"},"green":{"label":"Green","hex":"#02742d"},"pink":{"label":"Pink","hex":"#d12f70"},"red":{"label":"Red","hex":"#d8002f"},"orange":{"label":"Orange","hex":"#c55228"},"yellow":{"label":"Yellow","hex":"#966705"},"neutral":{"label":"Neutral","hex":"#111111"},"custom":{"label":"Custom","hex":"#000"}},"preset_accent_color":"blue","accent_color":"","preset_focus_color":"default","focus_color":"","high_contrast_mode":false,"high_contrast_mode_class":"high-contrast-mode","show_user_theme_settings":false},"gin":{"dark_mode":"auto","dark_mode_class":"dark-mode","accent_colors":{"blue":{"label":"Blue (Default)","hex":"#015efe"},"light_blue":{"label":"Light Blue","hex":"#2f6dd0"},"dark_purple":{"label":"Dark Purple","hex":"#4300bf"},"purple":{"label":"Purple","hex":"#5b00ff"},"teal":{"label":"Teal","hex":"#0e7772"},"green":{"label":"Green","hex":"#02742d"},"pink":{"label":"Pink","hex":"#d12f70"},"red":{"label":"Red","hex":"#d8002f"},"orange":{"label":"Orange","hex":"#c55228"},"yellow":{"label":"Yellow","hex":"#966705"},"neutral":{"label":"Neutral","hex":"#111111"},"custom":{"label":"Custom","hex":"#000"}},"preset_accent_color":"blue","accent_color":"","preset_focus_color":"default","focus_color":"","high_contrast_mode":false,"high_contrast_mode_class":"high-contrast-mode","show_user_theme_settings":false},"ajaxTrustedUrl":{"form_action_p_pvdeGsVG5zNF_XLGPTvYSKCf43t8qZYSwcfZl2uzM":true},"tableDrag":{"t-tabledrag":{"table-scope-fixture-weight":[{"target":"table-scope-fixture-weight","source":"table-scope-fixture-weight","relationship":"sibling","action":"order","hidden":true,"limit":0}]}},"user":{"uid":0,"permissionsHash":"d8a8356e295c5d8c34e86f1198d3d03d96e0a36bce091e957ea880f006e87953"}}</script>
+<script src="/sites/default/files/js/js_22Tq7W7g8Pxc91kJiCWwN5sIyYaC3JZ8gda8ZOyYcS8.js?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1U8pKi1IzAlOLSnJzEsvBgBLhwey"></script>
+<script src="/sites/default/files/js/js_3K2DVEjRKKSjzXJ2aI-ksPUIWdd7bvsCc1QACYfnXzs.js?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1U8pKi1IzNEryS9NzkgtS80rKdYtSS0uAQCgjgs0"></script>
+<script src="/core/themes/default_admin/migration/js/init.js?tp656e"></script>
+
+  </head>
+
+  <body class="path-repro-3566687">
+        <a href="#main-content" class="visually-hidden focusable skip-link">
+      Skip to main content
+    </a>
+    
+      <div class="page-wrapper dialog-off-canvas-main-canvas" data-off-canvas-main-canvas>
+    
+  <header class="region admin--navigation-top-bar--offset ">
+    <div class="layout-container region-sticky__items">
+      <div class="region-sticky__items__inner">
+        <div id="block-default-admin-page-title" class="block block-core block-page-title-block">
+  
+    
+      
+  <h1 class="page-title">Table scope fixture (#3566687)</h1>
+
+
+  </div>
+
+                
+      </div>
+    </div>
+  </header>
+
+<div class="content-header clearfix">
+  <div class="layout-container">
+      <div class="region region-header">
+    
+  </div>
+
+  </div>
+</div>
+
+<div class="layout-container">
+    <div class="region region-pre-content">
+    
+  </div>
+
+  <main class="page-content clearfix" role="main">
+    <div class="visually-hidden"><a id="main-content" tabindex="-1"></a></div>
+      <div class="region region-highlighted">
+    <div data-drupal-messages-fallback class="hidden messages-list"></div>
+
+  </div>
+
+          <div class="help">
+          <div class="region region-help">
+    
+  </div>
+
+      </div>
+          <div class="region region-content">
+    <div id="block-default-admin-content" class="block block-system block-system-main-block">
+  
+    
+      <p>Fixture for Drupal core issue #3566687 (automatic <code>th</code> scope). Tables are built with the
+<code>#type =&gt; 'table'</code> render element; the tableselect and tabledrag tables are a form.
+Each table has a stable id and caption. Test-support only: this module is not part of the change under test.</p>
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-simple-columns" data-case="simple-columns" data-striping="1">
+              <caption>Simple column headers</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__name">Name        </th>
+                                        <th scope="col" class="th__role">Role        </th>
+                                        <th scope="col" class="th__score">Score        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td>Ana</td>
+                              <td>Editor</td>
+                              <td>92</td>
+                          </tr>
+                                  <tr class="even">
+                              <td>Ben</td>
+                              <td>Viewer</td>
+                              <td>78</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-simple-row-headers" data-case="simple-row-headers" data-striping="1">
+              <caption>Simple row headers</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__metric">Metric        </th>
+                                        <th scope="col" class="th__q1">Q1        </th>
+                                        <th scope="col" class="th__q2">Q2        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th scope="row">Revenue</th>
+                              <td>100</td>
+                              <td>120</td>
+                          </tr>
+                                  <tr class="even">
+                              <th scope="row">Costs</th>
+                              <td>60</td>
+                              <td>70</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-both-headers" data-case="both-headers" data-striping="1">
+              <caption>Both row and column headers</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__region">Region        </th>
+                                        <th scope="col" class="th__q1">Q1        </th>
+                                        <th scope="col" class="th__q2">Q2        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th scope="row">North</th>
+                              <td>10</td>
+                              <td>20</td>
+                          </tr>
+                                  <tr class="even">
+                              <th scope="row">South</th>
+                              <td>30</td>
+                              <td>40</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-ambiguous-values" data-case="ambiguous-values" data-striping="1">
+              <caption>Ambiguous values that require header context</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__measure">Measure        </th>
+                                        <th scope="col" class="th__control">Control        </th>
+                                        <th scope="col" class="th__treatment">Treatment        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th scope="row">Blood pressure</th>
+                              <td>120</td>
+                              <td>118</td>
+                          </tr>
+                                  <tr class="even">
+                              <th scope="row">Heart rate</th>
+                              <td>72</td>
+                              <td>70</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-offset-row-header" data-case="offset-row-header" data-striping="1">
+              <caption>Offset row header after a checkbox column</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col">        </th>
+                                        <th scope="col" class="th__task">Task        </th>
+                                        <th scope="col" class="th__owner">Owner        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td><input type="checkbox" aria-label="Select Prepare report"></td>
+                              <th scope="row">Prepare report</th>
+                              <td>Ana</td>
+                          </tr>
+                                  <tr class="even">
+                              <td><input type="checkbox" aria-label="Select Review report"></td>
+                              <th scope="row">Review report</th>
+                              <td>Ben</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-mixed-header-data" data-case="mixed-header-data" data-striping="1">
+              <caption>Mixed header and data cells in one row</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__item">Item        </th>
+                                        <th scope="col" class="th__result">Result        </th>
+                                        <th scope="col" class="th__notes">Notes        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th scope="row">Widget A</th>
+                              <th scope="row">Pass</th>
+                              <td>Checked twice</td>
+                          </tr>
+                                  <tr class="even">
+                              <th scope="row">Widget B</th>
+                              <td>Fail</td>
+                              <td>Retest</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-all-header-row" data-case="all-header-row" data-striping="1">
+              <caption>All-header row used as a sub-heading inside tbody</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__item">Item        </th>
+                                        <th scope="col" class="th__value">Value        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td>Apples</td>
+                              <td>5</td>
+                          </tr>
+                                  <tr class="even">
+                              <th scope="row">Fruit totals</th>
+                              <th scope="row">See below</th>
+                          </tr>
+                                  <tr class="odd">
+                              <td>Pears</td>
+                              <td>8</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-full-width-section" data-case="full-width-section" data-striping="1">
+              <caption>Full-width section heading inside tbody</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__item">Item        </th>
+                                        <th scope="col" class="th__value">Value        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td>Apples</td>
+                              <td>5</td>
+                          </tr>
+                                  <tr class="even">
+                              <th colspan="2" scope="row">Fruit</th>
+                          </tr>
+                                  <tr class="odd">
+                              <td>Pears</td>
+                              <td>8</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-middle-header" data-case="middle-header" data-striping="1">
+              <caption>Header cell in the middle of a data row</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__item">Item        </th>
+                                        <th scope="col" class="th__status">Status        </th>
+                                        <th scope="col" class="th__notes">Notes        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td>Widget A</td>
+                              <th scope="row">Approved</th>
+                              <td>Checked</td>
+                          </tr>
+                                  <tr class="even">
+                              <td>Widget B</td>
+                              <td>Rejected</td>
+                              <td>Retest</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-footer-totals" data-case="footer-totals" data-striping="1">
+              <caption>Footer totals</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__description">Description        </th>
+                                        <th scope="col" class="th__amount">Amount        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td>Item 1</td>
+                              <td>10</td>
+                          </tr>
+                                  <tr class="even">
+                              <td>Item 2</td>
+                              <td>20</td>
+                          </tr>
+                  </tbody>
+                    <tfoot>
+                      <tr>
+                              <th scope="row">Total</th>
+                              <td>30</td>
+                          </tr>
+                  </tfoot>
+          </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-explicit-scope-preserved" data-case="explicit-scope-preserved" data-striping="1">
+              <caption>Explicit rowgroup and colgroup scope</caption>
+      
+                        <colgroup class="fixture-colgroup-region">
+                          <col class="fixture-col-region" />
+                      </colgroup>
+                                <colgroup class="fixture-colgroup-quarters">
+                          <col class="fixture-col-q1" />
+                          <col class="fixture-col-q2" />
+                      </colgroup>
+              
+                <thead>
+    <tr>
+                                        <th scope="colgroup" id="rg-region" class="th__region">Region        </th>
+                                        <th scope="col" class="th__q1">Q1        </th>
+                                        <th scope="col" class="th__q2">Q2        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th scope="rowgroup">North</th>
+                              <td>10</td>
+                              <td>20</td>
+                          </tr>
+                                  <tr class="even">
+                              <td>South</td>
+                              <td>30</td>
+                              <td>40</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-explicit-headers-id" data-case="explicit-headers-id" data-striping="1">
+              <caption>Explicit headers and id associations</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th id="h-name" scope="col" class="th__name">Name        </th>
+                                        <th id="h-age" scope="col" class="th__age">Age        </th>
+                                        <th id="h-city" scope="col" class="th__city">City        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th id="r-ana" scope="row">Ana</th>
+                              <td headers="h-age r-ana">34</td>
+                              <td headers="h-city r-ana">Lisbon</td>
+                          </tr>
+                                  <tr class="even">
+                              <th id="r-ben" scope="row">Ben</th>
+                              <td headers="h-age r-ben">41</td>
+                              <td headers="h-city r-ben">Porto</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-colspan-rowspan" data-case="colspan-rowspan" data-striping="1">
+              <caption>Colspan and rowspan</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th rowspan="1" scope="col" class="th__item">Item        </th>
+                                        <th colspan="2" scope="col" class="th__scores">Scores        </th>
+                                        <th scope="col" class="th__notes">Notes        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th rowspan="2" scope="row">Group A</th>
+                              <td>10</td>
+                              <td>20</td>
+                              <td>First</td>
+                          </tr>
+                                  <tr class="even">
+                              <td>11</td>
+                              <td>21</td>
+                              <td>Second</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-empty-state" data-case="empty-state" data-striping="1">
+              <caption>Empty table</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__name">Name        </th>
+                                        <th scope="col" class="th__value">Value        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+          <tr class="odd">
+            <td colspan="2" class="empty message">No records found.</td>
+          </tr>
+        </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-sortable" data-case="sortable" data-striping="1">
+              <caption>Sortable columns</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th class="is-active sortable-heading th__a-href-repro-3566687sortdescamporder3ca20href3d223forder3dname26amp3bsort3dasc223ename3c-a3e-titlesort-by-name-relnofollowa-hrefordernameampsortascname-aspan-classtablesort-tablesort--desc------span-classvisually-hidden------sort-descending-----------span---span-a" aria-sort="ascending" scope="col"><a href="/repro-3566687?sort=desc&amp;order=%3Ca%20href%3D%22%3Forder%3Dname%26amp%3Bsort%3Dasc%22%3EName%3C/a%3E" title="sort by Name" rel="nofollow"><a href="?order=name&amp;sort=asc">Name</a><span class="tablesort tablesort--desc">
+      <span class="visually-hidden">
+      Sort descending
+          </span>
+  </span>
+</a>        </th>
+                                        <th scope="col" class="sortable-heading th__a-href-repro-3566687sortascamporder3ca20href3d223forder3dscore26amp3bsort3ddesc223escore3c-a3e-titlesort-by-score-relnofollowa-hreforderscoreampsortdescscore-a-a"><a href="/repro-3566687?sort=asc&amp;order=%3Ca%20href%3D%22%3Forder%3Dscore%26amp%3Bsort%3Ddesc%22%3EScore%3C/a%3E" title="sort by Score" rel="nofollow"><a href="?order=score&amp;sort=desc">Score</a></a>        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td>Ana</td>
+                              <td>92</td>
+                          </tr>
+                                  <tr class="even">
+                              <td>Ben</td>
+                              <td>78</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-responsive" data-case="responsive" class="responsive-enabled" data-striping="1">
+              <caption>Responsive columns</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__name">Name        </th>
+                                        <th class="priority-medium th__role" scope="col">Role        </th>
+                                        <th class="priority-low th__score" scope="col">Score        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td>Ana</td>
+                              <td class="priority-medium">Editor</td>
+                              <td class="priority-low">92</td>
+                          </tr>
+                                  <tr class="even">
+                              <td>Ben</td>
+                              <td class="priority-medium">Viewer</td>
+                              <td class="priority-low">78</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-wrong-explicit-scope" data-case="wrong-explicit-scope" data-striping="1">
+              <caption>Deliberately wrong explicit scope (negative control)</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="row" class="th__quarter">Quarter        </th>
+                                        <th scope="col" class="th__q1">Q1        </th>
+                                        <th scope="col" class="th__q2">Q2        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <th scope="col">Revenue</th>
+                              <td>10</td>
+                              <td>20</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+<form class="table-scope-fixture-form" id="table-scope-fixture-form" data-drupal-selector="table-scope-fixture-form" action="/repro-3566687" method="post" accept-charset="UTF-8" novalidate>
+  
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-tableselect" data-case="tableselect" data-drupal-selector="edit-tableselect-table" class="responsive-enabled" data-striping="1">
+              <caption>Tableselect with a selection column</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th class="select-all sticky-bulk-select" scope="col">            <input
+              type="checkbox"
+              class="form-checkbox form-boolean form-boolean--type-checkbox"
+              title="Select all rows in this table"
+            />
+                  </th>
+                                        <th scope="col" class="th__task">Task        </th>
+                                        <th scope="col" class="th__owner">Owner        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="odd">
+                              <td><div data-drupal-wrapper-selector="edit-tableselect-table-row-a" class="js-form-item form-item js-form-type-checkbox form-type--checkbox form-type--boolean js-form-item-tableselect-table-row-a form-item--tableselect-table-row-a form-item--no-label">
+            
+                <input id="t-tableselect" data-case="tableselect" data-drupal-selector="edit-tableselect-table-row-a" type="checkbox" name="tableselect_table[row-a]" value="row-a" class="form-checkbox form-boolean form-boolean--type-checkbox"/>
+
+          </div>
+</td>
+                              <td>Ship order</td>
+                              <td>Ana</td>
+                          </tr>
+                                  <tr class="even">
+                              <td><div data-drupal-wrapper-selector="edit-tableselect-table-row-b" class="js-form-item form-item js-form-type-checkbox form-type--checkbox form-type--boolean js-form-item-tableselect-table-row-b form-item--tableselect-table-row-b form-item--no-label">
+            
+                <input id="t-tableselect" data-case="tableselect" data-drupal-selector="edit-tableselect-table-row-b" type="checkbox" name="tableselect_table[row-b]" value="row-b" class="form-checkbox form-boolean form-boolean--type-checkbox"/>
+
+          </div>
+</td>
+                              <td>Invoice</td>
+                              <td>Ben</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+
+
+
+<div class="layer-wrapper">
+        <div class="table-scroll-wrapper horizontal-scroll-shadow syncscroll" name="sticky-header">
+      <table id="t-tabledrag" data-case="tabledrag" data-drupal-selector="edit-tabledrag-table" class="responsive-enabled tabledrag-enabled draggable-table" data-drupal-tabledrag="t-tabledrag" data-striping="1">
+              <caption>Tabledrag rows</caption>
+      
+      
+                <thead>
+    <tr>
+                                        <th scope="col" class="th__item">Item        </th>
+                                        <th scope="col" class="th__weight">Weight        </th>
+          </tr>
+  </thead>
+
+      
+              <tbody>
+                                  <tr class="draggable odd" data-drupal-selector="edit-tabledrag-table-row-0">
+                              <td data-drupal-wrapper-selector="edit-tabledrag-table-row-0-item" class="tabledrag-cell">Item 1</td>
+                              <td data-drupal-wrapper-selector="edit-tabledrag-table-row-0-weight"><div data-drupal-wrapper-selector="edit-tabledrag-table-row-0-weight" class="js-form-item form-item js-form-type-textfield form-type--textfield js-form-item-tabledrag-table-row-0-weight form-item--tabledrag-table-row-0-weight form-item--no-label">
+            <input class="table-scope-fixture-weight form-text form-element form-element--type-text form-element--api-textfield" aria-label="Weight for Item 1" data-drupal-selector="edit-tabledrag-table-row-0-weight" type="text" id="edit-tabledrag-table-row-0-weight" name="tabledrag_table[row-0][weight]" value="0" size="4" maxlength="128"/>
+          </div>
+</td>
+                          </tr>
+                                  <tr class="draggable even" data-drupal-selector="edit-tabledrag-table-row-1">
+                              <td data-drupal-wrapper-selector="edit-tabledrag-table-row-1-item" class="tabledrag-cell">Item 2</td>
+                              <td data-drupal-wrapper-selector="edit-tabledrag-table-row-1-weight"><div data-drupal-wrapper-selector="edit-tabledrag-table-row-1-weight" class="js-form-item form-item js-form-type-textfield form-type--textfield js-form-item-tabledrag-table-row-1-weight form-item--tabledrag-table-row-1-weight form-item--no-label">
+            <input class="table-scope-fixture-weight form-text form-element form-element--type-text form-element--api-textfield" aria-label="Weight for Item 2" data-drupal-selector="edit-tabledrag-table-row-1-weight" type="text" id="edit-tabledrag-table-row-1-weight" name="tabledrag_table[row-1][weight]" value="1" size="4" maxlength="128"/>
+          </div>
+</td>
+                          </tr>
+                  </tbody>
+                </table>
+    </div>
+  </div>
+  <input data-drupal-selector="edit-submit" type="submit" id="edit-submit" name="op" value="Save" class="button js-form-submit form-submit"/>  <input autocomplete="off" data-drupal-selector="form-ty7w-lhwrzpxxz-xg5j3c9vbihaifgswmanz7zugexa" type="hidden" name="form_build_id" value="form-tY7W-lHwRZpXXZ_xg5J3c9VBiHaIfGSwmanz7zUGexA"/>  <input data-drupal-selector="edit-table-scope-fixture-form" type="hidden" name="form_id" value="table_scope_fixture_form"/>
+</form>
+
+  </div>
+<div id="block-default-admin-login" role="form" class="block block-user block-user-login-block">
+  
+    
+      <form class="user-login-form" data-drupal-selector="user-login-form" action="/repro-3566687?destination=/repro-3566687" method="post" id="user-login-form" accept-charset="UTF-8" novalidate>
+  <div data-drupal-wrapper-selector="edit-name" class="js-form-item form-item js-form-type-textfield form-type--textfield js-form-item-name form-item--name">
+            <label for="edit-name" class="form-item__label js-form-required form-required">Username</label>
+                <input autocorrect="none" autocapitalize="none" spellcheck="false" autocomplete="username" data-drupal-selector="edit-name" type="text" id="edit-name" name="name" value="" size="15" maxlength="60" class="form-text required form-element form-element--type-text form-element--api-textfield" required="required"/>
+          </div>
+<div data-drupal-wrapper-selector="edit-pass" class="js-form-item form-item js-form-type-password form-type--password js-form-item-pass form-item--pass">
+            <label for="edit-pass" class="form-item__label js-form-required form-required">Password</label>
+                <input autocomplete="current-password" data-drupal-selector="edit-pass" type="password" id="edit-pass" name="pass" size="15" maxlength="128" class="form-text required form-element form-element--type-password form-element--api-password" required="required"/>
+          </div>
+  <input autocomplete="off" data-drupal-selector="form-x2m-egbldhi-hxfxro10klprd-d7bq5fskqkwcryips" type="hidden" name="form_build_id" value="form-x2M-EgBldhI-hXfXro10klpRD-D7bQ5fskqkwCrYiPs"/>  <input data-drupal-selector="edit-user-login-form" type="hidden" name="form_id" value="user_login_form"/><div data-drupal-selector="edit-actions" class="form-actions js-form-wrapper form-wrapper" id="edit-actions--2">  <input data-drupal-selector="edit-submit" type="submit" id="edit-submit--2" name="op" value="Log in" class="button js-form-submit form-submit"/></div>
+
+</form>
+
+                  <a href="/user/password" title="Send password reset instructions via email." class="request-password-link">Reset your password</a>
+            </div>
+
+  </div>
+
+  </main>
+</div>
+
+  </div>
+
+    
+    <script src="/sites/default/files/js/js_bcIwzBZUAzMEGk37Mbis0CH6QhtvnKBn_NMshemOIRU.js?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1U8pKi1IzAEAGfkEYQ"></script>
+<script src="/sites/default/files/js/js_fLjg0xpU18KZCrBYs-pcMu6rb1_VtCP8-Kb0hh2_SUU.js?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1U8pKi1IzNFLSU3KL81LTtVJRhJMzMsDCwIAS7AP5Q"></script>
+<script src="/core/assets/vendor/once/once.min.js?v=1.0.1"></script>
+<script src="/sites/default/files/js/js_RUlkQRdshS6l7RVQtP6nlVuXdzKzoTF8xUKizqNW9GY.js?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1U8pKi1IzNHLTS0uTkxPBQBKKwd0"></script>
+<script src="/core/assets/vendor/jquery/jquery.min.js?v=4.1.0"></script>
+<script src="/sites/default/files/js/js_NFQLIE0eJny8_Ekus4ox3At0WrwExFjeKiRU2y-TYs0.js?language=en&amp;theme=default_admin&amp;libraries=eJxLzi9K1U8pKi1IzNErSUzKSU0pSkzXSUYXLUotLsjPK84sS0WRS85ITc5Oyq8AAMNSG0Y"></script>
+<script src="/core/assets/vendor/tabbable/index.umd.min.js?v=6.5.2"></script>
+<script src="/sites/default/files/js/js_Xk0x_gQSgdR4pHwfFWlWAj58dJ8UZv2S7JVofs-OlW0.js?language=en&amp;theme=default_admin&amp;libraries=eJxdykEKgDAMBMAPFfskiZsVgrEtTXrw917FOQ_6ZNW5hviWcjiDTmRRnrI8d9HbWhWALQs-WS2GC_ibkYbreQGotiFr"></script>
+
+  </body>
+</html>

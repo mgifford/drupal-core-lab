@@ -1,0 +1,16 @@
+diff --git a/core/lib/Drupal/Core/Theme/ThemePreprocess.php b/core/lib/Drupal/Core/Theme/ThemePreprocess.php
+index 7c2d595d64..b8dfeefc54 100644
+--- a/core/lib/Drupal/Core/Theme/ThemePreprocess.php
++++ b/core/lib/Drupal/Core/Theme/ThemePreprocess.php
+@@ -612,6 +612,11 @@ public function preprocessTable(array &$variables): void {
+           // 'field' keys.
+           $cell_attributes = new Attribute($cell);
+         }
++        // Add scope="col" to header cells for WCAG 1.3.1 compliance, but only
++        // if scope is not already set. This allows developers to override.
++        if ($is_header && !isset($cell_attributes['scope'])) {
++          $cell_attributes['scope'] = 'col';
++        }
+         $variables['header'][$col_key] = [];
+         $variables['header'][$col_key]['tag'] = $is_header ? 'th' : 'td';
+         $variables['header'][$col_key]['attributes'] = $cell_attributes;
