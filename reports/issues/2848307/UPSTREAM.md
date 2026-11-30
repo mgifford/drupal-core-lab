@@ -1,75 +1,70 @@
-# Upstream submission instructions
+# Upstream state and next actions: #2848307
 
-**Do not push, create a merge request, or post to drupal.org without the owner's explicit
-approval.** The lab has only drafted this material.
+Nothing here authorises a push, a comment or a status change. The owner does those.
 
-## 1. Confirm the base and the patch
+## The contribution is already published
 
-1. Read the issue, its related issues (#3083103, #2509268) and every review thread on the existing
-   MR, including closed ones. Re-fetch the issue before posting; the local snapshot is from
-   2026-11-26.
-2. Check the current `main` still starts at or contains the recorded base
-   `0387fb948f786bc344a5cc54aa0d98b8f552e378`. If it has moved, rebase the patch and re-run the
-   tests; do not present an untested rebase as equivalent.
-3. Apply [the consolidated patch](branches/2848307-table-inline-errors.patch) to a clean checkout:
+[MR !17981](https://git.drupalcode.org/project/drupal/-/merge_requests/17981) — branch
+`2848307-table-inline-errors` in the `issue/drupal-2848307` fork, target `main`, head
+`6b32368ac0db99f19cd6f1d591d1de2e2fdb8eae`, opened 2026-11-26 by `mgifford`.
 
-       git checkout main
-       git pull --ff-only
-       git checkout -b 2848307-table-inline-errors
-       git apply /path/to/2848307-table-inline-errors.patch
-       git status --short
+**Do not open another merge request for this implementation.** The Lab's consolidated patch and
+!17981's change commit are the same tree ([BRANCHES.md](BRANCHES.md#equivalence-proof)); a second MR
+would duplicate a reviewed proposal. [MR !16355](https://git.drupalcode.org/project/drupal/-/merge_requests/16355)
+is the superseded earlier attempt: conflicting, pipeline failed, branch made hidden on 2026-11-26.
+Leave it closed as history; do not reopen or rebase it.
 
-   The patch includes its test fixture and tests.
+## Verify CI
 
-## 2. Run the checks
+    node scripts/gitlab-api.mjs get /projects/project%2Fdrupal/merge_requests/17981/pipelines
 
-    cd core
-    vendor/bin/phpunit -c phpunit.xml.dist modules/inline_form_errors/tests/src
-    vendor/bin/phpunit -c phpunit.xml.dist modules/system/tests/src/Functional/Module/UninstallTest.php
-    vendor/bin/phpunit -c phpunit.xml.dist modules/system/tests/src/Functional/Form/ElementsTableSelectTest.php
-    vendor/bin/phpunit -c phpunit.xml.dist modules/system/tests/src/FunctionalJavascript/Form/ElementsTableSelectTest.php
-    vendor/bin/phpunit -c phpunit.xml.dist modules/system/tests/src/FunctionalJavascript/ModuleUninstallFilterTest.php
+Pipeline `1070185` is **success** on the merge result `c92b1b7c87da` (not on the head itself: Drupal
+CI tests the merge result). 33 jobs: 24 success, 7 manual, and two **allowed failures** on the
+unreleased PHP 8.6 (`PHPUnit Unit (Core)` and `(Component)`), in test classes unrelated to this
+change. A green pipeline therefore does not mean every job ran: the manual jobs (test-only changes,
+performance, repeat-class, PHPStan rules) did not.
 
-Run the project's own code checks on the changed files (CSpell, PHPStan, PHPCS, twig-cs-fixer,
-ESLint) with the current core tooling. The lab run of `node scripts/lint.mjs 2848307-latest`
-passed on 2026-11-26; re-run it on the current base rather than citing that result.
+When reporting CI, say that, rather than only "the pipeline is green".
 
-To show the regression, apply only [the test-only patch](branches/2848307-tests-only.patch) to a
-clean `0387fb94` tree and run the same tests. They must fail before the production patch and pass
-after it.
+## Responding to review feedback
 
-## 3. Prepare the merge request
+1. Re-read the issue and every MR thread, including resolved ones:
+   `node scripts/issue-intake.mjs fetch 2848307` (it reports when a thread could not be read; an
+   unreadable thread is not an empty one).
+2. Reproduce the claimed problem on the `2848307-mr17981` After environment before answering, and say
+   which revision you ran.
+3. Keep #3083103's general per-control association out of this MR; it is a separate issue with its own
+   design.
+4. Post only after the owner approves the wording.
 
-- The existing MR is !16355, source branch `2848307-inline-errors-not` in the
-  `drupal-2848307` issue fork. Either update that branch or open a new MR from a fresh branch;
-  say which one in the issue comment.
-- The MR body should:
-  - state the core base and the exact commit tested;
-  - list the production change and the test fixture;
-  - state that the previous recursive `setTableElementInlineErrors()` and its `#prefix` HTML are
-    removed;
-  - include the AI-assistance disclosure;
-  - state the evidence boundary (virtual screen reader only; no real VoiceOver/NVDA run; #3083103
-    remains separate).
-- Attach both the full patch and the interdiff:
-  - full patch: `branches/2848307-table-inline-errors.patch`;
-  - interdiff from the experimental combined patch:
-    `branches/2848307-interdiff-experimental-to-consolidated.patch`.
-  Pin the base for both and say what tree each applies to.
+## If a correction is justified
 
-## 4. Issue comment
+Only with a reproduced defect. Then:
 
-Use [ISSUE-COMMENT-DRAFT.md](ISSUE-COMMENT-DRAFT.md) as the starting text. Before posting:
+1. Pin the prior tip `6b32368ac0db` and the core base `7208feae113`.
+2. Produce a **full patch** (prior tip → corrected tree, including any fixture) and a **minimal
+   interdiff** (prior tip → correction only).
+3. Verify the full patch applies to `7208feae` and reproduces the corrected tree, and that the
+   interdiff applies to the `6b32368` tree.
+4. Run the affected PHPUnit suites and the evaluator; record both revisions.
+5. Update the **existing** !17981 branch and let CI re-run. Do not open a competing MR.
 
-- re-read the issue summary and the MR threads;
-- replace test counts or links if the patch has changed;
-- keep the "limits" paragraph, especially the missing real screen-reader pass;
-- leave the issue status to a person; do not mark RTBC from this lab.
+The owner pushes; the lab does not.
 
-## 5. What not to do
+## Issue comment
 
-- Do not push to `main`.
-- Do not create or force-push an MR without approval.
-- Do not claim a real VoiceOver/NVDA result; only the Guidepup virtual screen reader was run.
-- Do not fold #3083103's general error-association framework into this patch. If reviewers want
-  individual control/error IDREFs, that belongs in #3083103.
+[ISSUE-COMMENT-DRAFT.md](ISSUE-COMMENT-DRAFT.md) is superseded: it describes the proposal as
+unpublished and reports 60 assertions where the recorded run has 62. Do not post it.
+
+A new comment is warranted only if there is something substantive to say — a reproduced defect, a
+fresh verification result, or an answer to a reviewer. The issue is already **Needs review** and the
+owner linked this report in comment #32. Do not re-announce the implementation.
+
+## What not to do
+
+- No push to any remote, no new MR, no comment, no issue-status change without the owner's explicit
+  approval.
+- Do not claim a real VoiceOver/NVDA pass; only the Guidepup virtual screen reader has run.
+- Do not fold #3083103 into this patch.
+- Do not present the November results as a run against `7208feae`; they are against `0387fb94`, the
+  same implementation on an earlier base.

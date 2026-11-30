@@ -2,21 +2,21 @@
 
 Built from the local `status.json` snapshots, `BRANCHES.md` and `ARCHIVED.md` by `node scripts/focus-issues.mjs`. No model was called and nothing here posts to drupal.org. The status and MR data can be stale; open the issue before acting.
 
-**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 7 need review, 3 are RTBC, 16 need work.
+**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 8 need review, 3 are RTBC, 15 need work.
 
 | Tier | Count |
 |---|---|
 | P0 · Reopened archive | 0 |
-| P0 · Review now | 7 |
+| P0 · Review now | 8 |
 | P1 · Final verification | 3 |
-| P2 · Unblock / refresh | 16 |
+| P2 · Unblock / refresh | 15 |
 | P3 · Watch | 12 |
 | P4 · Postponed | 1 |
 | P5 · Close out | 5 |
 | P6 · Not checked | 3 |
 | P7 · Archived | 0 |
 
-## P0 · Review now — Needs review (7)
+## P0 · Review now — Needs review (8)
 
 Needs review: the most useful place to help a reviewer. If the MR moved since the lab tested it, re-test first; do not review stale evidence.
 
@@ -29,6 +29,7 @@ Needs review: the most useful place to help a reviewer. If the MR moved since th
 | [#3606655](3606655/SUMMARY.md) | Allow user-configurable UI settings - starting with dark mode | Normal | [!16432](https://git.drupalcode.org/project/drupal/-/merge_requests/16432) opened at `170be9e3` | `08a4cb4c` | MR head changed: re-test first | `node scripts/test-mr.mjs 3606655` — MR !16432 is at 170be9e3; the lab tested 08a4cb4c; then review |
 | [#3603162](3603162/SUMMARY.md) | Consolidate and cleanup media - icons, SVGs and others | Normal | [!17967](https://git.drupalcode.org/project/drupal/-/merge_requests/17967) null at `null` | `d4728a2a` | MR head changed: re-test first | `node scripts/test-mr.mjs 3603162` — MR metadata incomplete; refresh issue status; then review |
 | [#3207233](3207233/SUMMARY.md) | Improve the visual indication of the active workspace in the Workspaces… | Major | [!17464](https://git.drupalcode.org/project/drupal/-/merge_requests/17464) opened, draft at `278ea9ee` | not recorded | Draft MR: confirm readiness | Draft MR !17464: confirm it is ready before reviewing; do not review unfinished work |
+| [#2848307](2848307/SUMMARY.md) | Inline errors not working on form table elements | Normal | [!17981](https://git.drupalcode.org/project/drupal/-/merge_requests/17981) opened at `6b32368a` | not recorded | No tested revision recorded | Record the tested revision in `BRANCHES.md`, then review |
 
 ## P1 · Final verification — RTBC (3)
 
@@ -40,7 +41,7 @@ RTBC: one final run on current core main.
 | [#3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions… | Normal | [!17622](https://git.drupalcode.org/project/drupal/-/merge_requests/17622) opened at `090a74cd` | `090a74cd` | `node scripts/test-mr.mjs 3630425` on current core main; if green, confirm with maintainers |
 | [#3615469](3615469/SUMMARY.md) | Change link text on Maintenance mode form to 'user login page' | Normal | [!16609](https://git.drupalcode.org/project/drupal/-/merge_requests/16609) opened at `21bbeeb1` | `21bbeeb1` | `node scripts/test-mr.mjs 3615469` on current core main; if green, confirm with maintainers |
 
-## P2 · Unblock / refresh — Needs work (16)
+## P2 · Unblock / refresh — Needs work (15)
 
 Needs work: review the queue and decide whether a patch or test can move it. Queue review means reading the recent comments, tags and MR before deciding; it is not a request to bump the issue.
 
@@ -54,7 +55,6 @@ Needs work: review the queue and decide whether a patch or test can move it. Que
 | [#2574721](2574721/SUMMARY.md) | Provide access to action links in the modules page on small screens | Major | [!17049](https://git.drupalcode.org/project/drupal/-/merge_requests/17049) opened at `ed3917f4` | not recorded | No tested revision: record it | Needs subsystem maintainer review, wcag1410, Accessibility | Record the tested revision; review recent comments/tags and the patch |
 | [#3587661](3587661/SUMMARY.md) | Missing labels in "Limited files with a single pre-existing value… | Normal | [!16335](https://git.drupalcode.org/project/drupal/-/merge_requests/16335) opened at `3ec7eefd` | not recorded | No tested revision: record it | Accessibility, Needs Review Queue Initiative | Record the tested revision; review recent comments/tags and the patch |
 | [#3370946](3370946/SUMMARY.md) | Page title should contextualize the local navigation | Normal | [!4479](https://git.drupalcode.org/project/drupal/-/merge_requests/4479) opened at `1ff37e70` | not recorded | No tested revision: record it | wcag242, wcag246, Accessibility | Record the tested revision; review recent comments/tags and the patch |
-| [#2848307](2848307/SUMMARY.md) | Inline errors not working on form table elements | Normal | [!16355](https://git.drupalcode.org/project/drupal/-/merge_requests/16355) opened at `46e9b7e7` | not recorded | No tested revision: record it | Accessibility, wcag331 | Record the tested revision; review recent comments/tags and the patch |
 | [#3426468](3426468/SUMMARY.md) | Make the active menu item visually stand out more | Normal | [!8446](https://git.drupalcode.org/project/drupal/-/merge_requests/8446) opened at `da537706` | `da537706` | Queue review | Accessibility, wcag141, WCAG 143, wcag1411 | `node scripts/issue-intake.mjs fetch 3426468`; review recent comments/tags and decide whether to update |
 | [#3636143](3636143/SUMMARY.md) | Regression: The toggle button border in the navigation sidebar has a too… | Normal | [!17738](https://git.drupalcode.org/project/drupal/-/merge_requests/17738) opened at `8779866c` | `8779866c` | Queue review | Accessibility, wcag1411 | `node scripts/issue-intake.mjs fetch 3636143`; review recent comments/tags and decide whether to update |
 | [#3419891](3419891/SUMMARY.md) | Increase size of alternative text field in Image dialog | Normal | [!16984](https://git.drupalcode.org/project/drupal/-/merge_requests/16984) opened at `1931822c` | `1931822c` | Queue review | Accessibility | `node scripts/issue-intake.mjs fetch 3419891`; review recent comments/tags and decide whether to update |

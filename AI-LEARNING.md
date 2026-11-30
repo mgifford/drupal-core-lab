@@ -38,6 +38,14 @@ Worked through #3619127 (sidebar and Inline Form Errors) and #3604037 (child-err
 
 11. **An outside review of the public repo found four real problems I had not seen** (message bridge that ran code for any parent window, navigation sync that could never fire, cache clearing reachable by a cross-site GET, a leftover weekly workflow from the old fork with write access). Lessons: a local tool is still reachable by every web page the owner visits (source IP is 127.0.0.1 for those requests, so an IP allowlist does not help; Host, Origin, `Sec-Fetch-Site`, POST-only and `frame-ancestors` do); `postMessage` needs a specific target origin and a check of `event.source` and `event.origin`; and when copying a repo's workflows and config, read them (`weekly-sync.yml` and `dependabot.yml` were for the old fork). A line that sets a variable and then tests it for change is always false; the negative control (put the old line back, watch the test fail) proved the test.
 
+12. **I turned a usage guardrail into a shortage, then overcorrected into "first-class".** A brief for #2848307 said not to provision a
+    DDEV pair "merely to establish patch identity or reconcile documentation". I read that as *environments are the exception*, wrote
+    "local environment work is in scope, not a last resort", and had to be asked why I thought that. Both framings were inventions: the
+    sentence says when not to spend a pair, not what a pair is for. The lab's default is already written down in `AGENTS.md` — for a
+    browser-visible core change the deliverable *is* a registered Before/After comparison. Take defaults from the repository's stated
+    purpose; apply guardrails only to usage. In the same turn I asked the owner three questions the filesystem could answer (does the
+    variant exist, is an environment built, is there an evaluator). Inspect before interrogating; ask a person only what the repo cannot say.
+
 ## Technical traps (each cost real time)
 | Area | Learning |
 |---|---|

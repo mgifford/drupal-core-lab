@@ -3703,5 +3703,74 @@
       "label": "core + shared fixture + #2951317 MR !15536 @ c76e9244",
       "authoring": false
     }
+  },
+  {
+    "slug": "2848307-mr17981",
+    "issue": "2848307",
+    "status": "current comparison; MR !17981 head 6b32368ac0db on base 7208feae113",
+    "label": "#2848307: table and tableselect inline errors at MR !17981",
+    "description": "Before: core 7208feae113 plus the Lab test fixture only. After: the same core and fixture plus the exact MR !17981 diff (head 6b32368ac0db, diff base 7208feae113). The Lab's consolidated patch and the MR are the same tree: applying that patch to 0387fb94 gives 8c37c5865ffd, the tree of the MR's change commit f0189f2c5896.",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "7208feae113a1a3d06e6385772efadb8a90a4a39"
+    },
+    "before": {
+      "env": "baseline-2848307-mr17981",
+      "patches": [
+        "reports/issues/2848307/branches/2848307-tests-only.patch"
+      ],
+      "label": "core + test fixture"
+    },
+    "after": {
+      "env": "issue-2848307-mr17981",
+      "patches": [
+        "reports/issues/2848307/branches/2848307-mr17981.patch"
+      ],
+      "label": "core + MR !17981"
+    },
+    "pages": [
+      "/admin/modules/uninstall",
+      "/form-test/table-error/table",
+      "/form-test/table-error/tableselect-checkboxes",
+      "/form-test/table-error/tableselect-radios",
+      "/form-test/table-error/table-tableselect",
+      "/form-test/table-error/child-error"
+    ],
+    "login": true,
+    "recipe": "repro_2848307",
+    "testExtensions": true,
+    "steps": [
+      "Open /admin/modules/uninstall and submit Uninstall with no module selected.",
+      "Open /form-test/table-error/table and submit the form.",
+      "Repeat for tableselect-checkboxes, tableselect-radios, table-tableselect and child-error."
+    ],
+    "expected": "After: one inline group error next to each table, aria-describedby on the table resolving to exactly one element, a summary link whose Enter moves focus to the table, and no aria-invalid on the child controls. Before: the error appears only in the summary and children repeat it.",
+    "actual": "To be recorded in the run.",
+    "checks": [
+      {
+        "label": "The table's aria-describedby resolves to one error element",
+        "probe": "(() => { const t = document.querySelector('table[id]'); if (!t) return false; const ids = (t.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); return ids.length === 1 && document.querySelectorAll('#' + CSS.escape(ids[0])).length === 1; })()",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "Only one inline group error is rendered",
+        "probe": "document.querySelectorAll('.form-item--error-message, .form-item__error-message').length === 1",
+        "expect": true,
+        "kind": "fix"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Does the summary link move focus to the table?",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Does a checkbox repeat the group error?",
+        "expectBefore": true,
+        "expectAfter": false
+      }
+    ]
   }
 ]

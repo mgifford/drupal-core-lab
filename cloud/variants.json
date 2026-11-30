@@ -5603,6 +5603,84 @@
       "executionEvidence": null
     },
     {
+      "slug": "2848307-mr17981",
+      "issue": "2848307",
+      "label": "#2848307: table and tableselect inline errors at MR !17981",
+      "description": "Before: core 7208feae113 plus the Lab test fixture only. After: the same core and fixture plus the exact MR !17981 diff (head 6b32368ac0db, diff base 7208feae113). The Lab's consolidated patch and the MR are the same tree: applying that patch to 0387fb94 gives 8c37c5865ffd, the tree of the MR's change commit f0189f2c5896.",
+      "issueMeta": {
+        "status": "Needs review",
+        "status_code": 8,
+        "priority": "Normal",
+        "category": "Bug report",
+        "changed": "2026-11-26",
+        "comments": 32,
+        "title": "Inline errors not working on form table elements",
+        "since": "2026-11-30",
+        "tags": [
+          "UX",
+          "Usability",
+          "Accessibility",
+          "forms",
+          "wcag331",
+          "Needs steps to reproduce",
+          "Needs issue summary update"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "6b32368a",
+          "draft": false
+        }
+      },
+      "before": {
+        "label": "core + test fixture"
+      },
+      "after": {
+        "label": "core + MR !17981"
+      },
+      "steps": [
+        "Open /admin/modules/uninstall and submit Uninstall with no module selected.",
+        "Open /form-test/table-error/table and submit the form.",
+        "Repeat for tableselect-checkboxes, tableselect-radios, table-tableselect and child-error."
+      ],
+      "expected": "After: one inline group error next to each table, aria-describedby on the table resolving to exactly one element, a summary link whose Enter moves focus to the table, and no aria-invalid on the child controls. Before: the error appears only in the summary and children repeat it.",
+      "actual": "To be recorded in the run.",
+      "observe": [
+        {
+          "label": "Does the summary link move focus to the table?",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "Does a checkbox repeat the group error?",
+          "expectBefore": true,
+          "expectAfter": false
+        }
+      ],
+      "checks": [
+        {
+          "label": "The table's aria-describedby resolves to one error element",
+          "probe": "(() => { const t = document.querySelector('table[id]'); if (!t) return false; const ids = (t.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); return ids.length === 1 && document.querySelectorAll('#' + CSS.escape(ids[0])).length === 1; })()",
+          "expect": true,
+          "kind": "fix"
+        },
+        {
+          "label": "Only one inline group error is rendered",
+          "probe": "document.querySelectorAll('.form-item--error-message, .form-item__error-message').length === 1",
+          "expect": true,
+          "kind": "fix"
+        }
+      ],
+      "pages": [
+        "/admin/modules/uninstall",
+        "/form-test/table-error/table",
+        "/form-test/table-error/tableselect-checkboxes",
+        "/form-test/table-error/tableselect-radios",
+        "/form-test/table-error/table-tableselect",
+        "/form-test/table-error/child-error"
+      ],
+      "executionEvidence": null
+    },
+    {
       "slug": "2847425-pinned",
       "issue": "2847425",
       "label": "#2847425: #states visibility and requirement of managed_file (MR !7305), pinned core",
@@ -5721,17 +5799,17 @@
     {
       "slug": "2848307-latest",
       "issue": "2848307",
-      "label": "#2848307: inline errors on table and tableselect",
-      "description": "Before: core 0387fb948f7 plus the lab test form only. After: the simplified inline-error rendering for table and tableselect elements and the modules uninstall form. The same test-only fixture is on both sides.",
+      "label": "#2848307: inline errors on table and tableselect (historical)",
+      "description": "Before: core 0387fb948f7 plus the lab test form only. After: the same core plus the consolidated patch, which is the same tree as the MR change commit. Kept because the 2026-11-26 results were produced with it. Its environments no longer exist.",
       "issueMeta": {
-        "status": "Needs work",
-        "status_code": 13,
+        "status": "Needs review",
+        "status_code": 8,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-08-05",
-        "comments": 28,
+        "changed": "2026-11-26",
+        "comments": 32,
         "title": "Inline errors not working on form table elements",
-        "since": "2026-10-18",
+        "since": "2026-11-30",
         "tags": [
           "UX",
           "Usability",
@@ -5743,45 +5821,12 @@
         ],
         "mr": {
           "state": "opened",
-          "sha": "46e9b7e7",
+          "sha": "6b32368a",
           "draft": false
         }
       },
       "before": {},
       "after": {},
-      "steps": [
-        "Open /admin/modules/uninstall and submit Uninstall with no module selected.",
-        "Open /form-test/table-error/table and submit the form.",
-        "Repeat for tableselect-checkboxes, tableselect-radios, table-tableselect and child-error."
-      ],
-      "expected": "Each group-level table error is shown once next to the table, the table has a valid aria-describedby target and is focusable from the summary link, and the individual checkboxes are not marked invalid or given duplicate messages.",
-      "actual": "To be recorded in the run.",
-      "observe": [
-        {
-          "label": "Does the summary link move focus to the table?",
-          "expectBefore": false,
-          "expectAfter": true
-        },
-        {
-          "label": "Does a checkbox repeat the group error?",
-          "expectBefore": true,
-          "expectAfter": false
-        }
-      ],
-      "checks": [
-        {
-          "label": "The table's aria-describedby resolves to one error element",
-          "probe": "(() => !!(document.querySelector('table[id]')?.getAttribute('aria-describedby')) && (document.querySelector('table[id]')?.getAttribute('aria-describedby') || '').split(' ').filter(Boolean).every((id) => document.querySelectorAll('#' + CSS.escape(id)).length === 1))()",
-          "expect": true,
-          "kind": "fix"
-        },
-        {
-          "label": "Only one inline group error is rendered",
-          "probe": "document.querySelectorAll('.form-item--error-message').length === 1",
-          "expect": true,
-          "kind": "fix"
-        }
-      ],
       "pages": [
         "/admin/modules/uninstall",
         "/form-test/table-error/table",

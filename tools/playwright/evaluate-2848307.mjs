@@ -1,7 +1,9 @@
 // #2848307: inline errors on table and tableselect form elements.
 // Compares the lab's Before (core 0387fb94 + the test form only) and After (the simplified
 // table error wrapper) under the same page, browser and input conditions.
-//   node tools/playwright/evaluate-2848307.mjs [--out=<dir>]
+//   node tools/playwright/evaluate-2848307.mjs [slug] [--out=<dir>]
+// The slug defaults to the current comparison (2848307-mr17981) and falls back to the historical
+// 2848307-latest registration.
 // Records: full-page screenshots in light, dark and forced-colors mode; the rendered DOM
 // association (summary link, aria-describedby targets, inline error count, duplicate IDs);
 // a real keyboard pass from the summary link to the table; and Guidepup virtual screen reader
@@ -14,12 +16,14 @@ import { JSDOM } from 'jsdom';
 import { virtual } from '@guidepup/virtual-screen-reader';
 import { labRoot, variants, envInfo, loginPath, envDir } from '../compare/lib.mjs';
 
-const v = variants().find((x) => x.slug === '2848307-latest');
 const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 const arg = (name, fallback) => {
   const hit = process.argv.find((a) => a.startsWith(`--${name}=`));
   return hit ? hit.slice(name.length + 3) : fallback;
 };
+const wanted = arg('variant', null) || process.argv.slice(2).find((a) => !a.startsWith('--')) || '2848307-mr17981';
+const v = variants().find((x) => x.slug === wanted) || variants().find((x) => x.slug === '2848307-latest');
+if (!v) { console.error(`Unknown variant "${wanted}" (and the historical 2848307-latest is not registered either).`); process.exit(2); }
 const out = path.resolve(arg('out', path.join(labRoot, 'reports/issues/2848307/lab', stamp)));
 fs.mkdirSync(out, { recursive: true });
 
@@ -134,10 +138,14 @@ for (const side of ['before', 'after']) {
       await page.screenshot({ path: file, fullPage: true });
       if (mode === 'light') {
         const dom = await page.evaluate(DOM);
-        const target = dom.summaryLinks.find((l) => l.href === scenario.table || l.href?.startsWith('#edit-'));
+        // Only the link that targets this scenario's table counts; any other summary link (another
+        // table on the same page, or a child element) must not be mistaken for it.
+        const target = dom.summaryLinks.find((l) => l.href === scenario.table) || null;
+        const targetTable = dom.tables.find((t) => `#${t.id}` === scenario.table) || null;
+        const describedbyIssues = (targetTable?.describedbyResolved || []).filter((r) => r.count !== 1);
         const keyboard = await keyboardPath(page, target ? target.href : '#no-summary-link');
         const sr = await announceTable(await page.content(), scenario.table);
-        results.sides[side].scenarios[scenario.id] = { path: scenario.path, screenshot: path.relative(labRoot, file), dom, keyboard, screenReader: sr };
+        results.sides[side].scenarios[scenario.id] = { path: scenario.path, screenshot: path.relative(labRoot, file), targetLink: target?.href ?? null, describedbyIssues, dom, keyboard, screenReader: sr };
       }
       else {
         results.sides[side].scenarios[scenario.id] ??= {};

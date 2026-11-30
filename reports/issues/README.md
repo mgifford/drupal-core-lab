@@ -8,7 +8,7 @@ something changed. "Lab tested" is the merge request commit in the issue's `BRAN
 an issue is archived: [docs/ISSUE-LIFECYCLE.md](../../docs/ISSUE-LIFECYCLE.md). To start a new issue:
 `node scripts/new-issue.mjs <nid> --branch <fork-branch>` ([docs/NEW-ISSUE.md](../../docs/NEW-ISSUE.md)).
 
-## Needs attention (23)
+## Needs attention (24)
 
 Something changed upstream, or a reviewable change is ready; act on these first.
 
@@ -16,6 +16,7 @@ Something changed upstream, or a reviewable change is ready; act on these first.
 |---|---|---|---|---|---|
 | [2574721](2574721/SUMMARY.md) | Provide access to action links in the modules page on small screens | Needs work, updated 2026-09-15 | !17049 opened at `ed3917f4` | no MR commit recorded ([how](2574721/REPRODUCE.md)) | Test MR !17049 (at ed3917f4): BRANCHES.md records no MR commit the lab tested |
 | [2847425](2847425/SUMMARY.md) | #states not affecting visibility/requirement of managed_file | Needs review, updated 2026-11-26 | !7305 opened at `7362966e` | `7362966e` ([how](2847425/REPRODUCE.md)) | Needs review: the lab has tested the current MR head; review the evidence |
+| [2848307](2848307/SUMMARY.md) | Inline errors not working on form table elements | Needs review, updated 2026-11-26 | !17981 opened at `6b32368a` | no MR commit recorded ([how](2848307/REPRODUCE.md)) | Test MR !17981 (at 6b32368a): BRANCHES.md records no MR commit the lab tested |
 | [2951317](2951317/SUMMARY.md) | Radios element missing "required" attribute | Needs work, updated 2026-11-18 | !15536 opened at `c76e9244` | `ab7ab046` ([how](2951317/REPRODUCE.md)) | Re-test: MR !15536 is at c76e9244; the lab tested ab7ab046 |
 | [3087389](3087389/SUMMARY.md) | When selecting media to add through the media library modal, the # of #… | Closed (duplicate), updated 2026-03-04 | none found | no BRANCHES.md ([how](3087389/REPRODUCE.md)) | Closed (duplicate): archive (node scripts/issue-archive.mjs 3087389) |
 | [3093378](3093378/SUMMARY.md) | Use ARIA disclosure pattern for submenu buttons in vertical toolbar orientation | Closed (fixed), updated 2026-10-27 | !6821 opened at `f2fd22d9` | `d1e97b5` ([how](3093378/REPRODUCE.md)) | Closed (fixed) upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3093378) |
@@ -38,13 +39,12 @@ Something changed upstream, or a reviewable change is ready; act on these first.
 | [3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions (Remove)… | Reviewed & tested by the community, updated 2026-11-27 | !17622 opened at `090a74cd` | `090a74cd` ([how](3630425/REPRODUCE.md)) | RTBC: one final run on current core main |
 | [3637339](3637339/SUMMARY.md) | Skip to main content link is not using the selected focus color in light and… | Needs review, updated 2026-11-24 | !17818 opened at `3a86954d` | `8c4a0e70` ([how](3637339/REPRODUCE.md)) | Re-test: MR !17818 is at 3a86954d; the lab tested 8c4a0e70 |
 
-## Waiting (21)
+## Waiting (20)
 
 Nothing for the lab to do until the issue moves.
 
 | Issue | What | drupal.org | Merge request | Lab tested | Next step |
 |---|---|---|---|---|---|
-| [2848307](2848307/SUMMARY.md) | Inline errors not working on form table elements | Needs work, updated 2026-08-05 | !16355 opened at `46e9b7e7` | no BRANCHES.md ([how](2848307/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [2942404](2942404/SUMMARY.md) | System messages should be accessible | Needs work, updated 2026-05-27 | !6112 opened at `7dc95633` | `7dc95633` ([how](2942404/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3046089](3046089/SUMMARY.md) | Accessibility of Main toolbar items and internal editing | Active, updated 2026-10-14 | none found | no BRANCHES.md ([how](3046089/REPRODUCE.md)) | Active; no MR found |
 | [3083103](3083103/SUMMARY.md) | Programmatically associate error messages with inputs | Needs work, updated 2026-08-06 | !15692 opened at `ed60e948` | `ed60e948` ([how](3083103/REPRODUCE.md)) | Needs work: waiting on the MR |
