@@ -1,0 +1,278 @@
+### #1 alex ua  (cid 16406414)
+
+alex ua created an issue. See original summary.
+
+---
+
+### #2 alex ua  (cid 16406431)
+
+Here's a patch for the above.
+
+---
+
+### #3 hinal05  (cid 16420946)
+
+I tested the patch on Drupal 11.x.
+
+In ThemePreprocess::preprocessTable(), the patch correctly adds:
+
+- scope="col" automatically to all column header
+
+ elements
+
+- scope="row" automatically to row header
+ elements
+
+- Preserves any explicitly set scope attributes
+The original patch (attached in comment #2) did not apply cleanly on the current 11.x branch, so I have rerolled it. The rerolled patch applies cleanly and works as expected.
+
+I have attached the before and after screenshots here.
+
+---
+
+### #4 System Message  (cid 16421803)
+
+hinal05 opened merge request !14451
+
+---
+
+### #5 hinal05  (cid 16421812)
+
+I have hide the patch file and created the MR instead.
+
+---
+
+### #6 dcam  (cid 16423568)
+
+Thank you for your work to improve Drupal's accessibility.  Unfortunately, there are test failures that need to be resolved.  I'm setting the issue status to Needs Work for those to be fixed.
+
+Also, these changes should have test coverage to ensure that they don't revert.
+
+---
+
+### #7 alex ua  (cid 16432237)
+
+Attached is an updated patch that adds automatic scope attribute injection to table header cells for WCAG 1.3.1 compliance.
+
+  Changes:
+
+- scope="col" is automatically added to <th> elements in <thead>  - scope="row" is automatically added to <th>elements in <tbody> and <tfoot> (cells marked with 'header' => TRUE)
+
+- Existing manually-set scope attributes are preserved, so developers can still override when needed
+
+  Test coverage added:
+
+- 7 new test methods covering column headers, row headers, footer headers,explicit scope preservation, and mixed header scenarios
+
+- 4 existing tests updated to expect the new scope attributes
+
+- All 20 TableTest tests pass (42 assertions)
+
+  This addresses dcam's feedback about needing test coverage to prevent regression.
+
+  Patch was developed with AI assistance (Claude) for the implementation and test scaffolding.
+
+---
+
+### #8 smustgrave  (cid 16432260)
+
+Thanks but fixes need to be in MRs for review
+
+---
+
+### #9 System Message  (cid 16438787)
+
+Drupal core is now using the main branch as the primary development branch. New developments and disruptive changes should now be targeted to the main branch.
+
+Read more in the announcement.
+
+---
+
+### #10 System Message  (cid 16439547)
+
+alex ua opened merge request !14473
+
+---
+
+### #11 System Message  (cid 16439554)
+
+alex ua opened merge request !14474
+
+---
+
+### #12 alex ua  (cid 16439561)
+
+Okay, merge request ready! It's my first, so hope it works!
+
+---
+
+### #13 smustgrave  (cid 16439596)
+
+Quick review, caught at the right time.
+
+Think all the instances pointing to this issue should be removed. Git history is for that.
+
+Also can some or all the tests be combined? Seems we are 5 new tests for the same feature, just to reduce the number of kernel instances needed.
+
+Some of the functional tests appear to be failing so that will need to be investigated, appear around config_translation
+
+---
+
+### #14 alex ua  (cid 16439796)
+
+okay, I *think* I did what you asked for, but please just let me know.
+
+---
+
+### #15 smustgrave  (cid 16439840)
+
+Pipeline isn’t passing. We use attributes now, should be examples in core
+
+Slightly concerned the fix to the tests was just to force the tests to pass
+
+This will need accessibility sign off if this is needed 100% of the time.
+
+---
+
+### #16 alex ua  (cid 16440205)
+
+From the bot:
+
+"
+
+Changes in this MR:
+
+- Added scope="col" attribute to column header cells (&lt;th&gt;) in
+
+  &lt;thead&gt;
+
+- Added scope="row" attribute to row header cells (&lt;th&gt;) in
+
+  &lt;tbody&gt; and &lt;tfoot&gt;
+
+- Preserves any explicitly set scope attribute (allows developer override)
+
+- Implementation is in ThemePreprocess::preprocessTable()
+
+Test coverage:
+
+- Updated existing TableTest assertions to expect scope attributes
+
+- Added new testThemeTableScopeAttributes() test with 7 data provider cases
+
+  covering:
+
+- Simple column headers
+
+- Complex headers with attributes/colspan
+
+- Row headers in tbody
+
+- Row headers in tfoot
+
+- Explicit scope preservation
+
+- Mixed column and row headers
+
+- header=FALSE rendering as &lt;td&gt; without scope
+
+Updated tests:
+
+- ConfigTranslationListUiTest - converted responseContains to xpath
+
+  assertions
+
+- ConfigTranslationOverviewTest - converted to xpath
+
+- ConfigTranslationViewListUiTest - converted to xpath
+
+This addresses WCAG 1.3.1 (Info and Relationships) by ensuring table headers are properly associated with their data cells via the scope attribute.
+
+  "
+
+---
+
+### #17 smustgrave  (cid 16444181)
+
+So asked the accessibility team and it’s not agreed upon that scope needs to be added every time. Which this MR appears to be doing.
+
+Leaving in review though
+
+---
+
+### #18 System Message  (cid 16444252)
+
+smustgrave closed merge request !14451
+
+---
+
+### #19 System Message  (cid 16444253)
+
+smustgrave closed merge request !14473
+
+---
+
+### #20 alex ua  (cid 16444279)
+
+Curious under which circumstances it wouldn't need to be added. Am I mistaken that it isn't always being added?
+
+Only add if the cell is a th and scope is not already explicitly set.
+
++      if ($is_header && !isset($cell_attributes['scope'])) {
++        $cell_attributes['scope'] = 'col';
++      }
+
+---
+
+### #21 cwilcox808  (cid 16444390)
+
+Browsers already use heuristics to identify <th> elements; if they're lined up in the first row or in the first column, they'll be identified as columnheader or rowheader, respectively, in the accessibility tree. Rows being within a <thead> doesn't seem to matter. Chrome and Firefox use different heuristics to categorize some <th> elements as columnheader and the rest as rowheader; Safari identifies them as cell in the accessibility tree unless there's a scope.
+
+It might be feasible to add some helpful processing to add scope attributes:
+
+-  If all the cells in a column in the body after the first are <th> elements, some browsers would treat them as rowheader but since some don't, it might be helpful to add scope=row.
+
+- Processing that actually reads the ids in headers attributes could do more. For example, if a cell's headers attribute contains ids for <th> elements in the same row, add scope=row to those <th> elements (if there was good support for headers by browsers and assistive technologies, there would be no reason to add scope).
+
+However, it's valid HTML to have header cells in many different parts of a table (even though it's usually not advisable). It's probably better for the developer of such tables to decide which scope to use than to add educated guesses.
+
+---
+
+### #22 alex ua  (cid 16444413)
+
+That's a fair point about complex tables. There might be room for some limited intelligent processing that goes beyond simple heuristics:
+
+- Row header detection: If all cells in a column after the header row are <th> elements, some browsers treat them as row headers. Others don't. Adding scope="row" in those  cases could help normalize behavior across browsers.
+
+-  Headers attribute parsing: Processing that reads the ids in headers attributes could go further. If a cell's headers attribute references <th>elements in the same row, adding scope="row" to those elements would reinforce what the markup already states. If browsers and assistive technologies had better support for headers, there would be no reason to add scope at all.
+
+These cases seem to read structural cues the developer has already provided rather than guess at intent. That said, I may be missing something — happy to defer to the accessibility team's judgment here.
+
+---
+
+### #23 smustgrave  (cid 16517986)
+
+Seems there's more discussion to be had around complex tables. But MR is showing unmergable
+
+---
+
+### #24 alex ua  (cid 16814137)
+
+Merged main into !14474 today (conflicts were the shortcut and contact tests that left core with those modules), so it is mergeable again. Kernel TableTest passes; phpcs clean.
+
+On the complex-tables question, I think cwilcox808 is right and the MR is currently too broad in one direction. Proposal:
+
+- Keep adding scope="col" to #header cells. Views has done exactly this in views-view-table.html.twig for years, so for Views tables it is already core behavior, and it is the fix for Safari reporting header cells as plain cells.
+
+- Only add scope="row" to a header => TRUE cell when it is the first cell in its row and the row also has data cells. A row that is all header cells (a sub-heading inside tbody) or a th in the middle of a data row gets nothing automatic; the developer sets scope or headers themselves, and the element already passes that through.
+
+- Document that boundary in the Table element docblock: multi-level headers and headers/id wiring are the developer's responsibility.
+
+- Add a change record. Four core functional tests broke on a literal
+
+Language
+ match, so contrib tests will too.
+
+If the accessibility maintainers would rather land the col half first and argue about row separately, I'm fine splitting it. Either way I'd like a sign-off on the rule before I touch the MR again, so I'm not guessing at what "not every time" means.
+
+This comment and the merge work were written with AI assistance (an LLM); I reviewed them.
