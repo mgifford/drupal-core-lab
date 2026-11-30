@@ -89,7 +89,9 @@ made by this script.
 
 | File | Applies to | Purpose |
 |---|---|---|
-| `branches/2848307-mr17981.patch` | `7208feae113` | The exact MR !17981 diff, saved unmodified (`a4c7c991…`). Current. |
+| `branches/2848307-updated-full.patch` | `d559a2ede5` | **Current stack**: MR + B + A + the fixtures moved into `form_test` (`f2331154…`). |
+| `branches/2848307-fixtures-interdiff.patch` | MR + B + A tree on `d559a2ed` | Only the fixture move (`b574e05c…`). |
+| `branches/2848307-mr17981.patch` | `7208feae113` | The exact MR !17981 diff, saved unmodified (`a4c7c991…`). Previous base. |
 | `branches/2848307-tests-only.patch` | `0387fb94` and `7208feae` | Fixture only, for the Before side (`d7dc0f08…`). |
 | `branches/2848307-table-inline-errors.patch` | `0387fb94` | Historical consolidated patch (`76eb82ba…`); same tree as the MR change commit. |
 | `branches/2848307-interdiff-experimental-to-consolidated.patch` | experimental patch tree | Historical only; **not** an interdiff from !16355 or against !17981. |
