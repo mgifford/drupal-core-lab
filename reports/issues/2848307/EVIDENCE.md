@@ -252,6 +252,34 @@ copies below it.
 Both corrections are produced and verified above. They are separate commits, so each can be reviewed
 and reverted alone; the fixture runs remain the regression evidence for both.
 
+## Updated to current core main: 2026-12-01
+
+Core main moved 492 files since `7208feae`; none is in this change's files, so the stack applied
+without conflict to `d559a2ede5` (2026-11-30). The two fixture scenarios moved from the Lab-only
+module into `form_test`, so the functional test now covers them upstream.
+
+| Run | Result | Output |
+|---|---|---|
+| Full `inline_form_errors` suite | **32 tests, 163 assertions, OK** | [upd-ife-suite.txt](tests/upd-ife-suite.txt) |
+| `TableElementInlineErrorsTest` (functional) | **15 tests, 37 assertions, OK** | [upd-functional.txt](tests/upd-functional.txt) |
+| `UninstallTest` | **3 tests, 90 assertions, OK** | [upd-uninstall.txt](tests/upd-uninstall.txt) |
+| `ElementsTableSelectTest` (functional) | **9 tests, 30 assertions, OK** | [upd-tableselect.txt](tests/upd-tableselect.txt) |
+| `ElementsTableSelectTest` (FunctionalJavascript) | **2 tests, 19 assertions, OK** | [upd-tableselect-js.txt](tests/upd-tableselect-js.txt) |
+
+Artifacts for this base:
+
+- Full patch: [2848307-updated-full.patch](branches/2848307-updated-full.patch), SHA-256
+  `f233115452d10c9ced2f1686d50614e05752863c78988fc36eed5d5ca20e8312`, applies to `d559a2ed`,
+  produces tree `18d20a5baaa2`.
+- Fixture interdiff on top of MR + B + A (tree `9b3c25671300`):
+  [2848307-fixtures-interdiff.patch](branches/2848307-fixtures-interdiff.patch), SHA-256
+  `b574e05c9546c055d8214f51b600d00970dd132ef7def22765e6109b4c31c870`, produces the same tree.
+- Corrections B and A are unchanged: `9f598289…` and `0f9ddaa0…`.
+
+The routes now live in `form_test`: `/form-test/table-error/child-own-error` and
+`/form-test/table-error/nested-container`. The Lab-only module is no longer needed for them; it
+remains only for the identical-text variant, which the unit test covers.
+
 ## Not verified
 
 - No real VoiceOver or NVDA run; Guidepup is synthetic.

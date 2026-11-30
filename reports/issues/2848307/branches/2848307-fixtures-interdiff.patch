@@ -1,0 +1,99 @@
+diff --git a/core/modules/inline_form_errors/tests/src/Functional/TableElementInlineErrorsTest.php b/core/modules/inline_form_errors/tests/src/Functional/TableElementInlineErrorsTest.php
+index bfda6e81f6..815fc1ae3f 100644
+--- a/core/modules/inline_form_errors/tests/src/Functional/TableElementInlineErrorsTest.php
++++ b/core/modules/inline_form_errors/tests/src/Functional/TableElementInlineErrorsTest.php
+@@ -36,9 +36,9 @@ class TableElementInlineErrorsTest extends BrowserTestBase {
+   /**
+    * Asserts the group-level inline error and its association with a table.
+    */
+-  protected function assertTableError(string $id, string $message): void {
++  protected function assertTableError(string $id, string $message, int $count = 1): void {
+     $assert_session = $this->assertSession();
+-    $assert_session->elementsCount('css', '.form-item--error-message', 1);
++    $assert_session->elementsCount('css', '.form-item--error-message', $count);
+     $assert_session->elementExists('css', '#' . $id . '--error');
+     $assert_session->elementTextContains('css', '#' . $id . '--error', $message);
+     $assert_session->elementAttributeContains('css', 'table#' . $id, 'aria-describedby', $id . '--error');
+@@ -119,6 +119,26 @@ class TableElementInlineErrorsTest extends BrowserTestBase {
+     $assert_session->elementNotExists('css', '#edit-table--error');
+   }
+ 
++  /**
++   * Tests that a child's own error is kept when the table also has an error.
++   */
++  public function testChildOwnErrorWithTableError(): void {
++    $this->submitVariant('child-own-error');
++    $this->assertTableError('edit-table', 'Select at least one row.', 2);
++    $assert_session = $this->assertSession();
++    $assert_session->pageTextContains('This name is not allowed.');
++    $assert_session->elementExists('css', 'input#edit-table-row1-name[aria-invalid="true"]');
++    $assert_session->linkByHrefExists('#edit-table-row1-name');
++  }
++
++  /**
++   * Tests a table inside a container without #tree.
++   */
++  public function testTableInNonTreeContainer(): void {
++    $this->submitVariant('nested-container');
++    $this->assertTableError('edit-table', 'No rows selected.');
++  }
++
+   /**
+    * Tests two tables with errors on the same page.
+    */
+diff --git a/core/modules/system/tests/modules/form_test/src/Form/FormTestTableErrorForm.php b/core/modules/system/tests/modules/form_test/src/Form/FormTestTableErrorForm.php
+index 145b039d01..e35439ca7a 100644
+--- a/core/modules/system/tests/modules/form_test/src/Form/FormTestTableErrorForm.php
++++ b/core/modules/system/tests/modules/form_test/src/Form/FormTestTableErrorForm.php
+@@ -158,6 +158,35 @@ class FormTestTableErrorForm extends FormBase {
+         ];
+         break;
+ 
++      case 'child-own-error':
++        $form['table'] = [
++          '#type' => 'table',
++          '#caption' => $this->t('A table with its own error and a child error'),
++          '#header' => ['Name', 'Value'],
++        ];
++        $form['table']['row1']['name'] = [
++          '#type' => 'textfield',
++          '#title' => $this->t('Name in table'),
++        ];
++        $form['table']['row1']['value'] = [
++          '#type' => 'textfield',
++          '#title' => $this->t('Value in table'),
++        ];
++        break;
++
++      case 'nested-container':
++        $form['wrapper'] = [
++          '#type' => 'container',
++          '#tree' => FALSE,
++        ];
++        $form['wrapper']['table'] = [
++          '#type' => 'table',
++          '#caption' => $this->t('A table inside a container'),
++          '#header' => ['Name'],
++          '#rows' => [['Alpha'], ['Beta']],
++        ];
++        break;
++
+       case 'correct':
+         $form['tableselect'] = $this->buildTableselect(TRUE);
+         $form['#error_element'] = 'tableselect';
+@@ -222,6 +251,15 @@ class FormTestTableErrorForm extends FormBase {
+       $form_state->setErrorByName('table_two', $this->t('No rows selected in the second table.'));
+       return;
+     }
++    if ($variant === 'child-own-error') {
++      $form_state->setErrorByName('table', $this->t('Select at least one row.'));
++      $form_state->setErrorByName('table][row1][name', $this->t('This name is not allowed.'));
++      return;
++    }
++    if ($variant === 'nested-container') {
++      $form_state->setErrorByName('table', $this->t('No rows selected.'));
++      return;
++    }
+     if ($element !== NULL) {
+       $form_state->setErrorByName($element, $this->t('No rows selected.'));
+     }
