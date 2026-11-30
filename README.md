@@ -167,7 +167,7 @@ Contributors do not need to write code to help. Independent reproduction and man
 
 Local development is intended for contributors who want to run the interactive viewer, evaluate patches, or develop the testing infrastructure.
 
-You will need Docker, DDEV 1.24 or newer, Git, and Node.js 20 or newer. Some optional tools require newer Node.js versions.
+You will need Docker, DDEV 1.24 or newer, Git, and Node.js 22 or newer. Node.js 24 LTS is the tested baseline (the full selftest passes on 24.22.3), Node.js 22 still works, and Node.js 20 is end-of-life. The optional Lighthouse panel needs 22.19 or newer.
 
 First, review the [first-run guide](docs/FIRST-RUN.md), which covers installation and prerequisites.
 

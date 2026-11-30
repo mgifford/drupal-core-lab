@@ -13,7 +13,7 @@ development only: everything runs on your own computer, and nothing is posted an
 *The point of the tool. Left: upstream Drupal after clicking the error link: nothing happened. Right: with the change, the sidebar opened to the invalid field.*
 
 ## 1. What you need
-Docker, [DDEV](https://ddev.com/) 1.24 or newer, git and Node.js 20+ (22.19+ for the optional Lighthouse panel). About 10 GB of disk and 8 GB
+Docker, [DDEV](https://ddev.com/) 1.24 or newer, git and Node.js 22+ (24 LTS is the tested baseline, 22.19+ for the optional Lighthouse panel). About 10 GB of disk and 8 GB
 of memory. The first setup takes 10 to 20 minutes because it downloads Drupal core and installs it twice.
 
 ## 2. Build once, then start with one command

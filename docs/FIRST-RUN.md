@@ -3,7 +3,7 @@
 For someone who has just cloned this repository. About 30 minutes, most of it waiting for Drupal to install. **No local Docker?** Run in a browser instead: see [tools/compare/cloud/README.md](../tools/compare/cloud/README.md). Everything else runs on your own computer; nothing is posted anywhere.
 
 ## 1. Install the prerequisites
-- [Docker](https://www.docker.com/) (running), [DDEV](https://ddev.com/get-started/) 1.24 or newer, git, Node.js 20 or newer (22.19+ only for the optional Lighthouse panel).
+- [Docker](https://www.docker.com/) (running), [DDEV](https://ddev.com/get-started/) 1.24 or newer, git, Node.js 22 or newer (Node.js 24 LTS is the tested baseline; 22.19+ for the optional Lighthouse panel).
 - About 10 GB free disk and 8 GB memory.
 
 ## 2. Check your machine
