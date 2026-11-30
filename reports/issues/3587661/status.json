@@ -1,48 +1,58 @@
 {
   "nid": "3587661",
-  "since": "2026-11-16",
+  "since": "2026-11-30",
   "title": "Missing labels in \"Limited files with a single pre-existing value (required) field.\"",
   "url": "https://www.drupal.org/project/drupal/issues/3587661",
-  "status": "Needs work",
-  "statusCode": 13,
+  "status": "Fixed",
+  "statusCode": 2,
   "priority": "Normal",
   "category": "Bug report",
   "component": "forms system",
-  "version": "main",
+  "version": "11.5.x-dev",
   "tags": [
     "Accessibility",
     "theming tools",
     "Needs Review Queue Initiative"
   ],
-  "changed": "2026-11-12",
-  "comments": 19,
+  "changed": "2026-11-29",
+  "comments": 33,
   "latest": [
     {
-      "n": 17,
-      "by": "smustgrave",
-      "on": "2026-10-19",
-      "text": ""
+      "n": 31,
+      "by": "System Message",
+      "on": "2026-11-29",
+      "text": "- alexpott committed e715d4b1 on 11.x fix: #3587661 Missing labels in \"Limited files with a single pre-..."
     },
     {
-      "n": 18,
-      "by": "smustgrave",
-      "on": "2026-10-19",
-      "text": "Thanks for providing that! I used ANDI to help test and am seeing the issue you are describing. Before After Since this is a 1 line change really think maybe we don't need a dedicated test. Any git history would point to this ticket"
+      "n": 32,
+      "by": "System Message",
+      "on": "2026-11-29",
+      "text": "- alexpott committed 4d87ce95 on 12.0.x fix: #3587661 Missing labels in \"Limited files with a single pre-..."
     },
     {
-      "n": 19,
-      "by": "alexpott",
-      "on": "2026-11-12",
-      "text": "I think there is a better fix possible. The problem is coming from \\Drupal\\file\\Hook\\FileThemeHooks::preprocessFileWidgetMultiple where it does unset($widget['display']['#title']); - if we changed that to $widget['display']['#title_display'"
+      "n": 33,
+      "by": "System Message",
+      "on": "2026-11-29",
+      "text": "- alexpott committed 4635c5f8 on main fix: #3587661 Missing labels in \"Limited files with a single pre-..."
     }
   ],
   "mr": {
     "iid": 16335,
     "state": "opened",
     "branch": "main",
-    "sha": "3ec7eefd",
-    "updated": "2026-08-18",
+    "sha": "6a501341",
+    "updated": "2026-11-25",
     "draft": false
   },
-  "otherMrs": []
+  "otherMrs": [
+    {
+      "iid": 17980,
+      "state": "opened",
+      "branch": "3587661-native-display-label",
+      "sha": "a959cad5",
+      "updated": "2026-11-26",
+      "draft": false
+    }
+  ],
+  "schemaVersion": 1
 }
