@@ -199,7 +199,45 @@ with no `tabindex`, no `aria-describedby` and no inline error, while the summary
 the same form works: `#edit-wrapper-table`, `tabindex="-1"`, one `aria-describedby` target, one inline
 error. Before the patch neither shape gets a summary link.
 
-### What a minimal correction would change
+### Correction B — applied 2026-11-30
+
+`flagTableElementErrors()` now finds the element with `FormElementHelper::getElementByName()` and
+takes the reference through its `#array_parents`, so the value path and the render path no longer have
+to agree. One production file and one test file; no other behaviour changes.
+
+- `FormErrorHandlerTest`: **6 tests, 66 assertions, OK** — includes a new test for a table inside a
+  `#tree => FALSE` container. [output](tests/fix-b-handler-unit.txt)
+- Full `inline_form_errors` suite: **29 tests, 150 assertions, OK** (was 28/147 before the new test).
+  [output](tests/fix-b-ife-suite.txt)
+- Probe: the non-tree container table now has `tabindex="-1"`, one resolving `aria-describedby`
+  target and one inline error; the `#tree => TRUE` control is unchanged.
+  [run](lab/2026-11-30T09-05-00-244Z-weaknesses/SUMMARY.md)
+- Artifacts: [interdiff](branches/2848307-b-lookup-interdiff.patch) (`9f598289…`, applies to
+  `6b32368`), [full patch](branches/2848307-b-lookup-full.patch) (`333c5956…`, applies to
+  `7208feae`). Both apply and produce tree `dc0bac2f0e21`.
+
+### Correction A — applied 2026-11-30
+
+Ownership is now recorded when the errors are handled: an element whose `#parents` match an error
+key is marked `#inline_form_errors_owns_error` and its `#errors` is set to **its own** message.
+`clearInheritedError()` no longer compares message text; it clears only elements that do not own an
+error, keeps nested tables with their own error, and still descends into an owner to remove inherited
+copies below it.
+
+- `FormErrorHandlerTest`: **7 tests, 72 assertions, OK** (new ownership test).
+  [output](tests/fix-a-handler-unit.txt)
+- `RenderElementHelperTest`: **5 tests, 26 assertions, OK** (owner with the same text as the table
+  is kept). [output](tests/fix-a-helper-unit.txt)
+- Full `inline_form_errors` suite: **30 tests, 158 assertions, OK**. [output](tests/fix-a-ife-suite.txt)
+- Probe: the differently worded child error now renders inline ("This name is not allowed.") and
+  the field is `aria-invalid`; the same-text case keeps both messages because there are two real
+  errors. The child's inline message still has no ID — that is the pre-existing `form-element`
+  template gap owned by #3083103. [run](lab/2026-11-30T09-09-46-324Z-weaknesses/SUMMARY.md)
+- Artifacts: [interdiff](branches/2848307-a-ownership-interdiff.patch) (`0f9ddaa0…`, applies to the
+  B tree `dc0bac2f`), [full patch](branches/2848307-a-ownership-full.patch) (`b16f0eba…`, applies to
+  `7208feae`). Both produce tree `763b9b781`.
+
+### Design summary
 
 1. **Lookup (B):** use `FormElementHelper::getElementByName($name, $form)` to find the element by
    `#parents` (the same way `displayErrorMessages()` already does), then take a reference through its
@@ -211,10 +249,8 @@ error. Before the patch neither shape gets a summary link.
    distinguish the two cases. This is bounded to the elements named by errors plus the flagged table's
    subtree, not a whole-form renderer.
 
-No corrective interdiff has been produced yet. The ownership change alters the existing unit tests'
-expectations and deserves its own review and test additions; shipping it unrun would repeat the
-mistake this Lab exists to catch. The two fixture runs above are the regression evidence it must
-satisfy.
+Both corrections are produced and verified above. They are separate commits, so each can be reviewed
+and reverted alone; the fixture runs remain the regression evidence for both.
 
 ## Not verified
 
