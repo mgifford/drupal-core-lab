@@ -4,7 +4,7 @@ Issue: [#3604037](https://www.drupal.org/project/drupal/issues/3604037)
 Review: [2026-11-27-12-30-summary.md](https://www.drupal.org/files/issues/2026-11-27/2026-11-27-12-30-summary.md)
 Reviewed revision: `18339ce7ded3f27c42f69a895090da06f82334ac` (tree `2909b874376103458c0821041ed5499df37d9019`)
 Correction branch: `review/3604037-nov27-fixes` in the Lab worktree `envs/3604037-review`
-Candidate commit: `c3ff0043cf8465cdd526911e7760877015492370` (tree `e15075bea046f9e38dccce0df24749a0bcac6290`)
+Candidate commit: `39cde2b11cb7b662b9effe19cff9869608963ee5` (tree `abd8943c92f84bd1373cdd50048e281c24e2dde7`)
 Corrective interdiff: [`branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch`](branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch)
 
 Status: **DRAFT.** No DDEV environment was built for this session, so browser, functional-JavaScript, Umami performance and
@@ -44,16 +44,26 @@ is the structured equivalent and can be imported into the registry once a run ex
 | R27-X-03 | A title of `"0"` renders no summary | Recorded, out of scope | [details](#r27-x-03) |
 | R27-X-04 | Six light-mode hover contrasts near 4.17:1 | Attributed statically, not measured | [details](#r27-x-04) |
 
-## Blockers
+## Verification status
+
+Run on 2026-11-29 with the registered `3604037-review-fixes` pair on core `1196ce0d2ef`; full results in
+[VERIFICATION-2026-11-29.md](VERIFICATION-2026-11-29.md).
+
+| Was blocked | Now |
+|---|---|
+| Browser evidence, all modes | **Run.** Four vertical tab states in light, dark, forced light and forced dark, plus hover, keyboard focus and pointer-down; details, tabs, accordion and narrow layouts in four colour modes. 0 measurement errors. |
+| Functional JavaScript tests | **Run.** Core `testVerticalTabValidationVisibility` passes with 10 assertions and fails on the reviewed MR; the new independent-groups test passes with 10; the Default Admin indicator test passes with 11 and fails on the reviewed MR. |
+| `NodeEditFormTest`, `ElementsVerticalTabsTest` | **Run.** 4 tests / 112 assertions and 3 tests / 23 assertions, pass. |
+
+## Remaining blockers
 
 | Blocker | Why | What closes it |
 |---|---|---|
-| Browser evidence, all modes | The owner chose to skip DDEV in this session. There is no site and no browser run. | Build `3604037-review-fixes`, then `node tools/playwright/evaluate-3604037.mjs --modes=tabstates`. |
-| Functional JavaScript tests | `FormGroupingElementsTest` (Core and Default Admin) needs a site, a database and a browser driver. | `node scripts/try-tests.mjs` or `php vendor/bin/phpunit -c core ...` inside a DDEV environment. |
-| `NodeEditFormTest`, `ElementsVerticalTabsTest` | Same: Functional tests need a site. | Same. |
 | Umami `MultipleRequestsPerformanceTest` | Functional JavaScript performance test, needs APCu, a site and a browser. | Run it in CI or a DDEV environment; see R27-01. |
 | Real Windows High Contrast | Not available. Playwright forced-colours emulation is not the same thing. | A person on Windows with High Contrast. |
 | Real screen reader | The lab does not run VoiceOver/NVDA unless asked. | A person with VoiceOver or NVDA; instructions below. |
+| Narrow (480 px, 320 px) and `/fa/` right-to-left browser runs | The tab-state and colour runs used 1000x900 and LTR. | Add `--viewport=480x900` and a `/fa/` run. |
+| Complete `FormGroupingElementsTest` in one pass | One earlier attempt hit a Selenium `InvalidSessionID`; the methods were then run individually. | Re-run the file once. |
 
 ## Findings
 
@@ -104,10 +114,12 @@ so the active tab now uses the darker input border in both schemas. Property val
 **Regression test.** The registered variant check "The active tab border uses the input border colour" compares the selected
 tab's computed `border-block-start-color` with a probe element coloured `var(--admin-color-border-input)`.
 
-**Status.** Corrected. The change intentionally affects active tabs without errors, as the review and the issue summary say.
+**Status.** Corrected and verified in a browser. The rendered active tab border measures `#8e929c` (light) and `#999`
+(dark) on After, against `#d4d4d8` and `#43454a` on Before. Forced colours are unchanged. The change intentionally affects
+active tabs without errors, as the review and the issue summary say.
 
-**Remaining uncertainty.** Not looked at in a browser in this session. The earlier Lab decision to revert this change was
-wrong; see [SUMMARY.md](SUMMARY.md).
+**Remaining uncertainty.** None for the colour wiring. The earlier Lab decision to revert this change was wrong; see
+[SUMMARY.md](SUMMARY.md).
 
 ---
 
@@ -165,11 +177,13 @@ were added to `core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupin
 indicator, and the joined tab name) and to the Default Admin
 `core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php` (both tab names).
 
-**Status.** Corrected at markup level and verified by tests. The browser-computed accessible name is **not** verified in this
-session: it needs a rendered page. The tab anchors have no `aria-label`, so the accessible name is their text content.
+**Status.** Corrected and verified in a browser after `vertical-tabs.js` has run. In the tab list the rendered name is now
+`Second group element (contains error)` on both Default Admin and Stark; on the reviewed MR it is
+`Second group element(contains error)`. The tab anchors have no `aria-label`, so the accessible name is their text content;
+the test reads `textContent`, not `getText()`, so it is not subject to WebDriver whitespace normalisation.
 
-**Remaining uncertainty.** The functional JavaScript assertions were written but not executed (no DDEV). They could fail on
-whitespace normalisation in WebDriver `getText()`; that is why the exact space is asserted through `textContent` instead.
+**Remaining uncertainty.** The name was read from the DOM, not from a real screen reader. A person's VoiceOver or NVDA pass
+is still outstanding.
 
 ---
 
@@ -404,25 +418,32 @@ named. Recorded, not fixed.
 **Original concern.** The November 17 evaluation reported six light-mode hover text contrast measurements near `4.17:1`,
 with attribution unresolved.
 
-**What was checked without a browser.** The hover text colour comes from `.details__summary:hover { color:
-var(--admin-color-primary-hover); }` in `details.pcss.css`. That declaration exists in core main at `1196ce0d2ef` (line 169)
-and was last changed by the core commit `448cc516b3`, not by this MR. The hover background comes from
-`--admin-color-bg-item-hover`, also pre-existing. The MR only adds `:not(:hover)` guards so that the error colour survives
-except on hover; it adds no hover colour of its own.
+**What was measured on 2026-11-29.** The registered pair was run in a browser. The six `4.17:1` rows reproduce exactly:
+accordion and narrow-tab summaries, in light and in forced colours, on **both** Before and After. The foreground is
+`#015efe` on `#d9e7ff`. `#015efe` is `--admin-color-primary`, not the error colour (`#cc3d3d`), and this change never sets
+that variable.
 
-**Attribution.** The colour pair being measured is pre-existing Default Admin hover styling. The MR makes it apply to a new
-element (a summary of a marked group), so the finding is an existing contrast problem newly exposed, not one introduced by
-!17078 or !17947. This is a static attribution; the ratio was not recomputed, because both tokens are
-`color-mix(in lch, …)` and need a browser or a colour library to resolve.
+A control measured a summary **without** an error on the same page: `4.79:1` (`#1256e7` on `#d9e7ff`), also identical on
+both sides. The difference between the two is which Default Admin rule wins: `.details__summary:hover` sets
+`--admin-color-primary-hover` (`#1256e7`), and `[open] .details__summary--accordion` sets `--admin-color-primary`
+(`#015efe`) later in `details.pcss.css`. The control did not confirm that reading, so the exact rule selection is still
+open.
 
-**Disposition.** Not resolved as a code change in this MR. It needs the sequential measurement described in the task
-(unmodified core, !17078, !17947, corrected !17947) and should be filed separately if it is confirmed.
+**Attribution.** Not introduced, and not corrected, by the November 27 work: the values are identical before and after, and
+the failing colour is a pre-existing theme variable. It is an existing Default Admin hover contrast problem that the change
+makes easier to reach, because a group that contains an error opens automatically and is then hovered.
 
----
+**Disposition.** Not fixed in this MR. It is not a regression from the correction, and changing the theme's primary or hover
+background colours is a design decision. File it separately, with the numbers above, against the Default Admin colour
+follow-ups ([#3625458](https://www.drupal.org/project/drupal/issues/3625458),
+[#3631335](https://www.drupal.org/project/drupal/issues/3631335)).
+
+**Also observed.** Dark-mode rest state on a marked summary measures `3.30:1` (`#d67a7a`), on both sides. That is the same
+dark-mode error contrast tracked in #3625458, not a new regression.
 
 ## What is different in the produced tree
 
-Files changed by the corrective interdiff (20 files, 409 insertions, 57 deletions):
+Files changed by the corrective interdiff (20 files, 408 insertions, 57 deletions):
 
 - `core/lib/Drupal/Core/Form/FormPreprocess.php`
 - `core/lib/Drupal/Core/Render/Element/Details.php`

@@ -161,6 +161,16 @@ async function selectTab(page, title) {
   await page.locator('.vertical-tabs__pane:visible').first().waitFor({ state: 'visible' });
 }
 
+// The sites are slow on a laptop: one navigation timeout must not end the whole run. Each attempt gets 60 s.
+async function login(page, base, path) {
+  let last;
+  for (let attempt = 1; attempt <= 3; attempt++) {
+    try { await page.goto(base + path, { timeout: 60000 }); return; }
+    catch (e) { last = e; await page.waitForTimeout(2000); }
+  }
+  throw last;
+}
+
 // Rest, hover, keyboard focus and pointer-down on one tab, with a screenshot and the computed styles each time.
 async function tabInteractionStates(page, side, label) {
   const entry = {};
@@ -200,6 +210,7 @@ async function runTabStates(browser) {
   ];
   results.modes.tabstates = {};
   for (const cm of colourModes) {
+    console.error(`[eval] tabstates: ${cm.key}`);
     if (cm.forcedColors === 'active' && browserName !== 'chromium') {
       results.modes.tabstates[cm.key] = { skipped: `forced-colours emulation is recorded for Chromium only; ${browserName} was requested` };
       continue;
@@ -209,14 +220,17 @@ async function runTabStates(browser) {
       const env = SIDES[side]; const base = `https://${host(env)}`;
       const ctx = await browser.newContext({ viewport: VIEWPORT, colorScheme: cm.colorScheme, forcedColors: cm.forcedColors, ignoreHTTPSErrors: true });
       const page = await ctx.newPage();
+      page.setDefaultNavigationTimeout(60000);
       const entry = (results.modes.tabstates[cm.key][side] = {});
+      console.error(`[eval] tabstates: ${cm.key} ${side}: logging in`);
       try {
-        await page.goto(base + loginPath(env));
+        await login(page, base, loginPath(env));
         await openVerticalTabs(page, base);
 
         // Active tab without errors, and the inactive tab without errors.
         await selectTab(page, 'Second group element');
         entry.noErrors = await page.evaluate(tabMetrics);
+        console.error(`[eval] tabstates: ${cm.key} ${side}: no-error states captured`);
         await page.locator('.vertical-tabs').first().screenshot({ path: path.join(out, `tabstates-${cm.key}-${side}-no-errors.png`) });
 
         // The fixture accepts the value "bad" in both fields, so each tab can contain an error on its own.
@@ -230,6 +244,7 @@ async function runTabStates(browser) {
         // Active tab that contains an error, and the inactive tab that contains an error.
         await selectTab(page, 'First group element');
         entry.withErrors = await page.evaluate(tabMetrics);
+        console.error(`[eval] tabstates: ${cm.key} ${side}: error states captured`);
         await page.locator('.vertical-tabs').first().screenshot({ path: path.join(out, `tabstates-${cm.key}-${side}-errors.png`) });
 
         if (cm.key === 'light') {
@@ -287,6 +302,9 @@ async function putInState(page, kind, state) {
   await page.mouse.move(0, 0); await page.keyboard.press('Escape'); await page.evaluate(() => document.activeElement && document.activeElement.blur());
   const t = await pickLoc(page, kind, summaryOf(kind));
   if (state === 'hover') await t.hover(); else if (state === 'focus') { await t.focus(); }
+  // The theme transitions background and text colour, and there is no DOM event for that. Without a short settle the
+  // measurement catches an intermediate colour, which is not the state a person sees.
+  await page.waitForTimeout(400);
 }
 const STATES = ['rest', 'hover', 'focus'];
 // Proposals for the forced-colours icon, applied to After by rewriting the CSS in the browser (no environment is changed).
@@ -310,7 +328,9 @@ try { meta.identity = identityRecord(identity(v, { labRoot, envDir })); } catch 
 meta.commits = { before: gitInfo(v.before.env), after: gitInfo(v.after.env) };
 results.meta = meta;
 
-const browser = await BROWSERS[browserName].launch();
+// DDEV hostnames are not always in /etc/hosts (adding them needs sudo), so Chromium maps them to the router.
+const hostResolver = browserName === 'chromium' ? ['--host-resolver-rules=MAP *.ddev.site 127.0.0.1'] : [];
+const browser = await BROWSERS[browserName].launch({ args: hostResolver });
 results.meta.browserVersion = browser.version();
 for (const mode of MODES) {
   if (mode === 'tabstates') continue;
@@ -323,7 +343,8 @@ for (const mode of MODES) {
       colorScheme: baseMode(mode) === 'dark' || mode.includes('forced-dark') ? 'dark' : 'light', forcedColors: mode.startsWith('forced') ? 'active' : 'none' });
     if (proposalOf(mode)) await ctx.route(/\.css(\?|$)/, async (route) => { const r = await route.fetch(); const body = PROPOSALS[proposalOf(mode)].rewrite(await r.text()); await route.fulfill({ response: r, body }); });
     const page = await ctx.newPage();
-    await page.goto(base + loginPath(env));
+      page.setDefaultNavigationTimeout(60000);
+    await login(page, base, loginPath(env));
     for (const kind of KINDS) {
       await page.setViewportSize(kind === 'accordion' ? { width: Math.max(1400, VIEWPORT.width), height: VIEWPORT.height } : kind === 'tabsnarrow' ? { width: Math.min(480, VIEWPORT.width), height: VIEWPORT.height } : VIEWPORT);
       const key = `${side}-${kind}`; const entry = (results.modes[mode][key] = {});

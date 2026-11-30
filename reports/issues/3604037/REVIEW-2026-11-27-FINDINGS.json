@@ -8,12 +8,12 @@
     "diffed_against": "1196ce0d2ef2c48aa0a6b77d7433f74fa9a00833"
   },
   "candidate": {
-    "commit": "c3ff0043cf8465cdd526911e7760877015492370",
-    "tree": "e15075bea046f9e38dccce0df24749a0bcac6290",
+    "commit": "39cde2b11cb7b662b9effe19cff9869608963ee5",
+    "tree": "abd8943c92f84bd1373cdd50048e281c24e2dde7",
     "interdiff": "reports/issues/3604037/branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch",
-    "interdiff_sha256": "232a78d7b7be91d7185d9bc0822cd123bdff111ee4acbf8824105bca72b232b1",
+    "interdiff_sha256": "54279c8a603162a9f9ce472c77fa28c5f60155f7e307ebe947a5203f0eb6f67e",
     "standalone_patch": "reports/issues/3604037/branches/3604037-nov27-standalone-vs-1196ce0d.patch",
-    "standalone_patch_sha256": "3130e0792741dae7fe4bf847264ca279f643412ca2997cc2dc32de1025ec4413"
+    "standalone_patch_sha256": "e39ad04046a82247bac13309f08f747bd0e432f9eb7e26440f464d819bd5f1a3"
   },
   "findings": [
     {
@@ -45,9 +45,9 @@
       ],
       "test": "registered variant check 'The active tab border uses the input border colour'",
       "before_observation": "--vertical-tabs-border-color: var(--admin-color-border); both dark-mode rules used var(--admin-color-border).",
-      "after_observation": "--vertical-tabs-border-color: var(--admin-color-border-input); both dark-mode rules use var(--vertical-tabs-border-color). Generated CSS rebuilt.",
-      "status": "corrected-not-visually-verified",
-      "remaining_uncertainty": "No browser run in this session. The change intentionally affects active tabs without errors."
+      "after_observation": "--vertical-tabs-border-color: var(--admin-color-border-input); both dark-mode rules use var(--vertical-tabs-border-color). Generated CSS rebuilt. In the browser the active tab border measures #8e929c in light mode and #999 in dark mode, against #d4d4d8 and #43454a on the reviewed MR.",
+      "status": "corrected-verified-in-browser",
+      "remaining_uncertainty": "None for the colour wiring. The change intentionally affects active tabs without errors."
     },
     {
       "id": "R27-03",
@@ -77,9 +77,9 @@
       ],
       "test": "DetailsIndicatorTemplateTest::testIndicatorSpaceIsInsideTheSpan; functional JavaScript assertions in both FormGroupingElementsTest classes",
       "before_observation": "Indicator text '(contains error)'; kernel assertions fail on all tested themes.",
-      "after_observation": "Indicator text ' (contains error)'; first child plus indicator equals 'Second group element (contains error)'.",
-      "status": "corrected-markup-verified-accessible-name-blocked",
-      "remaining_uncertainty": "The browser-computed accessible name was not read in this session; the functional JavaScript tests were written but not executed."
+      "after_observation": "Indicator text ' (contains error)'; the rendered tab name is 'Second group element (contains error)' on Default Admin and Stark, against 'Second group element(contains error)' on the reviewed MR.",
+      "status": "corrected-verified-in-browser",
+      "remaining_uncertainty": "Read from the DOM after JavaScript, not from a real screen reader."
     },
     {
       "id": "R27-05",
@@ -299,9 +299,56 @@
       "implementation_files": [],
       "test": "none",
       "before_observation": "Measured 4.17:1 on the November 17 run; attribution unresolved.",
-      "after_observation": "Static reading: the hover colour and hover background declarations are pre-existing in core main (last changed by 448cc516b3) and the MR adds only :not(:hover) guards.",
-      "status": "attributed-statically-not-measured",
-      "remaining_uncertainty": "The ratio was not recomputed (tokens use color-mix(in lch, ...)) and no browser was run. Treat as an existing Default Admin hover problem newly exposed, pending measurement."
+      "after_observation": "Measured: the six 4.17:1 hover rows reproduce on both sides (#015efe on #d9e7ff). An unmarked summary control measures 4.79:1 (#1256e7 on #d9e7ff), also on both sides. The failing colour is --admin-color-primary, which this change never sets.",
+      "status": "attributed-measured",
+      "remaining_uncertainty": "Which Default Admin rule selects #015efe for a marked summary is not fully isolated; the control did not confirm the source-order explanation. Dark-mode rest contrast is 3.30:1 on both sides (#3625458)."
     }
-  ]
+  ],
+  "verification": {
+    "date": "2026-11-29",
+    "document": "reports/issues/3604037/VERIFICATION-2026-11-29.md",
+    "variant": "3604037-review-fixes",
+    "core_commit": "1196ce0d2ef2c48aa0a6b77d7433f74fa9a00833",
+    "browser_runs": [
+      "reports/issues/3604037/playwright/2026-11-29T11-54-53-802Z-evaluate",
+      "reports/issues/3604037/playwright/2026-11-29T12-34-19-642Z-evaluate"
+    ],
+    "hover_contrast_run": "reports/issues/3604037/hover-contrast/2026-11-29T14-10-58-418Z",
+    "measurement_errors": 0,
+    "tab_border_before": {
+      "light": "#d4d4d8",
+      "dark": "#43454a"
+    },
+    "tab_border_after": {
+      "light": "#8e929c",
+      "dark": "#999"
+    },
+    "tab_name_before": "Second group element(contains error)",
+    "tab_name_after": "Second group element (contains error)",
+    "functional_tests_passed_after": [
+      "FormGroupingElementsTest::testVerticalTabValidationVisibility (10 assertions)",
+      "FormGroupingElementsTest::testVerticalTabErrorGroupsAreIndependent (10 assertions)",
+      "FormGroupingElementsTest::testDetailsContainsRequiredTextfield + AjaxForm (32 assertions)",
+      "default_admin FormGroupingElementsTest::testVerticalTabsIndicateTabChildErrors (11 assertions)",
+      "NodeEditFormTest (4 tests, 112 assertions)",
+      "ElementsVerticalTabsTest (3 tests, 23 assertions)"
+    ],
+    "functional_tests_failing_on_reviewed_mr": [
+      "FormGroupingElementsTest::testVerticalTabValidationVisibility (missing space)",
+      "default_admin FormGroupingElementsTest::testVerticalTabsIndicateTabChildErrors"
+    ],
+    "hover_contrast": {
+      "error_summary": 4.17,
+      "plain_summary": 4.79,
+      "identical_before_and_after": true
+    },
+    "not_verified": [
+      "real screen readers",
+      "real Windows High Contrast",
+      "Umami MultipleRequestsPerformanceTest",
+      "480 px and 320 px layouts",
+      "Farsi right-to-left browser run",
+      "complete FormGroupingElementsTest in one pass"
+    ]
+  }
 }
