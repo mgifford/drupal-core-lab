@@ -287,6 +287,9 @@ for (const [side, spec] of sides) {
   if (installed) console.log('already installed; applying the recipe again (safe)');
   else run('ddev', ['drupal', 'install', 'standard', '--password=admin', '--site-name=Drupal core test site'], { cwd: dir });
   if (v.testExtensions) run('ddev', ['drupal', 'test:extensions-enable'], { cwd: dir });   // lets the recipe install test modules such as form_test
+  // Enabling the setting is not enough: extension discovery has already been cached by the install, so a recipe that installs
+  // a module under core/*/tests/modules/ still fails with "is not a known module". Rebuild the cache before applying it.
+  if (v.testExtensions) run('ddev', ['exec', 'php', 'core/scripts/dr', 'cache:rebuild'], { cwd: dir });
   if (v.recipe) run('bash', [path.join(labRoot, 'scripts/lab-site.sh'), 'apply', spec.env, v.recipe]);
   else console.log('no recipe set for this variant: the site is a plain Standard install');
   for (const code of v.languages || []) run('bash', [path.join(labRoot, 'scripts/lab-site.sh'), 'language', spec.env, code]);   // e.g. fa: right-to-left, browse /fa/...

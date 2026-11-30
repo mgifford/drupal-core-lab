@@ -66,7 +66,7 @@ Nothing for the lab to do until the issue moves.
 | [3637163](3637163/SUMMARY.md) | The custom accent color field is in lack of a form validation check | Active, updated 2026-11-19 | none found | no MR commit recorded ([how](3637163/REPRODUCE.md)) | Active; no MR found |
 | [867830](867830/SUMMARY.md) | "Unpublished" style of rendered entities is not accessible (and looks bad) | Active, updated 2026-11-24 | none found | `0fcbb553` ([how](867830/REPRODUCE.md)) | Active; no MR found |
 
-## Not checked yet (2)
+## Not checked yet (3)
 
 No `status.json` yet: the next weekly check fills these in, or `node scripts/issue-status.mjs <nid> --write` for one.
 
@@ -74,6 +74,7 @@ No `status.json` yet: the next weekly check fills these in, or `node scripts/iss
 |---|---|---|
 | [3466040](3466040/SUMMARY.md) | Reproduce #3466040 / MR !9088 | `aed1df5e` ([how](3466040/REPRODUCE.md)) |
 | [3545814](3545814/SUMMARY.md) | Exposed filters with exposed operators are missing accessible names | `d7e538c3` ([how](3545814/REPRODUCE.md)) |
+| [3642299](3642299/SUMMARY.md) | radio groups in dynamic forms | no MR commit recorded ([how](3642299/REPRODUCE.md)) |
 
 ## Archived (0)
 
