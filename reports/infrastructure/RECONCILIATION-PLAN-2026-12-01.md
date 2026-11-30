@@ -142,3 +142,23 @@ The 2026-12-01 handover (on branch `docs/handover-2026-12-01`, not yet on `main`
 there at the time of writing): COMMIT-REQUESTS-2026-11-26.md, COMMIT-REQUESTS-2026-11-27-a11y-mcp.md,
 COORDINATION-2026-11-26-session-e1488034.md, COORDINATION-2026-11-28-3642299-radio-groups.md,
 COORDINATION-2026-11-29-2951317.md, plus COMMIT-REQUESTS-2026-11-29-3604037.md at the checkout root.
+
+## Addendum — cleanup and follow-through (same session, later on 2026-12-01)
+
+With the owner's approval, after this plan was written:
+
+- Regenerable trim (`lab-env trim all --deep`): **~5.2 GB** (core `node_modules`, test output, PHPUnit results).
+- Deleted completed issue environments (~10 GB) with `lab-env delete` and checked `ddev delete` + `git worktree remove`:
+  #2848307, #2942404, #2951317, #3466040, #3534229, #3545814, #3566687, #3604037, #3636987. Kept `baseline-main`
+  (undeclared tracked changes), `envs/3604037-review`, #3642299, #3619127-vanilla and `envs/core.git`.
+- Removed the stale external checkouts `/private/tmp/lab-docs-node` and `/private/tmp/lab-pr-3642299` (both clean;
+  their branches were pushed).
+- `docker builder prune -af`: **4.18 GB**.
+- Disk went from **3.3 GB to 31 GB free**; the #2848307 pair was already stopped. Not pruned: Docker images/volumes
+  (~3.5 GB reclaimable), the prunable worktree metadata, and `.lab-cache/push2|push3-2848307` (owner did not select
+  them).
+
+**§4 is resolved for the evidence commit:** the 1,312 paths are now committed (local shared branch `da58f3ec`,
+replayed on `main` as `7adf4c20`) and pushed in PR #169. The PRs are #166 (evidence, 172 paths), #167 (this plan +
+read-only worktree inventory) and #169 (#3642299 evidence); none is pushed to `main` and nothing is merged.
+
