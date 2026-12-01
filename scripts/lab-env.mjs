@@ -4,7 +4,8 @@
 //   node scripts/lab-env.mjs resources [--json]    read-only: containers, Chrome, Mutagen, memory/CPU and task association
 //   node scripts/lab-env.mjs chrome <slug> start|stop  start or stop only the pair's Chrome services (Drupal keeps running)
 //   node scripts/lab-env.mjs capacity [--kind=test] [--json]  observe-only advice from active leases, wrapped operations and Docker memory
-//   node scripts/lab-env.mjs start <slug> [--browser]  start both environments AND the side-by-side viewer (retries DDEV's router flake);
+//   node scripts/lab-env.mjs start <slug> [--browser] [--chrome]  start both environments AND the side-by-side viewer (retries DDEV's router flake);
+//                                                   Selenium Chrome is stopped unless --chrome (try-tests.mjs starts it when a browser test needs it);
 //                                                   --browser also opens the viewer in the lab browser (forced-colours switch built in, own profile in .lab-browser)
 //   node scripts/lab-env.mjs browser [--reset]      open the viewer in the lab browser (needs the viewer running); --reset deletes its saved profile
 //   node scripts/lab-env.mjs stop <slug|all>        stop the viewer and both environments (data is kept; start brings them back)
@@ -40,6 +41,7 @@ import { dependencyKeys, releasePlan, formatReleased } from '../tools/compare/de
 const [cmd, target, action] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const yes = process.argv.includes('--yes');
 const wantBrowser = process.argv.includes('--browser');
+const keepChrome = process.argv.includes('--chrome');
 const LEASE_FILE = leaseFileFor(labRoot);
 const force = process.argv.includes('--force');
 const viewerApi = (body) => new Promise((resolve, reject) => { const q = http.request({ host: 'localhost', port: 8100, path: '/api/emulation', method: 'POST', timeout: 60000 }, (r) => { let b = ''; r.on('data', (c) => (b += c)); r.on('end', () => { if (r.statusCode === 200) resolve(b); else { const e = new Error(b || `HTTP ${r.statusCode}`); e.http = true; reject(e); } }); }); q.on('error', reject); q.on('timeout', () => q.destroy(new Error('timed out'))); q.end(JSON.stringify(body)); });
@@ -313,6 +315,12 @@ switch (cmd) {
         console.log(`${e}: vendor is missing (released); restoring it with ddev composer install.`);
         if (ddev(envDir(e), ['composer', 'install', '--no-interaction']).status !== 0) fail(`could not restore vendor in ${e}`);
       }
+    }
+    // The add-on's Selenium Chrome (about 285 MiB each, reports/resources/BASELINE.md) is only for browser tests, and
+    // try-tests.mjs starts it when a test needs it, so it is stopped here unless --chrome asks to keep it.
+    if (!keepChrome) {
+      for (const e of targetEnvs) spawnSync('docker', ['stop', `ddev-${ddevName(e)}-chrome`], { stdio: 'ignore' });
+      console.log(`Selenium Chrome is off for ${target}; browser tests start it, or: node scripts/lab-env.mjs chrome ${target} start`);
     }
     const url = startViewer(target);
     if (wantBrowser) await openLabBrowser();
