@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experimental announcement: messages are available</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #2942404 &middot; merge request !17968</p>
+  <h1>Experiment: one &ldquo;messages are available&rdquo; announcement</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+    <li><a href="native.html">Native section</a></li>
+    <li><a href="interactive.html">JavaScript messages</a></li>
+    <li><a href="mixed.html">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html" aria-current="page">Announcement experiment</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <div class="note note--future">
+    <h2 id="experiment-heading" style="margin-block-start:0">Not part of MR !17968</h2>
+    <p>This page is an <strong>experimental proposal</strong>, not a settled recommendation and not the behaviour of the merge request. The merge request adds a landmark and leaves Drupal&rsquo;s announcement policy alone.</p>
+  </div>
+
+  <p>The three messages below are real live regions, so a screen reader may announce them when this page opens. The experiment is the separate notification after the button, not those messages.</p>
+
+  <p class="lede">The idea is one polite notification that system messages are available, followed by navigation to the named region. It could help someone who is elsewhere on the page when messages arrive. It also risks repeating what the messages&rsquo; own live roles already say.</p>
+
+  <div data-drupal-messages role="region" aria-label="System messages">
+    <div class="messages messages--status" role="status" aria-label="Status message">
+      <h2 class="visually-hidden">Status message</h2>
+      <p class="kind" aria-hidden="true">Status</p>
+      <p class="text">Your changes have been saved.</p>
+    </div>
+    <div class="messages messages--warning" role="alert" aria-label="Warning message">
+      <h2 class="visually-hidden">Warning message</h2>
+      <p class="kind" aria-hidden="true">Warning</p>
+      <p class="text">Cron has not run recently. Some maintenance tasks may be delayed.</p>
+    </div>
+    <div class="messages messages--error" role="alert" aria-label="Error message">
+      <h2 class="visually-hidden">Error message</h2>
+      <p class="kind" aria-hidden="true">Error</p>
+      <p class="text">The username field is required.</p>
+    </div>
+  </div>
+
+  <p><button type="button" id="experiment-announce">Send the experimental announcement</button></p>
+  <p id="experiment-visible" class="muted" hidden>Announcement sent.</p>
+  <p id="experiment-live" class="visually-hidden" role="status"></p>
+
+  <h2 id="discussion">The question Curtis Wilcox raised</h2>
+  <p>The discussion is whether a change should also notify people that messages are available, not only make them easier to find. The points to weigh:</p>
+  <ul>
+    <li><strong>Individually or as one notification?</strong> Announcing every important message could be noisy. One &ldquo;system messages are available&rdquo; notification is quieter, but it is less specific.</li>
+    <li><strong>What counts as important?</strong> An error that blocks the task may deserve its own announcement. A routine confirmation may not need another.</li>
+    <li><strong>How does the person then navigate?</strong> The named &ldquo;System messages&rdquo; region gives a direct route; headings and reading order remain available.</li>
+    <li><strong>How is duplication avoided?</strong> The messages already have live roles, and <code>Drupal.announce()</code> handles the JavaScript path. A second notification could repeat them; it would need rules for when it is allowed and when it is suppressed.</li>
+    <li><strong>Which live region speaks first?</strong> Two live regions updating close together can be announced in an order that varies by browser and screen reader. The experiment does not settle that.</li>
+  </ul>
+
+  <h2 id="what-this-shows">What this page shows</h2>
+  <ul>
+    <li>The messages are real live regions inside a named region, as on the <a href="after.html">After</a> page.</li>
+    <li>The button adds one polite notification to a separate, initially empty live region. It does not run on page load.</li>
+    <li>The notification points to the landmark. It does not read the message text again.</li>
+    <li>This is a discussion aid, not evidence that the approach works in every screen reader. The page does not claim that the notification is announced, only that this is the markup an implementation would use.</li>
+  </ul>
+
+  <p>Back to <a href="index.html">the overview</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Experimental demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>. It is not part of merge request <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/17968">!17968</a> and is not a recommendation. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/2942404">the lab report</a>.</p>
+</footer>
+</body>
+</html>

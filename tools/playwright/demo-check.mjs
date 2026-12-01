@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chromium } from '@playwright/test';
+import AxeBuilder from '@axe-core/playwright';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const labRoot = path.resolve(here, '../..');
@@ -45,7 +46,8 @@ const liveRoles = (page) => page.locator('.messages').evaluateAll((els) => els.m
 const bgImage = (page, selector) => page.locator(selector).evaluate((el) => getComputedStyle(el).backgroundImage);
 
 const browser = await chromium.launch();
-const page = await browser.newPage();
+const context = await browser.newContext();
+const page = await context.newPage();
 const external = [];
 const pageErrors = [];
 page.on('request', (request) => {
@@ -67,9 +69,19 @@ try {
       check(`#${id} ${file}: has a title`, (await page.title()).trim().length > 0);
       check(`#${id} ${file}: no external request`, external.length === 0, external.slice(0, 2).join(', '));
       check(`#${id} ${file}: no page error`, pageErrors.length === 0, pageErrors[0] || '');
+      const refs = await page.evaluate(() =>
+        [...document.querySelectorAll('a[href], link[href], script[src], img[src]')]
+          .map((el) => el.getAttribute('href') || el.getAttribute('src'))
+          .filter((ref) => ref && !/^(https?:|mailto:|#)/.test(ref)),
+      );
+      const missing = refs.filter((ref) => !fs.existsSync(path.resolve(dir, ref.split('#')[0])));
+      check(`#${id} ${file}: relative links resolve`, missing.length === 0, missing.join(', '));
+      const buttons = await page.locator('button').evaluateAll((els) => els.map((el) => ({ tabIndex: el.tabIndex, disabled: el.disabled, native: el.tagName === 'BUTTON' })));
+      check(`#${id} ${file}: buttons are keyboard reachable`, buttons.every((b) => b.native && b.tabIndex >= 0 && !b.disabled), `${buttons.length} button(s)`);
     }
 
     if (id === '2942404') {
+      // Static examples: landmark count and name, roles, no nested live regions.
       await page.goto(url(id, 'before.html'));
       check('#2942404 before: no "System messages" landmark', (await region(page).count()) === 0);
       check('#2942404 before: roles are status, alert, alert', JSON.stringify(await liveRoles(page)) === JSON.stringify(['status', 'alert', 'alert']));
@@ -97,8 +109,17 @@ try {
       });
       check('#2942404 visual parity', beforeStyle === afterStyle && afterStyle === nativeStyle);
 
+      const axe = await new AxeBuilder({ page }).analyze();
+      const serious = axe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+      check('#2942404 native: axe has no critical/serious violations', serious.length === 0, serious.map((v) => v.id).join(', '));
+
+      // Lifecycle: the same container keeps its identity and gains or loses attributes.
       await page.goto(url(id, 'interactive.html'));
-      check('#2942404 interactive: no empty landmark', (await region(page).count()) === 0);
+      const container = await page.locator('#message-container').elementHandle();
+      const attrs = () => page.locator('#message-container').evaluate((el) => ({ role: el.getAttribute('role'), name: el.getAttribute('aria-label') }));
+      check('#2942404 interactive: no empty landmark', JSON.stringify(await attrs()) === JSON.stringify({ role: null, name: null }));
+      check('#2942404 interactive: one container in the DOM', (await page.locator('[data-drupal-messages]').count()) === 1);
+
       const press = async (button) => {
         await page.locator(`#${button}`).focus();
         await page.keyboard.press('Enter');
@@ -106,25 +127,67 @@ try {
         return page.evaluate(() => document.activeElement && document.activeElement.id);
       };
       check('#2942404 interactive: add keeps focus', (await press('add-status')) === 'add-status');
-      check('#2942404 interactive: one landmark after the first message', (await region(page).count()) === 1);
+      check('#2942404 interactive: first message adds the region', JSON.stringify(await attrs()) === JSON.stringify({ role: 'region', name: 'System messages' }));
+      check('#2942404 interactive: the container is the same element', await container.evaluate((el) => el === document.querySelector('[data-drupal-messages]') && el === window.__demoContainer));
       await press('add-warning');
       await press('add-error');
-      check('#2942404 interactive: still one landmark', (await region(page).count()) === 1 && (await region(page).locator('.messages').count()) === 3);
+      check('#2942404 interactive: one region for three messages', (await region(page).count()) === 1 && (await region(page).locator('.messages').count()) === 3);
       check('#2942404 interactive: roles unchanged', JSON.stringify(await liveRoles(page)) === JSON.stringify(['status', 'alert', 'alert']));
+      check('#2942404 interactive: no nested live regions', await page.evaluate(() => [...document.querySelectorAll('[role="status"], [role="alert"], [aria-live]')].every((el) => !el.parentElement.closest('[role="status"], [role="alert"], [aria-live]'))));
+      await press('remove-last');
+      check('#2942404 interactive: region remains with messages left', (await region(page).count()) === 1 && (await region(page).locator('.messages').count()) === 2);
       await press('remove-last');
       await press('remove-last');
-      await press('remove-last');
-      check('#2942404 interactive: landmark removed with the last message', (await region(page).count()) === 0);
+      check('#2942404 interactive: attributes removed with the last message', JSON.stringify(await attrs()) === JSON.stringify({ role: null, name: null }));
+      check('#2942404 interactive: the container survived', await container.evaluate((el) => el === document.querySelector('[data-drupal-messages]')));
       await press('add-error');
+      check('#2942404 interactive: attributes restored on the same container', JSON.stringify(await attrs()) === JSON.stringify({ role: 'region', name: 'System messages' }));
       await press('clear-all');
-      check('#2942404 interactive: clear removes all', (await region(page).count()) === 0 && (await page.locator('.messages').count()) === 0);
+      check('#2942404 interactive: clear removes messages and attributes', (await region(page).count()) === 0 && JSON.stringify(await attrs()) === JSON.stringify({ role: null, name: null }));
 
-      await page.goto(url(id, 'index.html'));
-      check('#2942404 index: experimental live region empty on load', (await page.locator('#future-live').textContent()).trim() === '');
-      await page.locator('#future-announce').focus();
+      const axeInteractive = await new AxeBuilder({ page }).analyze();
+      const seriousInteractive = axeInteractive.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+      check('#2942404 interactive: axe has no critical/serious violations', seriousInteractive.length === 0, seriousInteractive.map((v) => v.id).join(', '));
+
+      // Mixed: server landmark and author name survive, JavaScript messages clear.
+      await page.goto(url(id, 'mixed.html'));
+      check('#2942404 mixed: server landmark present', (await region(page).count()) === 1);
+      const serverMessages = await page.locator('#mixed-container > .messages').count();
+      await press('mixed-add-status');
+      await press('mixed-add-warning');
+      check('#2942404 mixed: two JavaScript messages added', (await page.locator('#mixed-js > .messages').count()) === 2);
+      await press('mixed-clear');
+      check('#2942404 mixed: JavaScript messages cleared', (await page.locator('#mixed-js > .messages').count()) === 0);
+      check('#2942404 mixed: server messages remain', (await page.locator('#mixed-container > .messages').count()) === serverMessages);
+      check('#2942404 mixed: server landmark still present', (await region(page).count()) === 1);
+      check('#2942404 mixed: author name not overwritten', (await page.locator('#custom-container').getAttribute('aria-label')) === 'Application notices');
+      await press('custom-add');
+      check('#2942404 mixed: custom name stays after adding', (await page.locator('#custom-container').getAttribute('aria-label')) === 'Application notices');
+      await press('custom-clear');
+      check('#2942404 mixed: custom name stays after clearing', (await page.locator('#custom-container').getAttribute('aria-label')) === 'Application notices');
+
+      // Experiment: no load announcement, one button-triggered notification.
+      await page.goto(url(id, 'announcement-experiment.html'));
+      check('#2942404 experiment: messages live in a named region', (await region(page).count()) === 1);
+      check('#2942404 experiment: live region empty on load', (await page.locator('#experiment-live').textContent()).trim() === '');
+      await page.locator('#experiment-announce').focus();
       await page.keyboard.press('Enter');
-      await page.waitForFunction(() => document.getElementById('future-live').textContent.trim() !== '');
-      check('#2942404 index: experimental announcement only after the button', (await page.locator('#future-live').textContent()).includes('System messages are available'));
+      await page.waitForFunction(() => document.getElementById('experiment-live').textContent.trim() !== '');
+      check('#2942404 experiment: one notification after the button', (await page.locator('#experiment-live').textContent()).includes('System messages are available'));
+
+      // Dark mode, forced colours and a 320 px viewport.
+      await page.goto(url(id, 'after.html'));
+      await page.emulateMedia({ colorScheme: 'dark' });
+      check('#2942404 dark mode: dark background', await page.evaluate(() => {
+        const [r, g, b] = getComputedStyle(document.body).backgroundColor.match(/[0-9]+/g).map(Number);
+        return (r + g + b) / 3 < 80;
+      }));
+      await page.emulateMedia({ forcedColors: 'active' });
+      check('#2942404 forced colours: message border remains', await page.locator('.messages--status').evaluate((el) => getComputedStyle(el).borderTopStyle === 'solid'));
+      await page.emulateMedia({ forcedColors: 'none', colorScheme: 'light' });
+      await page.setViewportSize({ width: 320, height: 800 });
+      check('#2942404 responsive: no horizontal overflow at 320px', await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1));
+      await page.setViewportSize({ width: 1280, height: 900 });
     }
 
     if (id === '3155130') {
@@ -178,6 +241,7 @@ try {
     }
   }
 } finally {
+  await context.close();
   await browser.close();
 }
 

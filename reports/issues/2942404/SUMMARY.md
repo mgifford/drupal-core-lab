@@ -7,9 +7,10 @@ Variant: `2942404-final` (issue-scoped; extends `2942404-consolidated`).
 Prepared: 2026-11-26.
 
 **Standalone demonstration, no Drupal or DDEV needed:** <https://mgifford.github.io/drupal-core-lab/issues/2942404/>
-(source [demo/](demo/)). It shows the Before, After and native-section markup side by side, the JavaScript landmark
-lifecycle, the expected accessibility tree and the announcement policy. The demo is an explanation, not evidence; the
-runs below are the evidence.
+(source [demo/](demo/)). It shows the Before, After and native-section markup side by side, the landmark lifecycle on
+one persistent `[data-drupal-messages]` container, server and JavaScript messages together, and a separate experimental
+announcement page. It explains the difference between landmark navigation, live-region semantics and
+`Drupal.announce()`. The demo is an explanation, not evidence; the runs below are the evidence.
 
 ## The remaining barrier
 
