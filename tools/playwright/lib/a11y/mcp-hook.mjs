@@ -14,7 +14,7 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 import { labRoot } from '../../../compare/lib.mjs';
-import { resolvePageContext, readEnvironment } from './context.mjs';
+import { resolvePageContext, readEnvironment, isLabUrl } from './context.mjs';
 import { captureCheckpoint, helperSourceText, ensureHelper } from './capture.mjs';
 import { describeEngines } from './engines.mjs';
 import { readSessionHint, sessionFor, writeAtomic } from './store.mjs';
@@ -102,7 +102,16 @@ function attachObservers(page, ps) {
   });
 }
 
-// Attach the hook to one tab. Called by Playwright MCP for every tab it opens.
+// The URL a binding call came from: the calling frame's, or the main page's when the frame has none of its own
+// (about:blank, srcdoc), since such a frame runs with its parent page's origin.
+function callerUrl(page, source) {
+  const read = (f) => { try { return f.url(); } catch { return ''; } };
+  const own = source && source.frame ? read(source.frame) : '';
+  return /^https?:/.test(own) ? own : read(page.mainFrame());
+}
+
+// Attach the hook to one tab. Called by Playwright MCP for every tab it opens, whatever site it will show, because the
+// origin is not known before the first navigation. So every binding call is checked: only a Lab page may use them.
 export async function initMCPPage({ page }) {
   if (!page || typeof page.exposeBinding !== 'function') return;
   if (state.pages.has(page)) return;
@@ -114,7 +123,10 @@ export async function initMCPPage({ page }) {
   await page.addInitScript({ content: recorderSource }).catch(() => {});
   await page.addInitScript({ content: helperSourceText() }).catch(() => {});
   // Changes after input arrive as each action window ends; keep them with the page and surface them at the next checkpoint.
-  await page.exposeBinding('__labReport', (_source, record) => {
+  await page.exposeBinding('__labReport', (source, record) => {
+    // Any site the MCP browser visits can call this. Without the check, a page outside the Lab could put its own
+    // "changes" into the evidence of the next checkpoint taken in this tab.
+    if (!isLabUrl(callerUrl(page, source))) return;
     ps.speechChanges = ps.speechChanges || [];
     ps.speechChanges.push(record);
     if (ps.speechChanges.length > 100) ps.speechChanges.splice(0, ps.speechChanges.length - 100);
@@ -143,7 +155,10 @@ async function handleRequest(page, ps, source, request) {
   const cfg = settings();
   if (!cfg.enabled) return { ok: false, error: { code: 'disabled', message: 'The accessibility checkpoint integration is disabled in lab.config.yml (a11y_mcp.enabled: false).' } };
 
-  if (action === 'engines') return { ok: true, engines: await describeEngines({ allowFixtures: false }), mcp: MCP_INFO, helper: await ensureHelper(page).catch(() => null) };
+  if (action === 'engines') {
+    if (!isLabUrl(callerUrl(page, source))) return { ok: false, error: { code: 'origin-not-allowed', message: 'engines() answers only on a Lab environment or a loopback fixture page.' } };
+    return { ok: true, engines: await describeEngines({ allowFixtures: false }), mcp: MCP_INFO, helper: await ensureHelper(page).catch(() => null) };
+  }
   if (action === 'session') {
     const hint = readSessionHint();
     const context = resolvePageContext(pageUrl, { hint });

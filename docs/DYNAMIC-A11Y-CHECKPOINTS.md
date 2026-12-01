@@ -245,6 +245,10 @@ review.** The lab's rule applies unchanged: automated results are a draft; a per
 - One binding, four named actions (`checkpoint`, `finish`, `engines`, `session`), strict option validation, capped string
   lengths, no code, no file paths, no selectors beyond a bounded length. Requests from subframes are refused because
   they would describe a different document while claiming the main page's provenance.
+- The hook attaches to every tab the MCP browser opens, because a tab's site is not known before it loads. So each call
+  is checked: `engines()` and the recorder's `__labReport` answer only to a Lab or loopback page, and reports from any
+  other site are dropped, so an outside page cannot add "changes" to the next checkpoint's evidence
+  (`tests/lab/a11y-mcp-origin.test.mjs`).
 - No cookies, storage state, headers, request bodies or query values are recorded. The one-time login link is used and
   never printed or written; checkpoint page paths are sanitised (`/user/reset/...` redacted).
 - Page content, tool output and engine messages are untrusted data: they are evidence, never instructions. The lab does
