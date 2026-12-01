@@ -739,3 +739,54 @@ Built the "evaluate the state the person reached, not just the page load" capabi
   `envs/.contrib/zzcontrib.git` (its remote a deleted temporary folder) failed the test itself with "not our ref". Timed
   one by one, the files took 685 s, the new test 3.2 s of it. After a timeout, look for leftover fixtures before reading
   the other failures, and move them aside rather than delete them.
+
+## 2026-12-01: shared-checkout reconciliation, environment retention, and the "353-path" backlog
+
+Scope: resume the infrastructure handover on the shared checkout, reconcile its dirty paths, finish #3642299's evidence,
+and make environment cleanup repeatable. PRs: #166, #167, #169, #171.
+
+- **`git status --porcelain` hides most of a backlog.** The handover said "353 dirty paths"; `--porcelain` collapses an
+  untracked directory to one entry, and `-uall` showed **5,378**. Record both counts in handovers, and measure with
+  `-uall` before planning.
+- **Classify by content, not by status.** Hash every dirty file (`git hash-object --stdin-paths`), compare it with
+  `origin/main`'s tree and every branch's tree (`ls-tree -r -z`). 3,817 of 5,209 dirty files were byte-identical to
+  `main`; 23 were already committed on another branch; only **172** were unique. Without that pass the reconciliation
+  would have created thousands of duplicate files.
+- **Commit per issue with explicit NUL pathspecs.** `git add --pathspec-from-file=... --pathspec-file-nul`, assert the
+  staged count equals the list length, and verify the index is empty before and after. Never `git add -A` in a shared
+  checkout.
+- **PR a shared-checkout commit by cherry-picking it onto a branch off `origin/main`.** New files apply cleanly; the one
+  conflict (refreshed #2951317 intake against main's older copy) was resolved in favour of the refresh. This keeps the
+  evidence reviewable without pushing the dirty branch.
+- **Generated indexes are part of the change.** Adding issue folders left `reports/issues/README.md` and `FOCUS.md` stale;
+  CI's `validate-data` failed until `index-issues.mjs` and `focus-issues.mjs --write` ran. Run them before opening the PR.
+- **A PR is tested merged with current `main`.** Keep the branch current (`git merge origin/main`); `ready-to-push` stops
+  when behind. Re-check CI with `gh pr checks <n>` before calling the work done.
+- **Evidence safety for deletion must compare content, not commit ids.** A local commit pushed on a PR branch has a
+  different hash; `git rev-list HEAD --not --remotes` alone would protect that issue forever. Fall back to "every tracked
+  file under the issue folder exists at the same path with the same blob on some remote-tracking branch".
+- **Environments were the disk hog, not reports.** 30 environments / 13 GB; close-out only stopped them. A cap
+  (`environments.max: 6`), idle retirement (`idle_days: 14`), a read-only `gc` with `--apply`, build refusal over the cap
+  and `close-out --gc` fix the lifecycle. Protect running, leased, keep-listed, dirty checkouts and unpublished evidence;
+  retire pairs together; never touch `reports/` or `envs/core.git`.
+- **Recovery order that freed 3.3 GB → 31 GB:** trim regenerable `core/node_modules` (~5.2 GB), delete completed issue
+  pairs (~10 GB), remove stale `/private/tmp` lab checkouts whose branches are pushed (~2.8 GB), `docker builder prune`
+  (4.18 GB). No `system`/`volume` prune, no raw evidence deleted.
+- **Concurrent sessions are the default.** The handover's "only this session is active" was stale within minutes: check
+  processes, recent evidence writes and leases before stopping or deleting anything. Stopping a pair is non-destructive;
+  deleting it is not.
+- **A sandbox can break DDEV's global registry.** `ddev delete` removed projects but could not write
+  `~/.ddev/project_list.yaml`, so `ddev list -j` printed warning lines on stdout and `state()`'s JSON parse failed. Use the
+  `docker ps` labels for running state and fix the registry outside the sandbox.
+- **Smoke tests must not remove whole shared directories.** `rm -rf envs` to clean fake environments also deleted tracked
+  `envs/README.md`; remove only the fake entries, or restore the file with `git checkout -- envs/README.md`.
+- **Attribute test failures before fixing them.** This checkout has pre-existing failures (a11y-mcp expects 0.0.84 while
+  the lock installs 0.0.86; prompt/fixture tests on Node 23). Stash the change, rerun the same test list and compare; do
+  not "fix" main's unrelated tests inside a feature PR.
+- **Worktree inventory is cheap insurance.** Four external worktrees were prunable (directories already gone) and three
+  `/private/tmp` lab checkouts held ~4.2 GB; read them with `worktree-inventory.mjs` before removing anything, and never
+  prune while another session might be using one.
+- **The shared checkout still needs a quiet-window merge.** 20 local commits and ~3,899 dirty files remain; 3,817 are
+  byte-identical to `main`, 37 differ, 6 are deletions, and the shared paths need the owner. A normal merge, not a reset,
+  once the PRs land.
+
