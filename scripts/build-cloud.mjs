@@ -60,7 +60,7 @@ const demoFiles = new Map();
 const demoList = [];
 const readTree = (dir, rel, into) => {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
-    if (entry.name.startsWith('.')) continue;
+    if (entry.name.startsWith('.') || entry.name === 'demo.json') continue;
     const next = rel ? `${rel}/${entry.name}` : entry.name;
     const abs = path.join(dir, entry.name);
     if (entry.isDirectory()) readTree(abs, next, into);
@@ -75,14 +75,22 @@ for (const nid of fs.readdirSync(issuesDir).sort()) {
   readTree(dir, '', tree);
   for (const [rel, data] of tree) demoFiles.set(`issues/${nid}/${rel}`, data);
   let title = `Issue ${nid}`;
+  let description = '';
   try {
-    title = JSON.parse(fs.readFileSync(path.join(issuesDir, nid, 'status.json'), 'utf8')).title || title;
-  } catch { /* the listing still links to the demo */ }
-  demoList.push({ nid, title });
+    const meta = JSON.parse(fs.readFileSync(path.join(dir, 'demo.json'), 'utf8'));
+    title = meta.title || title;
+    description = meta.description || '';
+  } catch { /* demo.json is optional */ }
+  if (title === `Issue ${nid}`) {
+    try {
+      title = JSON.parse(fs.readFileSync(path.join(issuesDir, nid, 'status.json'), 'utf8')).title || title;
+    } catch { /* the listing still links to the demo */ }
+  }
+  demoList.push({ nid, title, description });
 }
 demoList.sort((a, b) => Number(b.nid) - Number(a.nid));
 const demoItems = demoList.length
-  ? demoList.map(({ nid, title }) => `      <li><a href="${nid}/">#${nid}: ${escapeHtml(title)}</a></li>`).join('\n')
+  ? demoList.map(({ nid, title, description }) => `      <li><a href="${nid}/">#${nid}: ${escapeHtml(title)}</a>${description ? `\n        <p>${escapeHtml(description)}</p>` : ''}</li>`).join('\n')
   : '      <li>No demonstrations have been published yet.</li>';
 demoFiles.set('issues/index.html', Buffer.from(`<!doctype html>
 <html lang="en">
@@ -100,6 +108,7 @@ demoFiles.set('issues/index.html', Buffer.from(`<!doctype html>
   h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
   ul { padding-inline-start: 1.2rem; }
   li { margin-block: .6rem; }
+  li p { margin-block: .15rem 0; color: var(--muted); }
   .muted { color: var(--muted); }
   @media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; } }
 </style>
@@ -116,6 +125,7 @@ ${demoItems}
 </body>
 </html>
 `));
+demoFiles.set('issues/index.json', Buffer.from(JSON.stringify({ demos: demoList.map(({ nid, title, description }) => ({ issue: nid, title, description, path: `${nid}/` })) }, null, 2) + '\n'));
 for (const [rel, data] of demoFiles) write(rel, data);
 // A removed demo file must disappear from the published site, and --check must
 // notice it. Only generated paths under cloud/issues/ are considered.

@@ -21,6 +21,7 @@ reports/issues/<nid>/
   EVIDENCE.md         the evidence; never copied to the site
   demo/
     index.html        required: the overview / comparison page
+    demo.json         optional metadata for the listing (title, description, issue, mr)
     before.html
     after.html
     ...
@@ -28,7 +29,7 @@ reports/issues/<nid>/
     demo.js
 ```
 
-`reports/issues/<nid>/demo/` is the **publication boundary**. `scripts/build-cloud.mjs` copies that folder and nothing
+`reports/issues/<nid>/demo/` is the **publication boundary**. `demo.json` is metadata and is not published. `scripts/build-cloud.mjs` copies that folder and nothing
 else. The rest of the report, including raw evidence, screenshots, logs, intake, and any local paths, is never
 published. A folder without `index.html` is ignored.
 
@@ -37,9 +38,10 @@ published. A folder without `index.html` is ignored.
 `node scripts/build-cloud.mjs`:
 
 1. copies `reports/issues/<nid>/demo/**` to `cloud/issues/<nid>/**`;
-2. generates `cloud/issues/index.html`, listing every issue with a demo and linking it;
-3. removes files under `cloud/issues/` that no longer exist in any source demo, so a deleted page does not linger;
-4. with `--check`, fails when any generated file is missing or different. CI runs this on every pull request.
+2. generates `cloud/issues/index.html`, listing every issue with a demo, with the `demo.json` title and description;
+3. generates `cloud/issues/index.json`, the same list for tools;
+4. removes files under `cloud/issues/` that no longer exist in any source demo, so a deleted page does not linger;
+5. with `--check`, fails when any generated file is missing or different. CI runs this on every pull request.
 
 Commit the generated `cloud/` output with the demo, exactly as for `cloud/variants.json` and `cloud/index.html`.
 
@@ -62,7 +64,8 @@ The published Lab home page links to `issues/`; that link is a `data-static-only
 
 ## Adding a demonstration
 
-1. Create `reports/issues/<nid>/demo/index.html` and any pages it links to.
+1. Create `reports/issues/<nid>/demo/index.html` and any pages it links to. Add a `demo.json` with `title`,
+   `description`, `issue` and, when there is one, `mr`.
 2. Link the public URL and the source folder from `reports/issues/<nid>/SUMMARY.md`.
 3. Build and check:
 
@@ -80,12 +83,14 @@ The published Lab home page links to `issues/`; that link is a `data-static-only
      "https://validator.w3.org/nu/?out=json"
 
    node tools/playwright/demo-check.mjs <nid>
+   node tools/playwright/demo-check.mjs --all
    ```
 
    `tidy` is installed on this machine but reports `aria-current` as proprietary, so it is not the verdict; use Nu.
-   `demo-check.mjs` checks the landmark names and counts, the message roles, that no live region is nested, and the
-   JavaScript lifecycle (no empty landmark, one landmark while messages exist, removal with the last message, focus
-   unchanged). It reads the demo with a real browser and no network.
+   Every demo gets the generic checks: one `h1`, a skip link, one `main`, a title, no console error and no external
+   request on every page. The script also has issue-specific checks for the published demos: the message landmark
+   lifecycle for #2942404, the disclosure behaviour for #3155130, the accessible names for #3545814 and the select
+   chevron for #3636987. It reads the demo with a real browser and no network.
 
 5. Commit the demo, the generated `cloud/issues/` files, the `SUMMARY.md` change and the `docs/` change together.
 
@@ -100,9 +105,20 @@ screenshots of private sites, no tokens, no analytics and no third-party request
 A demo explains a change. It is not a test result, not a conformance claim, and not a substitute for a person's
 screen-reader or keyboard pass. Say so on the page and link to the issue's evidence.
 
-## Reference example
+## Published examples
 
-- `reports/issues/2942404/demo/` — the system messages landmark for
-  [issue #2942404](https://www.drupal.org/project/drupal/issues/2942404) and
-  [MR !17968](https://git.drupalcode.org/project/drupal/-/merge_requests/17968), published at
-  <https://mgifford.github.io/drupal-core-lab/issues/2942404/>.
+| Issue | Demonstration | What it shows |
+|---|---|---|
+| [#2942404](https://www.drupal.org/project/drupal/issues/2942404) | <https://mgifford.github.io/drupal-core-lab/issues/2942404/> | A named region around system messages, the JavaScript landmark lifecycle and the announcement policy. |
+| [#3155130](https://www.drupal.org/project/drupal/issues/3155130) | <https://mgifford.github.io/drupal-core-lab/issues/3155130/> | The old Edit summary control inside a label, and the persistent disclosure with `aria-expanded` and focus retention. |
+| [#3545814](https://www.drupal.org/project/drupal/issues/3545814) | <https://mgifford.github.io/drupal-core-lab/issues/3545814/> | Unnamed Views exposed filter values, and the visually hidden labels that fix them. |
+| [#3636987](https://www.drupal.org/project/drupal/issues/3636987) | <https://mgifford.github.io/drupal-core-lab/issues/3636987/> | The duplicate select chevron in forced-colours dark mode, simulated, and the CSS fix. |
+
+These are the reference implementations for a new demonstration: a self-contained page set, a `demo.json`, a
+`SUMMARY.md` link and a check in `tools/playwright/demo-check.mjs`.
+
+## Candidates
+
+A demonstration helps when the change is about structure, naming, focus, keyboard order, or a visual state that is hard
+to describe in prose. Changes that are only visible in a real Drupal theme or need real data are better left to the
+viewer. The four above are the pattern to follow.

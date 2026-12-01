@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After: one persistent Edit summary disclosure</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3155130 &middot; Text With Summary proposal</p>
+  <h1>After: one persistent disclosure</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html" aria-current="page">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The proposed control is created once, placed immediately before the summary content and outside every label. It keeps <code>aria-expanded</code> and <code>aria-controls</code>, keeps focus, and takes its name from the field item.</p>
+
+  <div class="widget" data-mode="after">
+    <div class="summary-wrapper" id="summary-after" hidden>
+      <label class="summary-label" for="summary-after-field">Summary<span class="visually-hidden"> for Body</span></label>
+      <textarea class="summary-field" id="summary-after-field" rows="2" placeholder="The trimmed text is used when this is empty."></textarea>
+    </div>
+    <div class="form-item">
+      <label class="body-label" id="body-label-after" for="body-after-field">Body</label>
+      <textarea class="body-field" id="body-after-field" rows="4">A long body text with a summary field.</textarea>
+    </div>
+  </div>
+
+  <h2>What to check</h2>
+  <ul>
+    <li>Tab to &ldquo;Edit summary for Body&rdquo;. It is a <code>button</code> outside every <code>label</code>, immediately before the summary wrapper.</li>
+    <li>Press <kbd>Enter</kbd> or <kbd>Space</kbd>. Focus stays on the same button; <code>aria-expanded</code> flips between <code>false</code> and <code>true</code>; <code>aria-controls</code> points at the summary wrapper.</li>
+    <li>The Summary textarea is named &ldquo;Summary for Body&rdquo;. The Body textarea stays &ldquo;Body&rdquo; and does not change name when the disclosure is used.</li>
+    <li>The control is before the content it reveals, so a screen reader user meets it before the summary.</li>
+    <li>The submitted field names are not changed by this demonstration; the real proposal keeps <code>field_body[0][summary]</code>.</li>
+  </ul>
+
+  <p>Back to <a href="index.html">the overview</a>, or compare with <a href="before.html">Before</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for core issue <a href="https://www.drupal.org/project/drupal/issues/3155130">#3155130</a>, following the local proposal for the <a href="https://www.drupal.org/project/text_with_summary">Text With Summary</a> project. It is not a Drupal installation. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3155130">the lab report</a>.</p>
+</footer>
+</body>
+</html>

@@ -14,6 +14,7 @@
   h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
   ul { padding-inline-start: 1.2rem; }
   li { margin-block: .6rem; }
+  li p { margin-block: .15rem 0; color: var(--muted); }
   .muted { color: var(--muted); }
   @media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; } }
 </style>
@@ -24,7 +25,14 @@
   <h1>Issue demonstrations</h1>
   <p>Self-contained pages that show an accessibility change without Drupal. Each one is authored in that issue's report under <code>demo/</code> and published here.</p>
   <ul>
-      <li><a href="2942404/">#2942404: System messages should be accessible</a></li>
+      <li><a href="3636987/">#3636987: Duplicate select caret in forced-colours dark mode</a>
+        <p>A dark-mode select keeps Drupal&#39;s SVG chevron and also gets the native caret back in forced colours. The fix makes the forced-colours rule win.</p></li>
+      <li><a href="3545814/">#3545814: Exposed filters with exposed operators: accessible names</a>
+        <p>When a Views exposed filter exposes its operator, the value control loses its name. The fix keeps the label for assistive technology and hides it visually.</p></li>
+      <li><a href="3155130/">#3155130: Persistent, accessible Edit summary disclosure</a>
+        <p>The old toggle sits inside a label and is replaced on use; the fix is one persistent button with aria-expanded, a stable name and focus that stays put.</p></li>
+      <li><a href="2942404/">#2942404: System messages landmark</a>
+        <p>The three message types before and after a named region, the JavaScript landmark lifecycle, and the announcement policy.</p></li>
   </ul>
 </main>
 </body>

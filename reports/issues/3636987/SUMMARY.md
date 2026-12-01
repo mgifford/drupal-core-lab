@@ -7,6 +7,9 @@ Issue: https://www.drupal.org/project/drupal/issues/3636987
 Core under test: `8a7df6cc3e69b6b5d427cb25ce8f66dda8393c29` (current `main`, 2026-11-27), Default Admin,
 plain Standard install.
 
+**Standalone demonstration, no Drupal or DDEV needed:** <https://mgifford.github.io/drupal-core-lab/issues/3636987/>
+(source [demo/](demo/)). It simulates the forced-colours dark state and shows the duplicate chevron and the CSS fix.
+
 ## The problem and the proposed correction
 
 In forced-colours mode with the dark colour scheme, every Default Admin select keeps Drupal's SVG

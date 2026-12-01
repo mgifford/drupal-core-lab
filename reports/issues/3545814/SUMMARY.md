@@ -6,6 +6,9 @@ Issue: https://www.drupal.org/project/drupal/issues/3545814
 Merge request: [!13201](https://git.drupalcode.org/project/drupal/-/merge_requests/13201) (`3545814-numeric-filter-value-field-missing-name`)  
 Status snapshot: [STATUS-2026-11-27.md](STATUS-2026-11-27.md)
 
+**Standalone demonstration, no Drupal or DDEV needed:** <https://mgifford.github.io/drupal-core-lab/issues/3545814/>
+(source [demo/](demo/)). It shows the unnamed value controls and the visually hidden labels that fix them.
+
 ## Summary
 
 Reported problem: when a Views exposed filter also exposes its operator, the value control loses its accessible name. The ticket started with the numeric filter; comment #8 showed the same for content type and taxonomy filters, and comment #15 said the fix was general.

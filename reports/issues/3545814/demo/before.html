@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before: filter value controls with no name</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3545814 &middot; merge request !13201</p>
+  <h1>Before: the value control has no name</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html" aria-current="page">Before</a></li>
+    <li><a href="after.html">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">A Views exposed filter with an exposed operator: the Operator select is labelled, but the value field, the content type select and the Tags select have no label. Their fieldset legends group them but do not name them.</p>
+
+  <form class="filters" action="#" method="get">
+    <fieldset>
+      <legend>ID (exposed operator)</legend>
+      <div class="field">
+        <label for="operator-before">Operator</label>
+        <select id="operator-before" name="nid_open[op]">
+          <option>Is equal to</option>
+          <option>Is not equal to</option>
+          <option>Contains</option>
+          <option>Starts with</option>
+        </select>
+      </div>
+      <div class="field">
+        <input type="text" id="value-before" name="nid_open[value]" value="">
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Content type</legend>
+      <div class="field">
+        <select id="type-before" name="type">
+          <option value="All">All</option>
+          <option value="article">Article</option>
+          <option value="page">Page</option>
+        </select>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Tags</legend>
+      <div class="field">
+        <select id="tags-before" name="tags">
+          <option value="All">All</option>
+          <option value="accessibility">Accessibility</option>
+          <option value="drupal">Drupal</option>
+        </select>
+      </div>
+    </fieldset>
+    <button class="apply" type="submit">Apply</button>
+  </form>
+
+  <h2>What to check</h2>
+  <ul>
+    <li>Tab into the form. The Operator select is announced as &ldquo;Operator&rdquo;.</li>
+    <li>The value field after it has no name: the fieldset legend &ldquo;ID (exposed operator)&rdquo; groups the field but does not name it. In the accessibility inspector its name is empty; axe reports <code>label</code>.</li>
+    <li>The Content type and Tags selects have no name either; axe reports <code>select-name</code>.</li>
+    <li>The visible appearance is not the point: nothing looks wrong. The name is only available to assistive technology.</li>
+    <li>This is simplified Views markup, not a real View. The fieldset legends and the Operator label are kept.</li>
+  </ul>
+
+  <p>Next: <a href="after.html">the same form with the proposed labels</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for core issue <a href="https://www.drupal.org/project/drupal/issues/3545814">#3545814</a> and merge request <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/13201">!13201</a>. It is not a Drupal installation. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3545814">the lab report</a>.</p>
+</footer>
+</body>
+</html>
