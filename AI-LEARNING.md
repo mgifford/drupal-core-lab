@@ -668,6 +668,45 @@ Built the "evaluate the state the person reached, not just the page load" capabi
   and the viewer. With `/etc/hosts` untouched, the host browser still reaches the sites through
   `--host-resolver-rules=MAP *.ddev.site 127.0.0.1`.
 
+## 2026-11-30/12-01: #2848307 reconciliation against MR !17981
+
+- **Do not push from a shared dirty checkout.** HEAD was another issue's branch, 146 commits behind main, with 353
+  changed paths; `variants.json` and `AI-LEARNING.md` held other sessions' edits. Committing there would have published
+  their work under this issue. The pattern that worked twice: a throwaway worktree from `origin/main`, copy only the
+  issue's paths, re-apply the shared-file edits deliberately, check `git status` is exactly yours, commit there (#162,
+  #165). Leaving the original files uncommitted in the shared tree is the price; say so in the PR.
+- **A squash merge is not an ancestor.** After #162 was squash-merged, the follow-up branch still carried the
+  pre-squash commit and GitHub reported `CONFLICTING` while every file was fine. `git rebase --onto origin/main
+  <merged-commit> <branch>` removed the duplicate, then `git push --force-with-lease`. Never branch a follow-up from a
+  commit that a squash-merged PR introduced.
+- **Check the PR state before pushing to its branch.** After the merge, the next push reported `[new branch]` and
+  revived a branch GitHub had deleted, with no PR attached. `gh pr view <n> --json state` costs one call.
+- **The sandbox and PATH can move between turns.** `ddev` writes `~/.ddev/project_list.yaml` and needs the Docker
+  socket, so `ddev start` and `setup.mjs` fail under workspace-write and need a one-shot escalation. After a resume,
+  `node` was not on PATH at all. Set `PATH` to the nvm bin plus `/opt/homebrew/bin:/usr/local/bin` in each command
+  instead of assuming the login shell survived.
+- **Changing a worktree's base by hand invalidates the Lab's identity.** Checking the pair out to a newer core and
+  applying patches manually leaves the recorded patch list and core fingerprint stale, and `--refresh-patches` alone
+  does not re-record it. Run plain `setup.mjs <slug>` afterwards. If the index is half-applied (staged adds and deletes
+  across hundreds of files), `git reset --hard <base>`, a scoped `git clean -fdq <dirs>` and reapply the patch.
+- **`git diff` ignores untracked files.** A full patch built with `git diff` after applying one silently dropped every
+  new file; stage first, `git add -A && git diff --cached > patch`. Likewise `git diff <commit> -- <path>` reports an
+  untracked path as deleted; build interdiffs tree-to-tree: `read-tree`, `apply --cached`, `write-tree`,
+  `git diff <treeA> <treeB>`.
+- **Shallow history makes branches look unrelated.** `git merge` refused with "unrelated histories" because the shared
+  repository's boundary sat at the MR base. `git fetch --deepen=400 <main-url> main` moved it until `merge-base`
+  resolved; never `--unshallow`.
+- **Look for one more member of the pair.** When `merge --no-commit` succeeded, the tree was still not the tested one:
+  the fixture interdiff had been computed against the MR + B + A tree, not the MR-only merge result. Applying B and A
+  first, then the fixtures, reached `18d20a5b` exactly. Verify with `git write-tree`, not by eye.
+- **Core's error model defeats message equality.** `FormState::getError()` returns the shortest matching parent prefix,
+  so a descendant with its own error still carries the ancestor's message in `#errors`. Text comparison cannot tell
+  owned from inherited; record ownership while `form_state` is still in scope.
+- **`FormElementHelper::getElementByName()` assumes `#parents` on every nested array.** A hand-built unit fixture without
+  it raised "Undefined array key #parents". FormBuilder forms always set it; test fixtures must too.
+- **Tree hashes prove equivalence; patch text does not.** The Lab patch and the MR diff differed in bytes (abbreviated
+  `index` lines, hunk context) but produced the same tree. `apply --cached` + `write-tree` settles identity in seconds.
+
 ## Learnings from the review, performance and token pass (2026-12-01, branch `infra/search-ignore-ci-dedupe`)
 - **Measure before recommending.** I told the owner to drop `fetch-depth: 0` in CI to save "329 MB". Measured, the tip
   blobs are about 343 MB and the whole history adds about 1.4 MB, and `patch-change.mjs` needs `merge-base`. The setting

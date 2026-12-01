@@ -1,0 +1,19 @@
+{
+  "slug": "3466040-fix-probe",
+  "extends": "3466040-pinned",
+  "label": "#3466040: MR + proposed observer-reuse interdiff (verification only)",
+  "description": "Verification variant for the proposed interdiff independent-review/fix/3466040-interdiff-vs-mr.patch (observer reuse/teardown plus test hardening). Before is pristine plus the declared test-support fixture; After is the MR plus the interdiff. Register only while running that check; the standing pair is 3466040-pinned.",
+  "before": {
+    "env": "baseline-3466040",
+    "patches": [
+      "reports/issues/3466040/branches/3466040-test-support.patch"
+    ]
+  },
+  "after": {
+    "env": "issue-3466040",
+    "patches": [
+      "reports/issues/3466040/branches/3466040-dialog-buttoninputs-not.patch",
+      "reports/issues/3466040/independent-review/fix/3466040-interdiff-vs-mr.patch"
+    ]
+  }
+}

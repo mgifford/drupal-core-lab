@@ -76,4 +76,32 @@ Use only if `setup.mjs` is not usable. `core/scripts/dr install` is SQLite-only;
     cd envs/<name> && ddev delete --omit-snapshot --yes
     git -C envs/core.git worktree remove --force ../<name>
 
-The evidence stays in `reports/`.
+The evidence stays in `reports/`. Prefer `node scripts/lab-env.mjs gc` (see below): it applies the retention rules and
+re-checks every protection immediately before deleting.
+
+## Keeping the number of environments bounded
+
+`envs/` reached 30 environments (13 GB) by 2026-12-01 because nothing deleted an environment after close-out, which only
+stopped it. The lab now has a retention policy in `lab.config.yml`:
+
+    environments:
+      max: 6          # hard cap on envs/ directories; a pair is two, so three pairs
+      idle_days: 14   # retire an environment with no activity for this long
+      keep: ''        # comma-separated environment names never retired automatically
+
+- `node scripts/lab-env.mjs gc` is read-only. It prints every environment with its variants, state, last use, verdict and
+  why, plus the disk a retirement would free; `--json` gives the same report to a machine.
+- `node scripts/lab-env.mjs gc --apply` retires the safe candidates: it deletes the DDEV project, its database and the git
+  worktree, never anything under `reports/`. Rebuild with `tools/compare/setup.mjs` (10–20 min). It refuses an environment
+  that is running, has an active lease, is listed in `keep`, has issue evidence with uncommitted changes or commits not on
+  any remote branch, or is a baseline whose tracked changes the variant does not declare. A pair is retired together, so a
+  half pair is never left behind.
+- `tools/compare/setup.mjs` refuses to build over the cap (`--allow-over-cap` is the deliberate override), so the backlog
+  cannot silently grow again.
+- `scripts/doctor.mjs` warns when the count is over the cap; `close-out.mjs` prints the reclaim command, or runs it with
+  `--gc`.
+- Activity is the newest of the environment's own files, the issue's evidence folder (files and last commit), and any lease
+  timestamp. `--max=N` and `--idle-days=N` override the file for one run.
+
+`envs/core.git` is shared infrastructure, not an environment: `gc` never touches it. Do not delete environments by hand to
+get under the cap; `gc` re-checks every protection immediately before each deletion.
