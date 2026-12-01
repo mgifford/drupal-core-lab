@@ -308,11 +308,15 @@ function gc() {
     const usedBy = vs.filter((v) => v.before.env === env || v.after.env === env);
     const mine = usedBy.map((v) => leases.find((l) => l.slug === v.slug)).filter(Boolean);
     const problems = usedBy.flatMap((v) => evidenceProblems({ labRoot, rel: reportsDir(v) }).map((p) => `${v.slug}: ${p}`));
+    // A checkout with tracked changes is kept unless its variant declares a Before patch (which legitimately edits it). An
+    // environment that no variant names at all gets the same protection: it may hold uncommitted review work.
+    const dirty = !!trackedDirty(envDir(env));
+    const baselineDirty = usedBy.length === 0 ? dirty : usedBy.some((v) => v.before.env === env && !(v.before.patches || []).length) && dirty;
     return {
       env, variants: usedBy.map((v) => v.slug), running: running.has(env),
       lease: mine.some((l) => l.status === 'active') ? 'active' : (mine[0]?.status || null),
       evidenceSafe: problems.length === 0, evidenceReason: problems.slice(0, 2).join('; '),
-      baselineDirty: usedBy.some((v) => v.before.env === env && !(v.before.patches || []).length && !!trackedDirty(envDir(env))),
+      baselineDirty,
       lastActivityMs: lastActivityMs({ labRoot, envDir: envDir(env), reportDirs: usedBy.map((v) => reportsDir(v)), leaseTimes: mine.flatMap((l) => [Date.parse(l.heartbeat_at), Date.parse(l.expires_at)]).filter(Number.isFinite) }),
     };
   });
