@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import {
-  DEFAULTS, DAY_MS, parseKeep, retentionSettings, evidenceProblems, trackedDirty, lastActivityMs, planRetention,
+  DEFAULTS, DAY_MS, parseKeep, retentionSettings, evidenceProblems, contentOnRemote, trackedDirty, lastActivityMs, planRetention,
 } from '../../tools/compare/retention.mjs';
 
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'retention-test-'));
@@ -111,6 +111,29 @@ test('evidence is safe only when clean and on a remote branch; unpushed or uncom
   fs.writeFileSync(path.join(repo, 'reports/issues/123/a.md'), 'changed\n');
   assert.match(evidenceProblems({ labRoot: repo, rel: 'reports/issues/123' }).join(' '), /uncommitted changes/);
   assert.deepEqual(evidenceProblems({ labRoot: repo, rel: 'reports/issues/999' }), [], 'another issue folder is unaffected');
+});
+
+test('evidence pushed as a different commit on a PR branch is still safe: content, not commit hash', () => {
+  const repo = path.join(root, 'repo-content');
+  fs.mkdirSync(path.join(repo, 'reports/issues/9'), { recursive: true });
+  ok(git(['init', '-q', '-b', 'main'], repo));
+  fs.writeFileSync(path.join(repo, 'reports/issues/9/a.md'), 'v1\n');
+  ok(git(['add', '-A'], repo)); ok(git(['commit', '-qm', 'v1'], repo));
+  const v1 = ok(git(['rev-parse', 'HEAD'], repo));
+  ok(git(['update-ref', 'refs/remotes/origin/main', v1], repo));
+  assert.deepEqual(evidenceProblems({ labRoot: repo, rel: 'reports/issues/9' }), []);
+
+  fs.writeFileSync(path.join(repo, 'reports/issues/9/a.md'), 'v2\n');
+  ok(git(['add', '-A'], repo)); ok(git(['commit', '-qm', 'v2 local'], repo));
+  assert.match(evidenceProblems({ labRoot: repo, rel: 'reports/issues/9' }).join(' '), /not on any remote branch and its current files/);
+  assert.equal(contentOnRemote({ labRoot: repo, rel: 'reports/issues/9' }), false);
+
+  // A remote branch with the same tree but a different commit object (the lab's PR-cherry-pick case).
+  const tree = ok(git(['rev-parse', 'HEAD^{tree}'], repo));
+  const same = ok(git(['commit-tree', tree, '-p', v1, '-m', 'v2 on a PR branch'], repo));
+  ok(git(['update-ref', 'refs/remotes/origin/pr-9', same], repo));
+  assert.deepEqual(evidenceProblems({ labRoot: repo, rel: 'reports/issues/9' }), [], 'the same files are on a remote branch');
+  assert.equal(contentOnRemote({ labRoot: repo, rel: 'reports/issues/9' }), true);
 });
 
 test('trackedDirty ignores untracked files and reports tracked changes', () => {

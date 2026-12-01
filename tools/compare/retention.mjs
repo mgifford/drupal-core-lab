@@ -38,8 +38,41 @@ export function evidenceProblems({ labRoot, rel, run = defaultGit } = {}) {
   const dirty = out(['status', '--porcelain', '--', rel]);
   if (dirty.status === 0 && String(dirty.stdout || '').trim()) problems.push(`${rel} has uncommitted changes`);
   const unpushed = out(['rev-list', 'HEAD', '--not', '--remotes', '--', rel]);
-  if (unpushed.status === 0 && String(unpushed.stdout || '').trim()) problems.push(`commits touching ${rel} are not on any remote branch`);
+  // A local commit whose content was pushed on a PR branch has a different hash, so commit reachability alone would protect it
+  // forever. Fall back to content: every tracked file under the issue folder must exist at the same path with the same blob on
+  // some remote branch.
+  if (unpushed.status === 0 && String(unpushed.stdout || '').trim() && !contentOnRemote({ labRoot, rel, run })) {
+    problems.push(`commits touching ${rel} are not on any remote branch and its current files are not on one either`);
+  }
   return problems;
+}
+
+// Is every tracked file under `rel` present with the same path and content on some remote-tracking branch? Read-only.
+export function contentOnRemote({ labRoot, rel, run = defaultGit } = {}) {
+  const parse = (stdout) => {
+    const files = new Map();
+    for (const record of String(stdout || '').split('\0')) {
+      if (!record) continue;
+      const tab = record.indexOf('\t');
+      if (tab < 0) continue;
+      const [mode, type, sha] = record.slice(0, tab).split(' ');
+      if (type === 'blob') files.set(record.slice(tab + 1), sha);
+    }
+    return files;
+  };
+  const head = run(['-C', labRoot, 'ls-tree', '-r', '-z', 'HEAD', '--', rel]);
+  if (head.status !== 0) return false;
+  const wanted = parse(head.stdout);
+  if (!wanted.size) return true;
+  const refs = run(['-C', labRoot, 'for-each-ref', '--format=%(refname)', 'refs/remotes']);
+  if (refs.status !== 0) return false;
+  for (const ref of String(refs.stdout || '').split('\n').filter(Boolean)) {
+    const tree = run(['-C', labRoot, 'ls-tree', '-r', '-z', ref, '--', rel]);
+    if (tree.status !== 0) continue;
+    for (const [file, sha] of parse(tree.stdout)) if (wanted.get(file) === sha) wanted.delete(file);
+    if (!wanted.size) return true;
+  }
+  return wanted.size === 0;
 }
 
 // Tracked changes in an environment checkout that its variant does not declare (AGENTS.md rule 1); such a baseline is kept.
