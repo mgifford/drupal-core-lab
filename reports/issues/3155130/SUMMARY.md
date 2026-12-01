@@ -4,6 +4,12 @@
 nothing has been posted to drupal.org or GitLab. The implementation lives in the contributed **Text With Summary** project's
 `2.0.x` branch because the field type, widget and `js/text.js` moved out of Drupal core (#3549134, #3620228).
 
+The MR is prepared but not opened: [MR-DESCRIPTION.md](MR-DESCRIPTION.md) has the project-issue text, the two-commit push
+commands and the MR description. Both patches still apply to `2.0.x` at `89c4282` (re-checked 2026-12-01).
+
+**Standalone demonstration, no Drupal or DDEV needed:** <https://mgifford.github.io/drupal-core-lab/issues/3155130/>
+(source [demo/](demo/)). It shows the old control inside the label and the persistent disclosure.
+
 Issue: https://www.drupal.org/project/drupal/issues/3155130
 Project: https://www.drupal.org/project/text_with_summary
 Historical core evaluation: [EVIDENCE-2026-11-06-historical.md](EVIDENCE-2026-11-06-historical.md)
@@ -92,6 +98,8 @@ are emulated). Automated evidence stays DRAFT until a person reviews it.
 | Implementation patch | [branches/3155130-persistent-disclosure.patch](branches/3155130-persistent-disclosure.patch) |
 | Regression test patch | [branches/3155130-persistent-disclosure-tests.patch](branches/3155130-persistent-disclosure-tests.patch) |
 | Patch provenance and hashes | [BRANCHES.md](BRANCHES.md) |
+| MR preparation (issue text, push commands, MR description) | [MR-DESCRIPTION.md](MR-DESCRIPTION.md) |
+| Steps to reproduce, with the recipe | [STEPS-TO-REPRODUCE.md](STEPS-TO-REPRODUCE.md) |
 | Full evidence, commands and resource use | [EVIDENCE.md](EVIDENCE.md) |
 | Reproduction | [REPRODUCE.md](REPRODUCE.md) |
 | Functional test results | [tests/results.md](tests/results.md) / [tests/results.json](tests/results.json) |

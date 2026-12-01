@@ -3,7 +3,7 @@
 **Status:** DRAFT. Recommendations only; never auto-close, auto-merge or auto-refactor.
 
 A single merge request can be locally simple and globally duplicative. The Lab already models issue relationships
-and patch revisions in [`docs/cross-issue/`](../cross-issue/). This extension adds one cheap, deterministic view
+and patch revisions. This extension adds one cheap, deterministic view
 over the patches that are actually recorded.
 
 ## 1. What it scans
@@ -82,8 +82,7 @@ Do **not**:
 The Lab's cross-issue work defines a taxonomy, an evidence ladder and a relationship graph. This command does not
 re-implement it. It produces a cheap prior: a list of places where two patches touch the same mechanism. The
 existing workflow decides whether that is a real relationship, using intervention (apply A to B's scenario, with
-controls) rather than text similarity. See [`docs/cross-issue/README.md`](../cross-issue/README.md) and
-[`06-workflow.md`](../cross-issue/06-workflow.md).
+controls) rather than text similarity. Read the relevant cross-issue notes in the repository where they are present.
 
 ## 6. Limits
 

@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JavaScript messages: landmark lifecycle</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #2942404 &middot; merge request !17968</p>
+  <h1>JavaScript messages: one persistent container</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+    <li><a href="native.html">Native section</a></li>
+    <li><a href="interactive.html" aria-current="page">JavaScript messages</a></li>
+    <li><a href="mixed.html">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html">Announcement experiment</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The merge request does not create a separate landmark element. It adds <code>role="region"</code> and <code>aria-label</code> to the existing <code>[data-drupal-messages]</code> container when a message is present, and removes them when the last message goes. This page models that lifecycle on one persistent container.</p>
+
+  <p>The container below is in the DOM from the start. Its identity never changes. This is a <strong>stand-in for the default container</strong>, not <code>Drupal.Message</code>; the attribute lifecycle matches, the code does not.</p>
+
+  <fieldset class="controls">
+    <legend>Demonstration controls</legend>
+    <div class="buttons">
+      <button type="button" id="add-status">Add a status message</button>
+      <button type="button" id="add-warning">Add a warning message</button>
+      <button type="button" id="add-error">Add an error message</button>
+      <button type="button" id="remove-last">Remove the last message</button>
+      <button type="button" id="clear-all">Clear all messages</button>
+    </div>
+  </fieldset>
+
+  <p id="lifecycle-state" class="state">No messages. The container has no landmark attributes.</p>
+
+  <div id="message-container" data-drupal-messages aria-describedby="lifecycle-state"></div>
+
+  <h2 id="states">Expected states</h2>
+  <table class="states">
+    <caption>The container stays; only its landmark attributes change</caption>
+    <thead>
+      <tr><th scope="col">Action</th><th scope="col">Expected landmark behaviour</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Initial empty container</th><td>No landmark: no role, no name.</td></tr>
+      <tr><th scope="row">Add the first message</th><td>The container becomes a region named &ldquo;System messages&rdquo;.</td></tr>
+      <tr><th scope="row">Add more messages</th><td>The same region remains; the messages are inside it.</td></tr>
+      <tr><th scope="row">Remove one message</th><td>The region remains while any message is left.</td></tr>
+      <tr><th scope="row">Remove the final message</th><td>The landmark attributes are removed; the empty container stays.</td></tr>
+      <tr><th scope="row">Add another message</th><td>The attributes are restored on the same container.</td></tr>
+    </tbody>
+  </table>
+
+  <h2 id="check">What to check</h2>
+  <ul>
+    <li>In DevTools, watch the one <code>#message-container</code> element. It is never replaced; <code>role</code> and <code>aria-label</code> are added to and removed from it.</li>
+    <li>Before the first message, the landmarks list has no &ldquo;System messages&rdquo;. After it, it has one.</li>
+    <li>Additional messages stay inside the same region; the count stays at one.</li>
+    <li>Keyboard focus stays on the button you pressed. It is never moved into the messages.</li>
+    <li>Each message keeps its own live role: <code>status</code> for the confirmation, <code>alert</code> for the warning and the error. The container is never a live region, so there are no nested live regions.</li>
+    <li>The container becoming a landmark does not announce anything. Any announcement comes from the message&rsquo;s own role, as it does today.</li>
+  </ul>
+
+  <h2 id="mr">How this corresponds to the merge request</h2>
+  <ul>
+    <li>Only the default <code>[data-drupal-messages]</code> container is changed. A wrapper a caller supplies is left alone.</li>
+    <li>The MR records the role and name it assigned in a <code>WeakMap</code> and removes them only if they still match. If another script changes them, Drupal leaves the landmark alone.</li>
+    <li>Detection uses <code>[data-drupal-message-id]</code> or a non-empty <code>.messages</code> group. An empty group is not a message.</li>
+    <li>Focus and <code>Drupal.announce()</code> are untouched. The landmark is navigation, not an announcement.</li>
+    <li>This page keeps the container&rsquo;s attributes in a simple marker (<code>data-demo-owned</code>) instead of a <code>WeakMap</code>. The <a href="mixed.html">mixed page</a> shows the server-owned and author-named cases.</li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>, following merge request <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/17968">!17968</a>. It is not a Drupal installation and does not run Drupal code. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/2942404">the lab report</a>.</p>
+</footer>
+</body>
+</html>

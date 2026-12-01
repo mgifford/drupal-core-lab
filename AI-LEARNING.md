@@ -38,6 +38,14 @@ Worked through #3619127 (sidebar and Inline Form Errors) and #3604037 (child-err
 
 11. **An outside review of the public repo found four real problems I had not seen** (message bridge that ran code for any parent window, navigation sync that could never fire, cache clearing reachable by a cross-site GET, a leftover weekly workflow from the old fork with write access). Lessons: a local tool is still reachable by every web page the owner visits (source IP is 127.0.0.1 for those requests, so an IP allowlist does not help; Host, Origin, `Sec-Fetch-Site`, POST-only and `frame-ancestors` do); `postMessage` needs a specific target origin and a check of `event.source` and `event.origin`; and when copying a repo's workflows and config, read them (`weekly-sync.yml` and `dependabot.yml` were for the old fork). A line that sets a variable and then tests it for change is always false; the negative control (put the old line back, watch the test fail) proved the test.
 
+12. **I turned a usage guardrail into a shortage, then overcorrected into "first-class".** A brief for #2848307 said not to provision a
+    DDEV pair "merely to establish patch identity or reconcile documentation". I read that as *environments are the exception*, wrote
+    "local environment work is in scope, not a last resort", and had to be asked why I thought that. Both framings were inventions: the
+    sentence says when not to spend a pair, not what a pair is for. The lab's default is already written down in `AGENTS.md` — for a
+    browser-visible core change the deliverable *is* a registered Before/After comparison. Take defaults from the repository's stated
+    purpose; apply guardrails only to usage. In the same turn I asked the owner three questions the filesystem could answer (does the
+    variant exist, is an environment built, is there an evaluator). Inspect before interrogating; ask a person only what the repo cannot say.
+
 ## Technical traps (each cost real time)
 | Area | Learning |
 |---|---|
@@ -292,4 +300,493 @@ Worked through #3619127 (sidebar and Inline Form Errors) and #3604037 (child-err
 - **Numbers for the record:** 2,235/2,235 AI events estimated, $237.19 covered, 1.68 kWh central, workload band 1.68-1.73 kWh, configuration band 1.01-2.35 kWh, 2.16x chat-vs-agentic sensitivity. `claude-sonnet-5-5` and `claude-opus-5-5` remain explicit, unreviewed proxies to the previous CLEER point release; the owner has not reviewed them.
 - **What worked, repeat:** pin a public dataset with SHA + checksum + NOTICE; verify offline; compute derived values at report time; test with synthetic fixtures; run accessibility checks on both pages and fix what they find; record coverage and denominators next to every figure; force-push only with `--force-with-lease` and explicit approval.
 - **Open:** the two proxy mappings need a human decision; carbon (Phase 7), local and CI infrastructure energy (Phase 4) and energy per verified outcome (Phase 3) are not started. The per-token coefficient import path is built and tested, but no real dataset exists to import.
+
+
+## Learnings from #3603162 Default Admin SVG revision (2026-11-25 to 2026-11-26)
+
+Worked on MR !16166 at `fe4adb4f`, rebased its 11 commits onto current `main` `0387fb94`, and added two revision commits, `0d00037e` and the spelling fix `d4728a2a`. Pushed a new issue-fork branch `3603162-svg-revision`; MR !17967 is open. The original MR branch was not rewritten. Evidence is in `reports/issues/3603162/` and in the public [SVG Review revision report](https://mgifford.github.io/svg-review/proposed/reports/revision-2026-11-25.html).
+
+### What was verified
+
+- 64 SVGs pass the structural validator; the reference audit has 0 undefined, missing or unused references.
+- 46 external regression tests pass.
+- 14 theme Unit/Kernel PHPUnit tests pass with 209 assertions; 8 functional tests need a test web server and were not counted.
+- Axe reports no WCAG A/AA violations on permissions, status and node-add pages.
+- Real-browser evidence covers permissions, autocomplete, sticky loader, media-library controls, status icons, tabledrag, selects, RTL, reduced motion and forced-colours emulation.
+- The complete patch and interdiff both apply; the complete patch reproduces the branch theme.
+
+### Mistakes and traps worth not repeating
+
+1. **A `<input type="submit">` cannot host a pseudo-element.** The historical sticky-loader fix used `::after`; it could never render. Check the rendered tag before choosing a CSS mechanism. The replacement uses pretinted background images and a `.button` selector that outranks the top-bar padding rule.
+2. **External SVG backgrounds do not inherit `currentColor`.** A mask takes its paint from the consuming element; a background image has its own rendering context. Classify each consumer before choosing mask, inline SVG or pretint.
+3. **The theme's specificity hack can invert the cascade.** `:is(#extra-specificity-hack, [data-drupal-admin-styles])` beat the loader padding and the dark-mode rules beat forced-colours rules. Scope dark artwork with `@media (forced-colors: none)` and verify matched rules, not source order.
+4. **A mask's paint is `background-color`.** In Chromium forced-colours emulation, `CanvasText` survived on the masked pseudo-element and kept status icons visible; `forced-color-adjust: none` was not needed. Record that emulation is not native Windows High Contrast.
+5. **Do not measure RTL by toggling `dir` on a loaded page.** Logical padding transitioned through 12/36 px and produced a false reading. A fresh document with `dir="rtl"` gave the correct 36 px left / 12 px right and exposed the real overlap risk.
+6. **Pixel-identical SVGO output can be larger.** `tabledrag-handle.svg` grew 30 bytes because arc-flag spacing expanded; `menu.svg` grew 16 bytes from intentional ARIA metadata. Gate optimisation on both bytes and pixels, and report exceptions.
+7. **“Adopted”, “smaller” and “new” are different counts.** The first summary said 45 SVGs were adopted; only 41 existing SVGs are smaller, two adopted files are larger, and two adopted files were new pretints. Define the denominator before quoting a percentage.
+8. **A definition is not a consumer.** Resolve CSS custom-property alias chains to files and keep literal source references separate. An absent source reference still does not prove an icon is unused.
+9. **Static harnesses cannot accept interaction-dependent icons.** The sticky loader needed Drupal's real progress markup; the media edit control needed the theme's own class inside a real selected media item. Record every injected state.
+10. **GitHub Pages does not list directories.** The screenshot directory returned 404 until an `index.html` was added. Publish report directories as real pages.
+11. **Issue-fork write access is account-specific.** SSH can authenticate as `@mgifford` while the project rejects the push. Prepare a bundle and exact commands; do not assume read access implies write access.
+
+12. **Drupal CSpell enforces US spelling in code comments.** `colour`, `colours` and `grey` failed the commit check even though they were only comments. Use `color`, `colors` and `gray`. Run `cspell` on the changed CSS/Twig before pushing; the bot checks the patch lines, not the whole file.
+
+13. **A follow-up push can race an automated commit.** The remote branch already contained `d4728a2a` with the same content as the local spelling fix `172c07ef`. The push was rejected as non-fast-forward. Fetch, compare content, and adopt the remote commit; never force-push over it.
+
+### Process notes
+
+- Keep the original 11 commits and add clearly described revision commits. Do not rewrite the existing MR author's branch.
+- The `drupal-core-lab` working tree had many unrelated changes. Push only `reports/issues/<nid>/` from a clean `origin/main` worktree. The same applies to generated HTML: regenerate only the pages that changed.
+- The MR creation URL in the push hint (`/issue/.../-/merge_requests/new`) returned 404. The working route is the target project with the fork's source project id: `/project/drupal/-/merge_requests/new?merge_request[source_project_id]=225946&...`.
+- The Core Lab issue index generator (`scripts/index-issues.mjs`) currently fails on unrelated `mr.sha` data, so the direct `reports/issues/3603162/index.html` page is the usable link.
+- Local cleanup: remove temporary worktrees and transfer bundles, restore the shared Drupal site's theme, settings, password and test modules, and keep the active branch worktree clean.
+
+### Open items
+
+- MR !17967 exists and is mergeable. Its description is still the short auto-generated text; replace it with the prepared description that links the interdiff, revision report and component evidence.
+- The Drupal.org issue comment draft is ready at `reports/issues/3603162/ISSUE-COMMENT-DRAFT.md` (128 words, with LLM disclosure). It has not been posted; rewrite it in the owner's words first.
+- `tabledrag-handle.svg` remains 30 bytes larger. It is documented and was not reverted to avoid invalidating the pushed branch for a negligible byte change.
+- Functional PHPUnit, native Windows High Contrast, Firefox and WebKit remain untested. No WCAG 2.2 AA claim.
+
+## Learnings from #2848307 table and tableselect inline errors (2026-11-26)
+
+Worked on the open core issue #2848307 and MR !16355. The change replaces a recursive error renderer with table/tableselect theme rendering, fixes the modules uninstall form independently, and records a before/after Lab comparison. Evidence is in `reports/issues/2848307/`; the core patch was not pushed.
+
+### Traps worth not repeating
+
+1. **Copying a DDEV environment copies its worktree pointer.** `cp -a envs/baseline-3083103 envs/issue-2848307` copied a `.git` *file* pointing at `envs/core.git/worktrees/baseline-3083103`, so both trees shared one worktree index. `git reset` in the copy could have changed the original's index, and the lab patch-state file was the same. Replace the copied `.git` with an independent clone/worktree before running git commands in a copied environment, and check `git worktree list` afterwards.
+2. **`git archive` is not a full core tree.** Drupal's `.gitattributes` marks test directories `export-ignore`, so `git archive <sha>` silently omitted `core/modules/*/tests/...` and a patch adding tests failed with "No such file or directory". Use `git checkout-index -a --prefix=/tmp/base/` (or a worktree) when a test fixture must be present.
+3. **Patch state lives in the git directory, not the web root.** `envs/<env>/.git/lab-patches/state.json` records the applied patch hashes. A copied environment inherits it and reports the old patch. Remove it and re-run `setup.mjs --refresh-patches`; the `.lab-patches-applied` name file is only a legacy hint.
+4. **A wrapper theme hook declared with `variables` gets only those variables.** `inline_form_errors_table` initially declared `variables` and received no `#children`, so the table rendered as an empty div. A wrapper around a render element needs `'render element' => 'element'` so `$variables['element']` carries `#children`, `#errors` and `#id`.
+5. **A table pre-render callback must run before `preRenderTableselect()`.** That callback renders the child checkboxes immediately. Appending the IFE callback to `#pre_render` was too late to suppress inherited errors; `array_unshift` is required.
+6. **`#error_no_message` hides the message, not the invalid state.** `RenderElementBase::setAttributes()` adds `aria-invalid="true"` whenever `#errors` is set and the element is validated. To stop every row being invalid, clear the inherited `#errors` on the children (and keep an own-error marker on the table), not just set `#error_no_message`.
+7. **A Guidepup virtual reader started inside a table skips the table's own announcement.** Starting at `table#...` began with `rowgroup` and never spoke the `aria-describedby` description; starting at the wrapper/form spoke `"table, A table with an error, No rows selected."`. Start outside the element whose name/description you are testing.
+8. **A summary-link fragment needs a focusable target.** The table is not focusable, so `#edit-table` changed the hash but left focus on `BODY`. `tabindex="-1"` on the table makes the link move focus to it without adding a tab stop; the next Tab then enters the checkboxes.
+9. **Adding a variant makes `cloud/` stale.** `build-cloud.mjs --check` fails until `cloud/variants.json` is regenerated. Run `node scripts/build-cloud.mjs` and commit the generated file.
+10. **Issue-variant probes are validated as one expression.** A probe with `const`, `if` or semicolons failed `tests/issue-pack/validate.test.mjs`; probes over 400 characters failed too. Use one assignment-free expression, and run that test file after editing `variants.json`.
+11. **`ready-to-push` can be red for machine reasons.** In an independent clone, `test-mr` stops when the real DDEV registry already has `drupal-compare` at the main lab; do not unlist another session's projects to make it green. The selftest also needs the main lab's ignored `tools/compare/.deps` and `tools/playwright/node_modules` linked for `js-yaml` and `jsdom`; restore the tracked `tools/playwright/node_modules` symlink before committing.
+12. **The main lab tree was very dirty.** 134 unrelated changes from other sessions were present. A worktree from `origin/main`, explicit `git add` paths, and a check of `git diff --cached --name-only` kept the push to this issue only.
+
+### What worked, repeat
+
+- Read the rendered DOM before choosing the architecture: the uninstall table is hand-written, the `modules` branch is never rendered as a table, and `tableselect` child checkboxes inherit the parent error.
+- Keep the error on the element that owns it and mark only tables with their **own** error (`#inline_form_errors_own_error`); an inherited parent error must not be repeated at the table.
+- Preserve the table's native semantics. A `form_element` wrapper would print an invalid `<label for="<table id>">`; a fieldset/legend only in the error state needs a label source and changes the layout. Associate the error with the table and make the summary link focus it.
+- Test the before side with the same test-only fixture, not a different page. The regression was concrete: two repeated messages and two invalid checkboxes before, one message and zero invalid rows after.
+- Recompute and record patch hashes and regenerate the interdiff after every patch change; the first interdiff went stale within one edit.
+## 2026-11-26: #3630425, shared-machine builds and real AT
+
+- **The DSH workspace sandbox blocks DDEV's global state.** `ddev config` needs to write `~/.ddev/project_list.yaml`; under workspace-write it fails with `operation not permitted`. The setup build needs the one-shot wider permission, or must run from the owner's terminal.
+- **Setup is serialized by `envs/.setup.lock`.** "Another setup is already running (pid ...)" is expected while another comparison builds. Wait, do not start a second one. A watcher loop is fine, but propagate the child status (`exit $?`), not `echo` after `wait`.
+- **Safari's AppleScript `document` is a window property, not an element.** Inside `tell (first window whose id is N)`, `document 1` raises `-10008`; use `document of (first window whose id is N)` or `current tab`.
+- **The agent process cannot control Safari or VoiceOver.** macOS returns `-10004` privilege violation or `osascript ETIMEDOUT`. Real VoiceOver runs must come from the owner's terminal; the agent can still build, evaluate and read the recorded phrases.
+- **Default Admin hides the `Order` column.** The DOM has three `th` cells but the accessibility tree exposes two headers; the actions header is the second DOM `th` and the third logical column. The unlimited widget renders the two recipe defaults plus one empty row: 3 initial, 4 after Add, 3 after Remove.
+- **The Guidepup virtual reader does not tie a header to a cell.** It reads `columnheader, Operations` at the header row but `cell`, `button, Remove` at the button. Do not claim per-button column context from it.
+- **AJAX screenshots need a settle step.** Scroll and focus changes made the whole table differ by 1/255. Normalizing scroll, blurring the active element and waiting 600 ms made the initial and remove captures pixel-identical; report the remaining 9 pixels at 1/255 as anti-aliasing.
+- **Guidepup's `keyboardCommands` getter throws until VoiceOver is running.** Read it only after a successful `start()`.
+- **`<stamp>` in a shell block is redirection.** zsh parses `<` before it runs anything. Use a variable or `find ... | sort | tail -1`; remove angle-bracket placeholders from copy-paste commands.
+- **Compare PNGs by pixels, not bytes.** Record differing pixel count and maximum channel difference; one-level differences are anti-aliasing, not a layout change.
+- **A failed screen reader run must not save `completed`.** The final status write overwrote the error path; `process.exit(1)` after the error save prevents it.
+## Learnings from the #3606655 review (2026-11-26)
+
+Reviewed MR !16432 at `170be9e3` against core `ced1e263` (`12.0-dev`).
+
+- **Scope is the issue summary, not the MR description.** The MR had pivoted from a server-rendered value (`data-color-scheme`, `color_scheme` Twig variable, capability-gated cache context) to an invariant `auto` plus a `DrupalColorScheme` cookie and a head script. No issue comment mentions the cookie, so the pivot existed only in the MR description. Compare the summary's "Proposed resolution" list to the diff first; a design recorded only in the MR is a blocker, not a nit.
+- **A rebase that claims "PHPStan fixes" can still sit on the wrong branch generation.** `user_update_11401` is 11.4 numbering, but `const VERSION` was `12.0-dev` at the MR base, at the rebase base and at current main, and other modules already used `12000`–`12100`. Check the version at the base and at main, then the highest existing hook number.
+- **The shared bare clone is shallow: `merge-base` fails.** Take the MR `.diff` from the GitLab endpoint, pin its sha256, and test application with a temporary index: `GIT_INDEX_FILE=/tmp/i git --git-dir=envs/core.git read-tree <sha> && GIT_INDEX_FILE=/tmp/i git --git-dir=envs/core.git apply --cached --check <patch>`. That answers "does it still apply to main" without a checkout.
+- **Cacheability debug headers are a container parameter, not a setting.** `$settings['http.response.debug_cacheability_headers']` does nothing. Write `sites/default/services.yml` with `parameters: http.response.debug_cacheability_headers: true`, then rebuild caches.
+- **Mutagen hides settings edits for seconds.** `update.php` kept returning the `update_free_access` denial after the line was appended on the host; `ddev exec tail` showed the container had not received it yet. Verify inside the container before concluding a setting is ignored.
+- **SQLite in the core-dev container has no `NOCASE_UTF8`.** Queries using the `name` index fail with "no such collation sequence"; query and update by `uid`, or read all rows. With `--omit-containers=db`, the database is `sites/default/files/.sqlite`; `.ht.sqlite` is the empty test file.
+- **Form API POSTs need the submit button's `op`.** Without it the form re-renders with a 200 and nothing saves; every preference "failed" until `op: 'Save'` was added to the probe payload.
+- **Detect login by the session cookie, not the "Log out" text.** One-time-login redirects (`?check_logged_in=1`) and theme variants made text matching unreliable; `SESS`/`SSESS` in the jar is decisive.
+- **Attribute an overflow before reporting it.** `/user/edit` at 320 px had `scrollWidth 387`, but Before and After were identical, so it was the theme's pre-existing layout, not the MR.
+- **A cookie-driven kill switch can be driven by the client.** Sending `Cookie: DrupalColorScheme=dark` anonymously made every response `UNCACHEABLE (response policy)`; without the cookie the second request was a HIT. Kept out of the public report as a possible cache-bypass and told the operator. Test with and without the cookie.
+- **A worktree inside the clone cannot pass `selftest`.** `test-mr.mjs` refuses a second copy inside the first (DDEV project names are global), and `jsdom` was missing. Prepare the commit with plumbing (`read-tree`, `--work-tree add`, `write-tree`, `commit-tree`, `push <sha>:refs/heads/<branch>`) rather than switching branches in a tree another session is using.
+
+Open after the review: the design mismatch and the 17 unresolved threads need maintainer decisions; no person has done the keyboard or screen-reader pass.
+
+## Learnings from #3426468 Navigation active-state evaluation (2026-11-26)
+
+Built the `3426468-latest` pair on core `a48087f26ec`, measured nine browser/mode combinations, and pushed revision v2 on the `3426468-active-indicator` branch. The original v1 patch is preserved; v2 is a four-file interdiff (comments and a Default Admin theme colour) on top of it. The bar is the durable cue: light 6.69:1, dark 10.21:1, forced 21:1, and it survives collapse, 480 px and RTL. The active text is 5.82:1 light; the active-vs-inactive delta fell from 2.99 to 2.32, so colour alone would not carry the state.
+
+### Mistakes and traps worth not repeating
+
+1. **A theme can override a module custom property after the module rule.** Default Admin re-declared `--toolbar-button-current-color` after the module, so v1's `gray-990` change produced no rendered difference at all. Read the theme's cascade and the computed colour; do not trust a variable change in the component. In this theme `gray-990` is an alias for the dark active blue (`accent-600`), not a neutral gray.
+2. **Chromium can serialise computed colours as `lch()`.** The dark-mode run returned null contrast until the evaluator normalised every colour through a 1x1 canvas. Parse `lch()`/`oklch()` or measure through the browser; do not assume `rgb()` strings.
+3. **Wait for the admin sidebar slide before measuring.** `data-admin-toolbar-animating` and a negative `x` were the only clues; a mid-transition rect invented a clipping failure. Wait for `#admin-toolbar` to settle, then measure.
+4. **The active trail can be closed on load (#3438046).** The current submenu dot is hidden until Structure is opened. Open the trail with keyboard Enter; in RTL a pointer click on the next trigger was intercepted by the open popover's safe-triangle.
+5. **Hover is not a touch gesture.** At 480 px, skip hover checks and record them as not tested; do not fail a patch for a state the viewport cannot produce.
+6. **Firefox's default focus ring can be 1 px dotted.** The pre-existing “Collapse sidebar” button uses it; require a visible ring (>=1 px), record the inconsistency, and keep the theme's 2 px ring as the target.
+7. **Coverage's primary variant is the `-pinned` one unless `coverage.active` selects another.** The validator did not allow the key that `coverage.mjs` reads; it now does. Without it, a local proposal in `-latest` is not the primary row.
+8. **Shortcuts is gone from core at this commit.** `core/modules/shortcut` and `navigation_shortcuts` do not exist, so the issue's case (c) is N/A on a Standard install, not a pass.
+9. **A clean worktree still fails two selftest checks for environment reasons.** The tracked `tools/playwright/node_modules` symlink is depth-specific, and `test-mr` stops because the main copy owns the `drupal-compare` DDEV name. `ready-to-push --skip-selftest` is then an honest base check only if the variants, cloud and docs checks were run separately and the environment-blocked rows are named.
+10. **The push branch can contain other work.** The main tree had 134 unrelated changes and the current branch was a 3155130 branch two commits ahead. Create a new branch from `origin/main`, copy only the issue's files, merge its variant entry, and push from there.
+
+### Process notes
+
+- The final branch is `3426468-active-indicator` (two commits before the learnings commit: the evaluation and the coverage/cloud fix). It was pushed from `/tmp/drupal-core-lab-3426468-push`, a clean `origin/main` worktree.
+- Parallel sessions had uncommitted changes in `AI-LEARNING.md` and many `reports/issues/` folders. Do not append to or commit a shared file from the dirty main tree; do it in the clean worktree.
+- The drupal.org issue stayed unassigned with 32 comments throughout. Nothing was posted, no MR was opened, and the issue status was not changed.
+
+## Learnings from the #3370946 review and multi-session coordination (2026-11-26)
+
+Reviewed the refresh material for #3370946 and, at the owner's request, coordinated 24 concurrent sessions in this
+workspace. No environment was built; the issue stays unassigned with 121 comments and MR !4479 at `1ff37e70`
+(2026-01-15).
+
+- **Separate sessions are separate roots.** `list_agents` shows only the current session, the team board is per-root,
+  and there is no cross-session message tool. Coordination happens through the shared filesystem: companion files in
+  `reports/infrastructure/` (`COORDINATION-2026-11-26-session-<id>.md`), the lease primitive, and the owner. Two
+  other sessions reached the same conclusion independently; do not look for a messaging API.
+- **Leases are the only ownership signal.** `node scripts/lab-env.mjs leases` showed one expired lease for an
+  environment nobody was using. An expired lease is noise, not ownership: release it rather than leaving it.
+  `lab-env.mjs release <slug> --force` is safe when `leases` already reports it expired.
+- **The viewer is machine-wide.** `stopViewer()` runs `pkill -f tools/compare/serve.mjs`, so any session's
+  `lab-env start` takes every other session's viewer. Build and Playwright evaluation do not need it; only the
+  side-by-side view does. Serialise that, not the whole run.
+- **Disk is the real shared resource, and its ceiling is outside the repo.** The repository is 10 GB, of which
+  `envs/` is 8.8 GB, while `Docker.raw` is 228 GB apparent. Repo-side GC can recover a few GB at most; deleting
+  environments does not fix a host that is 100% full. At 100% even read-only commands fail with
+  `ENOSPC: no space left on device`, and `docker builder prune` returns `context canceled` because the daemon cannot
+  answer. Get free space outside Docker first.
+- **Verify claims about the workspace from git and the filesystem, not from transcripts.** A session inventory built
+  by text-search attributed environments a session never created (including a `3370946` pair that never existed).
+  `ls envs/*`, `variants.json` keys and `git ls-tree` are the reliable sources.
+- **Check patch applicability before provisioning.** With no checkout:
+  `GIT_INDEX_FILE=/tmp/i git --git-dir=envs/core.git read-tree <sha>` then
+  `GIT_INDEX_FILE=/tmp/i git --git-dir=envs/core.git apply --cached --check <patch>`.
+  The #3370946 refresh patch does not apply to `0387fb94`: the `block.post_update.php` hunk conflicts and two theme
+  config paths no longer exist.
+- **Theme assumptions rot fastest.** At `0387fb94` `core/themes/` holds only `default_admin`, `stark` and
+  `starterkit_theme`. Any patch, test or config touching Claro or Olivero is stale by construction — the
+  #3370946 design was written around "default in Claro, other themes opt in", which no longer names a theme in core.
+- **Re-check "existing test" claims against the tree.** #3370946's brief asked to "modernise the existing
+  PageTitleBlockTest"; no such test exists on main (`PageTitleTest` does, and covers escaping). The patch's test is
+  new coverage, not a modernisation.
+- **Push from a clean worktree, not the shared dirty tree.** The working tree held 170 uncommitted files from other
+  issues and sat on another issue's branch. `git worktree add .wt-3370946 -b <branch> origin/main`, copy only the
+  issue's files, commit and push there. Add the worktree path to `.git/info/exclude` so it does not appear as
+  untracked. The same pattern is already recorded above for #3426468.
+- **Owner decisions can invert the brief.** For #3370946 the owner asked for *more* configurability, not less, and
+  for a fresh MR rather than a rebase. Record such answers in the issue folder (`DECISIONS-2026-11-26.md`) with
+  their consequences, so the next session does not re-litigate a 24-page brief.
+## 2026-11-26 — #3419891 re-evaluation (Docker disk, recipes, TextareaView)
+
+- **Docker.raw can fill the host.** A 228 GB Docker.raw left 159 MiB free and containerd's metadata store went read-only, so `docker rmi` and `docker builder prune` failed with "read-only file system". Stopping my half-built project freed its web-container layer (7.7 GB); pruning build cache freed another 5.6 GB. Docker Desktop did not need a restart.
+- **`ddev stop` can destroy the site database in this add-on.** `--omit-containers=db` keeps MariaDB inside the web container; stopping removed the containers and the database. Use `ddev restart` for a pause and `--reinstall` after a stop.
+- **A recipe's config belongs in `<recipe>/config/`, not `<recipe>/config/install/`.** At 0387fb948f7 `ConfigConfigurator` reads the recipe's `config/` directory; `config/install/` imported nothing. This stayed hidden while an earlier core supplied a Basic page type, and surfaced as "no content types" after re-pinning.
+- **`TextareaView.value` is programmatic in CKEditor 5 49.1.0.** Typing updates the DOM and recalculates height on `input`, but never updates `value`; `change:value` is what recalculates. Restoring an equal value after Cancel kept a stale height and a stale `isEmpty`. Calling the public `reset()` after the balloon is shown fixes both.
+- **Per-project DDEV web images share every layer.** Re-tagging an existing `ddev-webserver:v1.25.3-<project>-built` avoided a 13-minute rebuild; site code still came from the checkout.
+- **Never stage a shared `variants.json` wholesale.** Other sessions had uncommitted entries in it. This commit was built in a clean `origin/main` worktree and splices only the `3419891-*` entries.
+## 2026-11-25 to 2026-11-27: contribution infrastructure (#2574721, #2848307, #3415961, #3587661, #3604037)
+
+The contribution work of 2026-11-25/26 kept stopping on the lab itself, not on Drupal. On 2026-11-27 a fresh clone on a Mac (Node
+22.21.1, DDEV 1.25.5) reproduced the problems below; branches `fix/portable-playwright-deps`, `fix/bare-repo-git-dir`,
+`fix/hermetic-selftest`, `fix/selftest-diagnostics` and `fix/phpunit-identity` fix them. The rules are AGENTS.md 20 to 23.
+
+### Reproduced and fixed
+
+1. **A committed dependency symlink.** `tools/playwright/node_modules -> ../../../../../tools/playwright/node_modules` (0e16887) only
+   resolved in a worktree five folders below a main checkout. `.gitignore`'s `node_modules/` (trailing slash) matches folders, not a
+   symlink, so `git add` took it. `npm ci` then replaced it with an 88 MB folder ("Removing non-directory") and a tracked deletion.
+2. **Untracking it has a trap.** On such a checkout the pull that untracks the link is refused ("Your local changes to the following
+   files would be overwritten by merge"), and `git stash -u`, which `test-mr.mjs` ran when a fast-forward failed, restored the
+   dangling link and deleted the install (ignored files are expendable to git). `git rm --cached tools/playwright/node_modules` first
+   is the safe step; `test-mr.mjs` now refuses to stash over a folder that replaced a tracked file.
+3. **"Static" tests touched live infrastructure.** `test-mr.test.mjs` asked the real DDEV and failed whenever another lab copy held
+   `drupal-compare`; the setup tests ran `git ls-remote` against GitHub (6 per run); a capture-patch test ran the real `docker`.
+   The static self-test now runs behind refusing stand-ins and fails on any live call.
+4. **Agent shells harden git.** The desktop app's terminal exports `GIT_CONFIG_PARAMETERS='safe.bareRepository=explicit'`, so every
+   `git -C envs/core.git` failed (13 unit tests, and setup, new-issue, lab-env, try-tests for real). The fix is `--git-dir=<bare>`,
+   not unsetting the protection (the earlier advice in this file).
+5. **The selftest hid the cause.** A test file that cannot load gets only "test failed"; node prints the real
+   `ERR_MODULE_NOT_FOUND` as `# ` lines BEFORE the file's `# Subtest:` line, and the summary dropped them. Failures are now classified,
+   with the root error, the rerun command and the fix, and kept in `.lab-cache/selftest-last.json`.
+6. **A running site is not the right site.** `try-tests` accepted any project `ddev describe -j` called running; DDEV 1.25 answers
+   from an unregistered folder with the project around it. It now checks project, approot, container bytes, base, patches and (for
+   Functional tests) the web server, and reports no result on a mismatch.
+7. **Module resolution walks up.** With the lab's own `tools/compare/.deps` empty, `lighthouse` resolved to a stray
+   `~/node_modules/lighthouse` 2.9.4. A check by `fs.existsSync` would never have seen it; `deps.mjs` resolves as the code does.
+8. **Engines are not enforced by npm.** jsdom 31.0.1 declares Node ^22.22.2; the speech tests passed on 22.21.1. Reported as WARN.
+
+### Measured (2026-11-27, this Mac)
+
+- Static selftest in the desktop terminal: before, 13 failures in 45 s; after, 13 of 13 checks and 357 lab tests pass in 61 s (more
+  tests). In the Claude Code Bash sandbox the old run took 160 s, 7 of its 9 failures being the sandbox refusing local ports.
+- A secondary worktree without packages: the selftest stops in 10 s naming both installs, instead of running every test file.
+- `node scripts/deps.mjs link` reused the main checkout's 88 MB `tools/playwright/node_modules` (90,328 KB by `du -sk`) in a
+  worktree; its full selftest then passed in 56 s with a clean `git status`. The locked install itself took 1.9 s with a warm npm cache.
+
+### Reported by the owner, not yet addressed here
+
+- MR !17049's test used an exact root-relative `href`; GitLab CI runs under `/subdirectory/` (fixed for #2574721 by suffix
+  matching, PR #114). A static advisory check and a CI-equivalent base-path run are still to do.
+- The shared bare clone is shallow: `merge-base` fails and publication needed manual history work. Addressed on branch `feat/prepare-push`:
+  `scripts/prepare-push.mjs` (read-only; reports shallow ancestry as unknown and lists the minimum named-ref fetch; AGENTS.md rule 24).
+- Upstream CI was read by hand: pending and allowed-failure jobs, merge commits against source commits.
+- `git diff --check`-style whitespace checks on stored `.patch` files flag a unified diff's empty context lines. Addressed on branch
+  `feat/prepare-push`: `scripts/patch-validate.mjs` checks whitespace in the resulting source, in a temporary index.
+- Lab "done" was read as upstream progress; the lifecycle states and the 7-day assignment rule are not reconciled by a tool.
+- Recovery work (reinstalls, repeated failing runs) is not separated from productive testing in the resource ledger.
+
+## 2026-11-27: dynamic accessibility checkpoints (Playwright MCP), and the shared-checkout check-in
+
+Built the "evaluate the state the person reached, not just the page load" capability (`tools/a11y-mcp/`,
+`docs/DYNAMIC-A11Y-CHECKPOINTS.md`). What the next session should know before touching it:
+
+- **`@playwright/mcp` 0.0.84: `--init-page` is the useful hook.** It runs in the MCP server's Node process for every tab
+  before the first navigation and receives the Playwright `Page`, so the lab's existing axe/tree/screenshot code can run
+  on the page the agent is using. `--init-script` is the other half: an approved page helper installed before the page's
+  own scripts. No second browser, no reload; assert preservation with `performance.timeOrigin`, the navigation entry
+  count, the open dialog and the focused element, not with a screenshot.
+- **WebMCP tools cannot be fed from the page in this version.** Playwright evaluates page-registered tools in the
+  *utility* world (`webmcp.ts`, `world: "utility"`), where a `navigator.modelContext` polyfill installed by an init script is
+  invisible; `browser_webmcp_list` is not even in the advertised tool list. The working narrow route is
+  `browser_evaluate("() => window.__labA11y.checkpoint({...})")` over one exposed binding; do not depend on
+  `browser_run_code_unsafe`.
+- **`@axe-core/playwright` 4.14 needs a real context.** A page from `browser.newPage()` throws
+  "Please use browser.newContext()" because `finishRun` opens a second page in the same context. Catch that and retry with
+  `setLegacyMode(true)` (same-origin frames only), and record that the mode changed.
+- **Site-random ids are a comparison bug, not noise.** HTML_CodeSniffer selectors carried Drupal's
+  `#…--1676520538` ids; on two builds of identical code that produced 14 false `new-regression` and 14 false
+  `resolved-failure` pairs. Normalise selectors *and* HTML snippets with the tree-diff random-suffix rules before
+  fingerprinting (`lib/a11y/findings.mjs`).
+- **Readiness conditions need to describe the thing that matters.** Waiting for `.ck-balloon-panel_visible` to disappear
+  reported a good state (`focus-restored`) as `state-not-reached` because the element lingered; asserting
+  `activeElement.isContentEditable || role=textbox` was right. Keep readiness an explicit condition, never a sleep; the
+  expression validator should allow escaped quotes and non-ASCII labels but keep braces/backticks/statements out.
+- **Keep the old `axeScan()` shape while adding options.** The 33 evaluators read `total/rules/violations/url`; `target`
+  stays space-joined (add `targetTree` for frame/shadow structure), complete raw output goes to evidence and is trimmed
+  to rule ids only above 2 MB.
+- **HTML_CodeSniffer 2.5.1 is a usable second engine** (BSD-3-Clause, inject into the live page, evaluate frame by frame).
+  Its messages are type 1 error / 2 warning / 3 manual notice; only 1 and 2 are findings. It reads DOM regardless of
+  rendering, so it can report a hidden dialog's unnamed button at page load where axe cannot - a useful contrast, not a
+  contradiction.
+- **Cross-session messaging does not exist here.** `list_agents` is tree-only, the team board is per root, and
+  `send_message` rejects a session id that is not a subagent ("requires another agent in the subagent tree"). Coordination
+  is files in `reports/infrastructure/` (`COORDINATION-*`, `COMMIT-REQUESTS-*`), now documented at the top of
+  `docs/WORKSPACE-HYGIENE.md`. **Writing a note is not delivery**: three active sessions went two hours without reading
+  my notes, so the durable fix was a separate worktree/branch (`/private/tmp/lab-a11y-mcp`,
+  `a11y-mcp-checkpoints`, based on `origin/main`), 3-way-applying the 12 shared-file edits and copying only the new
+  paths. One `AGENTS.md` conflict was resolved by keeping both my line and a newer upstream line.
+- **A scenario's variant must exist on the base branch, not just in the shared checkout.** `3466040-pinned` exists only
+  as another session's uncommitted `variants.json` row; on a clean `origin/main` the scenario had to become
+  `variant: null` with a note. Check `variants()` on the branch, not in the working checkout.
+- **Browser suites can stall when run together.** The negative-control and real-MCP integration suites pass in 14 s and
+  11 s separately but stalled in one combined `node --test` run in the worktree; run them as separate suites in CI or give
+  them their own job.
+- **Host sandbox vs Chromium:** inside the DSH sandbox the MCP server needs `--headless --no-sandbox --isolated` and a
+  writable `PWTEST_SERVER_REGISTRY`; the production `.mcp.json` keeps Chromium's sandbox and the persistent profile. The
+  error "too many arguments ... got 1: .../cli.js" means the CLI path was passed twice (`.mcp.json` `args[0]` is the CLI).
+- **The honest limits are part of the deliverable.** The live run on #3419891 reached five CKEditor states on both sides
+  and compared only equivalent ones (49 distinct findings after dedupe, all `existing-failure`), but the image dialog was
+  skipped because its toolbar control opens an OS file chooser, and no person or screen reader reviewed anything. Say
+  that every time; do not let a clean scan read as an accessibility pass.
+
+### 2026-11-28: shipping the checkpoint work (PR #143, merged)
+
+- **The merged tree, not this worktree, is the record.** PR #143 was squash-merged as `0389c99`; the local branch has
+  six commits, the remote branch had two (created through the REST API), and the squash is what persists. Keep the
+  worktree only for archeology; cite the merge commit in anything written afterwards.
+- **AccessLint reviews changed HTML, and it found the first real defect after the work was already code-complete.** The
+  generated `report.html` had no `<main>` landmark. A generated accessibility artefact is still an accessibility
+  artefact: landmarks, `lang`, captions and no script are part of the deliverable, and the report test now asserts one
+  main landmark. Read the bot finding, do not just wait for green.
+- **`git push` can be impossible from an agent sandbox while the REST API is not.** SSH dropped mid-transfer; HTTPS push
+  hung even for an empty commit; `gh api` GET/POST worked. The working fallback is blobs → tree → commit → ref through
+  the API, with retries on TLS/EOF (TLS handshake timeouts and "unexpected EOF" both happened) and a blob cache to make
+  a re-run cheap. Create a branch ref once and PATCH it afterwards; never force-push on a guess.
+- **A squash merge flattens remote history and that is fine.** The PR page is the review record; the full local history
+  is only useful for the person who wrote it. Do not try to "restore" the local commit chain onto main.
+- **CI runs twice for one push** (the `push` and `pull_request` events), so wait for both runs before saying "all
+  checks pass". AccessLint is a third, separate check.
+- **Auto-fix is a person's switch** even when `lab.config.yml` enables it; enabling it for a pull request happens in the
+  desktop app's CI popover. Say that instead of implying it was turned on.
+- **Merged `main` moves under a long-running branch.** PR #141 reorganised `reports/` and touched `docs/COMMANDS.md`,
+  `docs/RESULTS-LAYOUT.md` and `cloud/variants.json` while this branch was open. Merge `origin/main`, re-run
+  check-docs and `build-cloud --check`, and regenerate generated files (`cloud/variants.json`) rather than resolving
+  them by hand. `ready-to-push` is what catches "behind" before the merge request does.
+- **Scope the claim to what was verified.** The checkpoint work has live Before/After evidence for five states and ten
+  negative controls, but no person and no real screen reader ever reviewed it. Every manual checklist item is
+  `not-run`; the image-dialog state was not reached. Write that in the PR, the report and the final message.
+
+## 2026-11-28/29: #3630425 RTBC refresh — the index is a cache
+
+- **The index lags because `status.json` lags.** #3630425 went RTBC with MR !17622 on 2026-11-27, but the index still
+  said Needs work / !17421 because the snapshot was from 2026-11-02. `issue-status.mjs 3630425 --write` read !17622 from
+  BRANCHES.md and moved README/FOCUS to RTBC, leaving !17421 as `otherMrs`. Check `since` first.
+- **`git diff` on a shared checkout's old branch is not a change set.** Files tracked on main and untracked here show as
+  deletions, so a seven-file change read as 103 files / 10,632 deletions. Build the commit in a worktree from
+  `origin/main` (compare with `git archive origin/main <paths>` + `diff -r`), never from the branch that happens to be
+  checked out.
+- **Hand-editing a generated index from the old base silently reverts other sessions' rows.** A targeted FOCUS edit
+  dropped #2847425, #3534229, #3636987, #3466040 and #3545814. Regenerating in the worktree gave a 12-line FOCUS diff
+  (one move, two counts) and a 1-line README diff.
+- **One `status.json` feeds README, FOCUS and `cloud/variants.json`.** Refresh the snapshot, then run `build-cloud.mjs`;
+  selftest's `cloud/ up to date` is the check that catches it.
+- **Classify a local `ready-to-push` failure before believing it.** All three here were environmental: missing deps in
+  the worktree (`deps.mjs link` refuses when lockfiles differ; `npm ci --cache /tmp/...` works), a root-owned shared npm
+  cache (use a private `--cache`, not `sudo chown`), and `@playwright/mcp` 0.0.84 vs main's 0.0.86 assertion, which CI
+  skips because browsers are not downloaded. CI was green; the version assertion still deserves its own fix.
+- **`node.status` is "published", not the queue state.** Use `node.field_issue_status` (14 = RTBC); `.status` read "1"
+  and briefly looked like "Active".
+- **A fork's `main` is invisible to branch-name MR discovery.** !17622's source branch is `issue/drupal-3630425:main`, so
+  `issue-intake fetch` names !17421 and 401s on its discussions. `status.json` reads BRANCHES.md first, so the index is
+  right and the brief is not. Teach intake the BRANCHES.md MR, as `fetchStatus` already does.
+- **"CI passes" can mean "passed with warnings".** The head pipeline was `success` while two `allow_failure` PHP 8.6
+  Unit jobs failed and the test-only job stayed manual. Name the jobs.
+- **GitLab review threads are still unreadable.** API 401 and a "Client Challenge" page even in headless Chromium;
+  "discussions addressed" is a person's check, not the lab's.
+
+## 2026-11-29/30: verifying a core correction in a browser (what cost time)
+
+- **Verify before packaging, not after.** I opened the artifacts PR (#156) and the owner merged it while the browser
+  verification was still running. That verification then found two bugs in the new test code, which changed the tested
+  tree, so both patch files had to be regenerated and a second PR (#158) was needed. The production diff never changed;
+  only the test assertions did. If evidence can still change the artifact, do not open the PR yet.
+- **The harness "elapsed" figure is turn latency, not job runtime.** Three times a background job looked hung for 20+
+  minutes when it had only just started; I killed one healthy run. Judge progress from the job's own output or its output
+  directory (screenshot count, log size), never from the turn header.
+- **Measuring a hover or focus state needs the transition to settle.** Removing a 250 ms wait in favour of
+  condition-based waits made contrast numbers vary between identical elements, and briefly invented a focus-contrast
+  failure that did not exist. With a 400 ms settle the November 17 `4.17:1` rows reproduced exactly. A CSS transition has
+  no DOM event to await; say so in a comment and wait.
+- **Attribute contrast with a control that matches the state.** Comparing a hovered open error summary with a closed plain
+  one produced 4.17 against 4.79 and nearly mis-attributed the cause. The decisive facts were that Before and After gave
+  identical numbers, and that the failing colour (`#015efe`, `--admin-color-primary`) is not one this change sets.
+- **A tab with an error is also the active tab.** Its accessible name carries core's `(active tab)` marker, appended with
+  no space, so any name assertion has to normalise it. The missing space before `(active tab)` is a separate pre-existing
+  core issue, not this change.
+- **Keep other tools' output out of `playwright/`.** `coverage.mjs` assumes each `results.json` there is an evaluator run;
+  the contrast tool now writes to `hover-contrast/`.
+- **The shared checkout is live.** `variants.json` was rewritten by another session mid-run: one read was torn and invalid,
+  and the rewrite dropped the variant I had registered (54 entries to 39). Verify the file parses before relying on it, and
+  do not edit it while another session is writing. The entry survives in `main` and in the PR.
+- **Check PR state before pushing to a PR branch.** After the squash merge, my next push reported `[new branch]` and revived
+  a branch GitHub had deleted; `gh pr view <n>` would have shown `MERGED` first.
+- **`ddev start` belongs in a project directory.** In the Lab root it fails; `lab-env.mjs start <slug>` starts both sides
+  and the viewer. With `/etc/hosts` untouched, the host browser still reaches the sites through
+  `--host-resolver-rules=MAP *.ddev.site 127.0.0.1`.
+
+## 2026-11-30/12-01: #2848307 reconciliation against MR !17981
+
+- **Do not push from a shared dirty checkout.** HEAD was another issue's branch, 146 commits behind main, with 353
+  changed paths; `variants.json` and `AI-LEARNING.md` held other sessions' edits. Committing there would have published
+  their work under this issue. The pattern that worked twice: a throwaway worktree from `origin/main`, copy only the
+  issue's paths, re-apply the shared-file edits deliberately, check `git status` is exactly yours, commit there (#162,
+  #165). Leaving the original files uncommitted in the shared tree is the price; say so in the PR.
+- **A squash merge is not an ancestor.** After #162 was squash-merged, the follow-up branch still carried the
+  pre-squash commit and GitHub reported `CONFLICTING` while every file was fine. `git rebase --onto origin/main
+  <merged-commit> <branch>` removed the duplicate, then `git push --force-with-lease`. Never branch a follow-up from a
+  commit that a squash-merged PR introduced.
+- **Check the PR state before pushing to its branch.** After the merge, the next push reported `[new branch]` and
+  revived a branch GitHub had deleted, with no PR attached. `gh pr view <n> --json state` costs one call.
+- **The sandbox and PATH can move between turns.** `ddev` writes `~/.ddev/project_list.yaml` and needs the Docker
+  socket, so `ddev start` and `setup.mjs` fail under workspace-write and need a one-shot escalation. After a resume,
+  `node` was not on PATH at all. Set `PATH` to the nvm bin plus `/opt/homebrew/bin:/usr/local/bin` in each command
+  instead of assuming the login shell survived.
+- **Changing a worktree's base by hand invalidates the Lab's identity.** Checking the pair out to a newer core and
+  applying patches manually leaves the recorded patch list and core fingerprint stale, and `--refresh-patches` alone
+  does not re-record it. Run plain `setup.mjs <slug>` afterwards. If the index is half-applied (staged adds and deletes
+  across hundreds of files), `git reset --hard <base>`, a scoped `git clean -fdq <dirs>` and reapply the patch.
+- **`git diff` ignores untracked files.** A full patch built with `git diff` after applying one silently dropped every
+  new file; stage first, `git add -A && git diff --cached > patch`. Likewise `git diff <commit> -- <path>` reports an
+  untracked path as deleted; build interdiffs tree-to-tree: `read-tree`, `apply --cached`, `write-tree`,
+  `git diff <treeA> <treeB>`.
+- **Shallow history makes branches look unrelated.** `git merge` refused with "unrelated histories" because the shared
+  repository's boundary sat at the MR base. `git fetch --deepen=400 <main-url> main` moved it until `merge-base`
+  resolved; never `--unshallow`.
+- **Look for one more member of the pair.** When `merge --no-commit` succeeded, the tree was still not the tested one:
+  the fixture interdiff had been computed against the MR + B + A tree, not the MR-only merge result. Applying B and A
+  first, then the fixtures, reached `18d20a5b` exactly. Verify with `git write-tree`, not by eye.
+- **Core's error model defeats message equality.** `FormState::getError()` returns the shortest matching parent prefix,
+  so a descendant with its own error still carries the ancestor's message in `#errors`. Text comparison cannot tell
+  owned from inherited; record ownership while `form_state` is still in scope.
+- **`FormElementHelper::getElementByName()` assumes `#parents` on every nested array.** A hand-built unit fixture without
+  it raised "Undefined array key #parents". FormBuilder forms always set it; test fixtures must too.
+- **Tree hashes prove equivalence; patch text does not.** The Lab patch and the MR diff differed in bytes (abbreviated
+  `index` lines, hunk context) but produced the same tree. `apply --cached` + `write-tree` settles identity in seconds.
+
+## Learnings from the review, performance and token pass (2026-12-01, branch `infra/search-ignore-ci-dedupe`)
+- **Measure before recommending.** I told the owner to drop `fetch-depth: 0` in CI to save "329 MB". Measured, the tip
+  blobs are about 343 MB and the whole history adds about 1.4 MB, and `patch-change.mjs` needs `merge-base`. The setting
+  stayed. A saving that is not measured is a guess, and a wrong guess costs the owner a decision.
+- **Measure before a number goes into a file.** I wrote "0.9 MB" into the `.ignore` comment before running the search;
+  the measured figure was 1.0 MB. Run first, then write.
+- **`.ignore` helps only ripgrep and the tools built on it.** Git does not read it, and `rtk grep` is BSD grep, so it
+  does not either. Measured with rg: an unscoped `aria-describedby` search fell from 18.4 MB to 1.0 MB of output.
+- **Fix findings against `origin/main`, not the shared checkout.** The shared checkout was on another session's branch
+  with uncommitted work. Each fix was made in a separate worktree from `origin/main`, so nothing there changed.
+- **A browser binding needs a per-call origin check.** The Playwright MCP `--init-page` hook exposes `__labReport` in
+  every tab, so any page the agent opens could write into a Lab report. The test proved itself with a negative control:
+  with the old hook put back, 2 of its 3 tests fail.
+- **Sandbox failures look like lab failures.** Sandboxed, selftest reported 13 PERMISSION failures (`EPERM` on
+  127.0.0.1), and `git worktree add` and commits in a secondary worktree failed. Unsandboxed, all passed (rule 22).
+- **Never `ls` a run folder.** One listing cost about 400 lines of context. Count with `find <dir> -type f | wc -l`.
+- **`lab-env.mjs start` and `stop` run `pkill -f tools/compare/serve.mjs`**, which stops every viewer on the machine,
+  including other sessions' viewers. Not fixed yet. Test `lab-env.mjs` changes with stand-in `ddev`, `docker`, `pkill`
+  and `node` on `PATH`, never the real ones.
+- **A cut with no gate grows back.** `AGENTS.md` went from 7 KB (2026-10-15) to 22.5 KB in six weeks. It is now 12.6 KB,
+  and selftest fails above 14,000 bytes. A script confirmed that each line that moved exists word for word in its new
+  file, so the shorter file is checked, not assumed.
+- **Measure idle cost too.** With OS dark emulation off, the viewer still rewrote CSS media rules on every DOM mutation
+  (20 writes per 20 mutations). A guard brought that to 0, and the computed colours stayed the same.
+- **zsh does not split an unquoted variable into words.** `$extra` holding two flags reached rg as one argument. Pass
+  the flags literally, or use an array.
+- **A selftest timeout leaves fixtures that fail the next checks with misleading errors.** With swap at 90%, the
+  "lab tools" group (82 files, one at a time, 600 s limit) was killed mid-run. `setup-contrib.test.mjs` had not cleaned
+  up, so `reports/issues/99000007/` failed `validate-data` and `build-cloud --check`, and the stale
+  `envs/.contrib/zzcontrib.git` (its remote a deleted temporary folder) failed the test itself with "not our ref". Timed
+  one by one, the files took 685 s, the new test 3.2 s of it. After a timeout, look for leftover fixtures before reading
+  the other failures, and move them aside rather than delete them.
+
+## 2026-12-01: shared-checkout reconciliation, environment retention, and the "353-path" backlog
+
+Scope: resume the infrastructure handover on the shared checkout, reconcile its dirty paths, finish #3642299's evidence,
+and make environment cleanup repeatable. PRs: #166, #167, #169, #171.
+
+- **`git status --porcelain` hides most of a backlog.** The handover said "353 dirty paths"; `--porcelain` collapses an
+  untracked directory to one entry, and `-uall` showed **5,378**. Record both counts in handovers, and measure with
+  `-uall` before planning.
+- **Classify by content, not by status.** Hash every dirty file (`git hash-object --stdin-paths`), compare it with
+  `origin/main`'s tree and every branch's tree (`ls-tree -r -z`). 3,817 of 5,209 dirty files were byte-identical to
+  `main`; 23 were already committed on another branch; only **172** were unique. Without that pass the reconciliation
+  would have created thousands of duplicate files.
+- **Commit per issue with explicit NUL pathspecs.** `git add --pathspec-from-file=... --pathspec-file-nul`, assert the
+  staged count equals the list length, and verify the index is empty before and after. Never `git add -A` in a shared
+  checkout.
+- **PR a shared-checkout commit by cherry-picking it onto a branch off `origin/main`.** New files apply cleanly; the one
+  conflict (refreshed #2951317 intake against main's older copy) was resolved in favour of the refresh. This keeps the
+  evidence reviewable without pushing the dirty branch.
+- **Generated indexes are part of the change.** Adding issue folders left `reports/issues/README.md` and `FOCUS.md` stale;
+  CI's `validate-data` failed until `index-issues.mjs` and `focus-issues.mjs --write` ran. Run them before opening the PR.
+- **A PR is tested merged with current `main`.** Keep the branch current (`git merge origin/main`); `ready-to-push` stops
+  when behind. Re-check CI with `gh pr checks <n>` before calling the work done.
+- **Evidence safety for deletion must compare content, not commit ids.** A local commit pushed on a PR branch has a
+  different hash; `git rev-list HEAD --not --remotes` alone would protect that issue forever. Fall back to "every tracked
+  file under the issue folder exists at the same path with the same blob on some remote-tracking branch".
+- **Environments were the disk hog, not reports.** 30 environments / 13 GB; close-out only stopped them. A cap
+  (`environments.max: 6`), idle retirement (`idle_days: 14`), a read-only `gc` with `--apply`, build refusal over the cap
+  and `close-out --gc` fix the lifecycle. Protect running, leased, keep-listed, dirty checkouts and unpublished evidence;
+  retire pairs together; never touch `reports/` or `envs/core.git`.
+- **Recovery order that freed 3.3 GB → 31 GB:** trim regenerable `core/node_modules` (~5.2 GB), delete completed issue
+  pairs (~10 GB), remove stale `/private/tmp` lab checkouts whose branches are pushed (~2.8 GB), `docker builder prune`
+  (4.18 GB). No `system`/`volume` prune, no raw evidence deleted.
+- **Concurrent sessions are the default.** The handover's "only this session is active" was stale within minutes: check
+  processes, recent evidence writes and leases before stopping or deleting anything. Stopping a pair is non-destructive;
+  deleting it is not.
+- **A sandbox can break DDEV's global registry.** `ddev delete` removed projects but could not write
+  `~/.ddev/project_list.yaml`, so `ddev list -j` printed warning lines on stdout and `state()`'s JSON parse failed. Use the
+  `docker ps` labels for running state and fix the registry outside the sandbox.
+- **Smoke tests must not remove whole shared directories.** `rm -rf envs` to clean fake environments also deleted tracked
+  `envs/README.md`; remove only the fake entries, or restore the file with `git checkout -- envs/README.md`.
+- **Attribute test failures before fixing them.** This checkout has pre-existing failures (a11y-mcp expects 0.0.84 while
+  the lock installs 0.0.86; prompt/fixture tests on Node 23). Stash the change, rerun the same test list and compare; do
+  not "fix" main's unrelated tests inside a feature PR.
+- **Worktree inventory is cheap insurance.** Four external worktrees were prunable (directories already gone) and three
+  `/private/tmp` lab checkouts held ~4.2 GB; read them with `worktree-inventory.mjs` before removing anything, and never
+  prune while another session might be using one.
+- **The shared checkout still needs a quiet-window merge.** 20 local commits and ~3,899 dirty files remain; 3,817 are
+  byte-identical to `main`, 37 differ, 6 are deletions, and the shared paths need the owner. A normal merge, not a reset,
+  once the PRs land.
 

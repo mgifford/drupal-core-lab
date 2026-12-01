@@ -100,7 +100,7 @@ test('changes, retestReason and nextStep: what changed, whether to re-test, and 
 
 test('saveStatus: the first check writes status.json only; no change writes nothing; a change also writes STATUS-<date>.md', () => {
   const dir = addIssue(fakeLab(), '1');
-  const s = { nid: '1', since: '2026-10-19', title: 't', url: 'u', status: 'Needs review', statusCode: 8, priority: 'Normal', category: 'Bug report', component: 'c', version: 'main', tags: [], changed: '2026-10-18', comments: 3, latest: [], mr: null, otherMrs: [] };
+  const s = { nid: '1', since: '2026-10-19', title: 't', url: 'https://www.drupal.org/project/drupal/issues/1', status: 'Needs review', statusCode: 8, priority: 'Normal', category: 'Bug report', component: 'c', version: 'main', tags: [], changed: '2026-10-18', comments: 3, latest: [], mr: null, otherMrs: [] };
   assert.deepEqual(saveStatus(dir, s).wrote, ['status.json']);
   assert.deepEqual(fs.readdirSync(dir), ['status.json']);
   assert.deepEqual(saveStatus(dir, { ...s, since: '2026-10-26' }).wrote, [], 'nothing new: no file is touched');
@@ -187,4 +187,30 @@ test('issue-archive.mjs: usage, a refusal without a reason, and a dry run that c
   assert.match(cli(nid, '--reason', 'nonsense', '--dry-run').stderr, /--reason <fixed\|duplicate/);
   assert.match(cli(nid, '--reason', 'fixed', '--commit', 'zz', '--dry-run').stderr, /not a commit hash/);
   assert.equal(spawnSync('git', ['status', '--porcelain'], { cwd: labRoot, encoding: 'utf8' }).stdout, before, 'a dry run leaves the checkout as it was');
+});
+
+test('retestReason handles incomplete MR metadata', () => {
+  const rec = {
+    mrIid: 17967,
+    tip: 'd4728a2a',
+  };
+
+  for (const mr of [
+    'https://git.drupalcode.org/project/drupal/-/merge_requests/17967',
+    {},
+    { sha: null },
+    { sha: '' },
+    { sha: 123 },
+  ]) {
+    assert.match(
+      retestReason(mr, rec),
+      /MR metadata incomplete/
+    );
+  }
+
+  assert.equal(retestReason(null, rec), '');
+  assert.equal(
+    retestReason({ iid: 17967, sha: 'd4728a2a' }, rec),
+    ''
+  );
 });

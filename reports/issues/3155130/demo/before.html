@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before: the Edit summary toggle inside a label</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3155130 &middot; Text With Summary</p>
+  <h1>Before: the toggle lives inside a label</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html" aria-current="page">Before</a></li>
+    <li><a href="after.html">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The current <code>text_with_summary</code> widget adds the &ldquo;Edit summary&rdquo; button with JavaScript and appends it inside the Body label. Activating it moves the control and replaces it.</p>
+
+  <div class="note note--future">
+    <h2 style="margin-block-start:0">This example deliberately loses focus</h2>
+    <p>The Before behaviour is the defect: after you activate the toggle, focus falls to the page body and the button is a different element. Use <a href="before.html">reset</a> (reload) to start again. The rest of the page does not move.</p>
+  </div>
+
+  <div class="widget" data-mode="before">
+    <div class="summary-wrapper" id="summary-before" hidden>
+      <label class="summary-label" for="summary-before-field">Summary</label>
+      <textarea class="summary-field" id="summary-before-field" rows="2" placeholder="The trimmed text is used when this is empty."></textarea>
+    </div>
+    <div class="form-item">
+      <label class="body-label" id="body-label-before" for="body-before-field">Body</label>
+      <textarea class="body-field" id="body-before-field" rows="4">A long body text with a summary field.</textarea>
+    </div>
+  </div>
+
+  <h2>What to check</h2>
+  <ul>
+    <li>Tab to the &ldquo;Edit summary&rdquo; link. It is a <code>button</code> inside the Body <code>label</code>.</li>
+    <li>In the browser accessibility inspector, the Body textarea is named &ldquo;Body (Edit summary)&rdquo;. The control&rsquo;s text is part of the field&rsquo;s name.</li>
+    <li>Press <kbd>Enter</kbd> or <kbd>Space</kbd>. The summary appears, focus leaves the control, and a new &ldquo;Hide summary&rdquo; control exists inside the Summary label.</li>
+    <li>The control has no <code>aria-expanded</code> and no <code>aria-controls</code>. Its position changes, and the Summary textarea is only named &ldquo;Summary&rdquo;.</li>
+    <li>This is simplified markup. It reproduces the structure, the name and the focus loss, not Drupal&rsquo;s exact jQuery timing.</li>
+  </ul>
+
+  <p>Next: <a href="after.html">the persistent disclosure</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for core issue <a href="https://www.drupal.org/project/drupal/issues/3155130">#3155130</a>, where the field now lives in the <a href="https://www.drupal.org/project/text_with_summary">Text With Summary</a> project. It is not a Drupal installation. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3155130">the lab report</a>.</p>
+</footer>
+</body>
+</html>

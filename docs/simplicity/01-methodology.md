@@ -36,7 +36,7 @@ Do not create an independent review system. The mapping:
 | Patch extraction | `tools/compare/setup.mjs`, `scripts/capture-patch.mjs`, `branches/*.patch` | Reconstruct a patch from a mutable `.diff` URL. |
 | Source comparison | `envs/core.git` at the declared commit, `tools/compare/diff.mjs`, `scripts/code-map.mjs` | Judge a function from a hunk alone. |
 | Regression testing | `scripts/try-tests.mjs`, core's PHPUnit, existing `playwright/*/results.json` | Claim a run that did not happen. |
-| Issue relationships | `intake/BRIEF.md`, `docs/cross-issue/`, `scripts/simplicity.mjs cross-issue` | Turn similarity into a duplicate decision. |
+| Issue relationships | `intake/BRIEF.md`, the Lab's cross-issue research notes, `scripts/simplicity.mjs cross-issue` | Turn similarity into a duplicate decision. |
 | Resource accounting | `scripts/measure-resources.mjs`, the resource ledger, `resources/*.json` | Re-run an expensive measurement because it is easier than reading. |
 | Evidence generation | `reports/issues/<nid>/` and its `README.md` | Write to a parallel evidence tree. |
 | Static analysis | `scripts/lint.mjs` (core's PHPCS/PHPStan/ESLint/Stylelint) | Reimplement a linter inside the profiler. |

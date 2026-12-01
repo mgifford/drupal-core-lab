@@ -1,0 +1,174 @@
+diff --git a/core/modules/inline_form_errors/src/FormErrorHandler.php b/core/modules/inline_form_errors/src/FormErrorHandler.php
+index ee431c4dd8..7689f55aee 100644
+--- a/core/modules/inline_form_errors/src/FormErrorHandler.php
++++ b/core/modules/inline_form_errors/src/FormErrorHandler.php
+@@ -92,11 +92,19 @@ protected function flagTableElementErrors(array &$form, FormStateInterface $form
+       if (empty($element['#array_parents'])) {
+         continue;
+       }
+-      if (!in_array($element['#type'] ?? NULL, ['table', 'tableselect'], TRUE)) {
++      $reference = &NestedArray::getValue($form, $element['#array_parents']);
++      if (!is_array($reference)) {
+         continue;
+       }
+-      $reference = &NestedArray::getValue($form, $element['#array_parents']);
+-      $reference['#inline_form_errors_own_error'] = TRUE;
++      // The element owns the error keyed to its #parents. Record that, and
++      // keep its own message: FormStateInterface::getError() returns the
++      // shortest matching parent prefix, so #errors would otherwise hold an
++      // ancestor's message.
++      $reference['#inline_form_errors_owns_error'] = TRUE;
++      $reference['#errors'] = $form_state->getErrors()[$name];
++      if (in_array($element['#type'] ?? NULL, ['table', 'tableselect'], TRUE)) {
++        $reference['#inline_form_errors_own_error'] = TRUE;
++      }
+     }
+   }
+ 
+diff --git a/core/modules/inline_form_errors/src/RenderElementHelper.php b/core/modules/inline_form_errors/src/RenderElementHelper.php
+index 83766cc22c..1ab0f28d5d 100644
+--- a/core/modules/inline_form_errors/src/RenderElementHelper.php
++++ b/core/modules/inline_form_errors/src/RenderElementHelper.php
+@@ -113,21 +113,23 @@ public static function preRenderTableElement(array $element): array {
+     // A table error is inherited by every child element. The table renders it
+     // once, so remove the inherited copy from the children. This also stops
+     // every checkbox or radio in a tableselect from being marked invalid and
+-    // from repeating the same message.
+-    static::clearInheritedError($element, (string) $element['#errors']);
++    // from repeating the same message. Children that own an error keep it.
++    static::clearInheritedError($element);
+ 
+     return $element;
+   }
+ 
+   /**
+-   * Removes an error inherited from a table from its descendants.
++   * Removes errors inherited from a table from its descendants.
++   *
++   * Only elements that do not own an error are cleared. Ownership is recorded
++   * by FormErrorHandler, because the message text alone cannot tell an
++   * inherited error from one set on the element itself.
+    *
+    * @param array $element
+    *   The table element, by reference.
+-   * @param string $error
+-   *   The table's own error message.
+    */
+-  protected static function clearInheritedError(array &$element, string $error): void {
++  protected static function clearInheritedError(array &$element): void {
+     foreach (Element::children($element) as $key) {
+       if (!is_array($element[$key] ?? NULL)) {
+         continue;
+@@ -136,11 +138,17 @@ protected static function clearInheritedError(array &$element, string $error): v
+       if (!empty($element[$key]['#inline_form_errors_own_error'])) {
+         continue;
+       }
+-      if (isset($element[$key]['#errors']) && (string) $element[$key]['#errors'] === $error) {
++      // An element that owns an error keeps it. Continue into it so inherited
++      // copies further down are still removed.
++      if (!empty($element[$key]['#inline_form_errors_owns_error'])) {
++        static::clearInheritedError($element[$key]);
++        continue;
++      }
++      if (isset($element[$key]['#errors'])) {
+         $element[$key]['#errors'] = NULL;
+         $element[$key]['#error_no_message'] = TRUE;
+       }
+-      static::clearInheritedError($element[$key], $error);
++      static::clearInheritedError($element[$key]);
+     }
+   }
+ 
+diff --git a/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php b/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
+index a473618b8a..510b9d11b5 100644
+--- a/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
++++ b/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
+@@ -217,6 +217,53 @@ public function testTableErrorsAreFlaggedButNotRendered(): void {
+     $this->assertArrayNotHasKey('#inline_form_errors_own_error', $form['details']['table']);
+   }
+ 
++  /**
++   * Tests that a descendant's own error is kept as its #errors.
++   *
++   * FormStateInterface::getError() returns the shortest parent prefix, so
++   * without an ownership marker the child would carry the table's message and
++   * could not be told apart from an inherited one.
++   */
++  public function testDescendantOwnErrorIsKept(): void {
++    $this->messenger->expects($this->atLeastOnce())->method('addError');
++    $this->renderer->expects($this->once())
++      ->method('renderInIsolation')
++      ->willReturn('summary');
++
++    $form = [
++      '#parents' => [],
++      '#form_id' => 'test_form',
++      '#array_parents' => [],
++    ];
++    $form['table'] = [
++      '#type' => 'table',
++      '#parents' => ['table'],
++      '#array_parents' => ['table'],
++      '#id' => 'edit-table',
++      '#attributes' => [],
++    ];
++    $form['table']['row1'] = [
++      '#parents' => ['table', 'row1'],
++      '#array_parents' => ['table', 'row1'],
++    ];
++    $form['table']['row1']['name'] = [
++      '#type' => 'textfield',
++      '#parents' => ['table', 'row1', 'name'],
++      '#array_parents' => ['table', 'row1', 'name'],
++      '#id' => 'edit-table-row1-name',
++    ];
++
++    $form_state = new FormState();
++    $form_state->setErrorByName('table', 'Select at least one row.');
++    $form_state->setErrorByName('table][row1][name', 'This name is not allowed.');
++    $this->formErrorHandler->handleFormErrors($form, $form_state);
++
++    $this->assertTrue($form['table']['#inline_form_errors_own_error']);
++    $this->assertSame('Select at least one row.', $form['table']['#errors']);
++    $this->assertTrue($form['table']['row1']['name']['#inline_form_errors_owns_error']);
++    $this->assertSame('This name is not allowed.', $form['table']['row1']['name']['#errors']);
++  }
++
+   /**
+    * Tests a table whose value path differs from its render path.
+    *
+diff --git a/core/modules/inline_form_errors/tests/src/Unit/RenderElementHelperTest.php b/core/modules/inline_form_errors/tests/src/Unit/RenderElementHelperTest.php
+index f826cfb0fb..68a0853eda 100644
+--- a/core/modules/inline_form_errors/tests/src/Unit/RenderElementHelperTest.php
++++ b/core/modules/inline_form_errors/tests/src/Unit/RenderElementHelperTest.php
+@@ -71,6 +71,7 @@ public function testPreRenderTableElementWithError(): void {
+       'row2' => [
+         '#type' => 'checkbox',
+         '#id' => 'edit-table-row2',
++        '#inline_form_errors_owns_error' => TRUE,
+         '#errors' => 'A different error.',
+       ],
+       'row3' => [
+@@ -86,6 +87,12 @@ public function testPreRenderTableElementWithError(): void {
+         '#inline_form_errors_own_error' => TRUE,
+         '#errors' => 'No rows selected.',
+       ],
++      'row5' => [
++        '#type' => 'checkbox',
++        '#id' => 'edit-table-row5',
++        '#inline_form_errors_owns_error' => TRUE,
++        '#errors' => 'No rows selected.',
++      ],
+     ];
+ 
+     $result = RenderElementHelper::preRenderTableElement($element);
+@@ -107,6 +114,9 @@ public function testPreRenderTableElementWithError(): void {
+     // A nested table with its own error keeps it and clears its own subtree.
+     $this->assertSame('No rows selected.', $result['row4']['#errors']);
+     $this->assertArrayNotHasKey('#error_no_message', $result['row4']);
++    // An independent child error with the same text as the table's is kept.
++    $this->assertSame('No rows selected.', $result['row5']['#errors']);
++    $this->assertArrayNotHasKey('#error_no_message', $result['row5']);
+   }
+ 
+   /**

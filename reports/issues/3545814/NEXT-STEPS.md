@@ -1,10 +1,17 @@
 # What remains to finish #3545814
 
+## Decision: settled 2026-11-27
+
+C was folded into !13201 as `12d23affb9`, after the regression tests at `2b30abc36b`. The MR now carries the fix, the tests and the no-visual-change outcome. `ISSUE-COMMENT-DECISION.md` is kept for history and marked resolved.
+
+Remaining before Needs review: a person's review. Before RTBC: the human keyboard/screen-reader pass. CI pipeline 1071860 finished as passed with warnings (only the experimental PHP 8.6 unit jobs failed, as before C).
+
+
 **DRAFT.** Written 2026-11-27 after the host ran out of capacity for another DDEV start. Nothing here is a substitute for the recorded evidence; it is the short list of what the evidence still lacks.
 
 ## Proposal C: recorded 2026-11-27
 
-Proposal C was built and run in a quiet window (the corrected patch, sha256 `7aed4387…`): variant `3545814-proposal-c`, one Chromium light run at 1280×900. The numeric label renders `visually-hidden` with accessible name `Value`, axe reports 0, the numeric fieldset is 353×238 (the same as Before; the MR alone is 353×256), the filter configuration form is unchanged, and everything else matches the MR run. See [EVIDENCE.md](EVIDENCE.md) and [`playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/`](playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/SUMMARY.md).
+Proposal C was built and run in a quiet window (the corrected patch, sha256 `7aed4387…`): variant `3545814-proposal-c`, five runs (Chromium light, dark, forced colours, 480 px; WebKit light) at 1280×900 except the 480 px row. C is now part of the MR (`12d23affb9`). The numeric label renders `visually-hidden` with accessible name `Value`, axe reports 0, the numeric fieldset is 353×238 (the same as Before; the MR alone is 353×256), the filter configuration form is unchanged, and everything else matches the MR run. See [EVIDENCE.md](EVIDENCE.md) and [`playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/`](playwright/2026-11-27T16-41-46-552Z-chromium-light-1280x900/SUMMARY.md).
 
 ## Remaining checks
 

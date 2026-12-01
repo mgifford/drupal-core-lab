@@ -141,23 +141,46 @@ Real NVDA/VoiceOver runs were **not** done — see [SCREENREADER.md](SCREENREADE
 `node scripts/try-tests.mjs 3083103-latest reports/issues/3083103/tests-proposal` ran the proposed
 `ErrorAssociationTest` (7 tests) in **`default_admin`** on Before and on MR !15692:
 
-| Test | Before | After (MR !15692) |
-|---|---|---|
-| A control references an error message that exists | **FAIL** (no reference) | **FAIL** (target missing) |
-| Every IDREF on the page resolves exactly once | pass (no refs) | **FAIL** |
-| Help text and author `aria-describedby` preserved | pass | pass |
-| Suppressed error creates no dangling reference | pass | **FAIL** |
-| Composite group and child associations valid | **FAIL** (no reference) | **FAIL** (target missing) |
-| Two instances keep unique resolving targets | pass (no refs) | **FAIL** |
-| Corrected field drops the invalid state | pass | pass |
+| Test | Before | After (MR !15692) | After (August 6) |
+|---|---|---|---|
+| A control references an error message that exists | **FAIL** (no reference) | **FAIL** (target missing) | **FAIL** (target missing) |
+| Every IDREF on the page resolves exactly once | pass (no refs) | **FAIL** | **FAIL** |
+| Help text and author `aria-describedby` preserved | pass | pass | pass |
+| Suppressed error creates no dangling reference | pass | **FAIL** | pass |
+| Composite group and child associations valid | **FAIL** (no reference) | **FAIL** (target missing) | **FAIL** (target missing) |
+| Two instances keep unique resolving targets | pass (no refs) | **FAIL** | **FAIL** |
+| Corrected field drops the invalid state | pass | pass | pass |
 
-Before: 7 tests, 38 assertions, 2 failures. After: 7 tests, 41 assertions, 5 failures. PHPCS and PHPStan
+Before: 7 tests, 38 assertions, 2 failures. MR !15692: 41 assertions, 5 failures. August 6: 40 assertions,
+4 failures (it guards `#error_no_message` correctly, so that test passes). Reports:
+[ACCEPTANCE-TEST.md](ACCEPTANCE-TEST.md) and [ACCEPTANCE-TEST-aug6.md](ACCEPTANCE-TEST-aug6.md). PHPCS and PHPStan
 clean; both checkouts unchanged afterwards. Report: [ACCEPTANCE-TEST.md](ACCEPTANCE-TEST.md); test source
 [ErrorAssociationTest.php](tests-proposal/core/modules/system/tests/src/Functional/Form/ErrorAssociationTest.php);
 patch [3083103-acceptance-test.patch](branches/3083103-acceptance-test.patch).
 
 This is the gate: a fix has to make all seven pass. It also separates the two failure modes — Before has no
 association at all; the MR associates to a container the default theme does not render.
+
+## Proof of concept (2026-11-27)
+
+A lab-only PoC of the recommended mechanism: the error ID travels with the error **value** (a `<span id>` around
+the message), resolved by one helper, with `aria-invalid`/`aria-errormessage`/`aria-describedby` set in core so
+it works with Inline Form Errors on and off. **No template change, no template variable, no renderer
+dependency.** Patch: [3083103-poc-content-id.patch](branches/3083103-poc-content-id.patch), variant
+`3083103-poc`, report [ACCEPTANCE-TEST-poc.md](ACCEPTANCE-TEST-poc.md).
+
+Result in `default_admin`: **Before 2 failures, PoC 7 of 7 pass**, PHPCS and PHPStan clean. The two failures
+Before are the expected ones (no association at all). The PoC therefore answers the open question: a mechanism
+that a theme cannot drop does satisfy the gate.
+
+Limits found while building it:
+
+- Tables and tableselects render no inline error container at all; the PoC deliberately does not associate them
+  (#2848307), because pointing at a container that will never exist is the defect being fixed.
+- An author-set `#id` is not made unique by core (`Html::getUniqueId()` only applies when `#id` is absent), so
+  the same explicitly-ID'd element in two instances duplicates both the element and its error container. That is
+  an author error, excluded from the two-instance assertion and recorded here.
+- `#theme` can be an array on some elements, so the gate uses `#type` (a string) rather than `#theme`.
 
 ## Not verified
 

@@ -218,6 +218,21 @@ export function aggregate(events, { now = new Date(), tasks = [] } = {}) {
     note: 'The latest sampled Mutagen session per variant. File counts and content sizes are Mutagen session values, not a directory walk or disk usage; a flush or reset can change them.',
   };
 
+  // Host capacity is stored as monitoring events, outside activity totals. The public view is the latest sample plus a
+  // capped series; it is a sampled trend, not a continuous time series.
+  const hostEvents = all.filter((e) => e.measurements?.host?.measurement === 'measured');
+  const hostSamples = hostEvents.map((e) => { const date = String(e.occurred_at).slice(0, 10); const hour = String(e.occurred_at).slice(11, 13); return { date, hour, sampled_at: `${date} ${hour}:00`, event_id: e.event_id.slice(0, 12), ...e.measurements.host }; }).sort((a, b) => a.sampled_at.localeCompare(b.sampled_at));
+  const hostLatest = hostSamples.at(-1) || null;
+  const hostLevels = { pass: 0, warn: 0, block: 0, unknown: 0 };
+  for (const e of hostEvents) hostLevels[e.measurements.host.level || 'unknown'] = (hostLevels[e.measurements.host.level || 'unknown'] || 0) + 1;
+  const host = {
+    samples: hostEvents.length,
+    latest: hostLatest,
+    series: hostSamples.slice(-120),
+    levels: hostLevels,
+    note: 'Point-in-time host samples collected on demand. Disk, memory, swap, Docker lab memory and running pairs are measured; the level is the conservative preflight assessment. This is not a live monitor and a gap between samples is not proof of idle time.',
+  };
+
   const trendMap = new Map();
   for (const e of countedData) {
     const date = String(e.occurred_at).slice(0, 10);
@@ -265,7 +280,7 @@ export function aggregate(events, { now = new Date(), tasks = [] } = {}) {
     },
     period: { from: dates[0] || null, to: dates.at(-1) || null },
     completeness: quality.events.partial + quality.events.unavailable > 0 ? 'partial' : 'complete',
-    totals, by_activity: activityRows, by_issue: issueRows, by_model: modelRows, by_tool: toolRows, github_workflows: githubWorkflows, trend, infrastructure,
+    totals, by_activity: activityRows, by_issue: issueRows, by_model: modelRows, by_tool: toolRows, github_workflows: githubWorkflows, trend, infrastructure, host,
     attribution, by_task: byTask, by_unknown_reason: byUnknownReason, by_exploration_subcategory: byExploration,
     repetition: { ...repetition.summary, groups: repetitionRows(countedData) }, reconciliation, provenance, exploration,
     quality,
@@ -419,7 +434,7 @@ function explorationTotals(sessions) {
 
 // Public rows are aggregates, not individual sessions. That removes transcript titles, paths and precise working
 // patterns while still supporting every dashboard filter.
-export function publicRows(events) {
+export function publicRows(events, { energyByEvent = null } = {}) {
   const groups = new Map();
   for (const e of events) {
     if (e.activity === 'monitoring' || !counted(e)) continue;
@@ -432,6 +447,7 @@ export function publicRows(events) {
       subcategory: e.classification?.subcategory || null, unknown_reasons: [...new Set(unknownReasons)],
       events: 0, tokens: null, uncached_input: null, output: null, cache_creation: null, cache_read: null, reasoning: null, model_requests: null, cost_usd: null, cpu_seconds: null, duration_seconds: null,
       tool_invocations: null, repeated_reads: null, github_runs: 0, github_seconds: null, peak_memory_bytes: null, outcomes: { success: 0, failure: 0, cancelled: 0, partial: 0, unknown: 0 }, evidence_ids: [],
+      energy_requests: 0, energy_unavailable: 0, energy_central_wh: null, energy_workload_low_wh: null, energy_workload_high_wh: null, energy_configuration_low_wh: null, energy_configuration_high_wh: null, energy_match: null, energy_unavailable_code: null,
     };
     g.events++;
     if (tokensOf(e) != null) g.tokens = (g.tokens || 0) + tokensOf(e);
@@ -446,9 +462,23 @@ export function publicRows(events) {
     const mem = memoryOf(e); if (mem != null) g.peak_memory_bytes = Math.max(g.peak_memory_bytes || 0, mem);
     g.outcomes[e.outcome] = (g.outcomes[e.outcome] || 0) + 1;
     if (g.evidence_ids.length < 5) g.evidence_ids.push(e.event_id.slice(0, 12));
+    const en = energyByEvent ? energyByEvent.get(e.event_id) : null;
+    if (en) {
+      if (en.status === 'estimated') {
+        g.energy_requests++;
+        g.energy_match = en.model_mapping?.match_type || null;
+        for (const [field, source] of [['energy_central_wh', 'central_wh'], ['energy_workload_low_wh', 'workload_low_wh'], ['energy_workload_high_wh', 'workload_high_wh'], ['energy_configuration_low_wh', 'configuration_low_wh'], ['energy_configuration_high_wh', 'configuration_high_wh']]) {
+          if (typeof en[source] === 'number') g[field] = (g[field] || 0) + en[source];
+        }
+      } else { g.energy_unavailable++; g.energy_unavailable_code = en.unavailable_code || null; }
+    }
     groups.set(key, g);
   }
-  return [...groups.values()].map((g) => ({ ...g, cost_usd: round(g.cost_usd), cpu_seconds: round(g.cpu_seconds), duration_seconds: round(g.duration_seconds, 1), github_seconds: round(g.github_seconds, 1) })).sort((a, b) => b.date.localeCompare(a.date) || String(a.activity).localeCompare(String(b.activity)));
+  return [...groups.values()].map((g) => ({
+    ...g, cost_usd: round(g.cost_usd), cpu_seconds: round(g.cpu_seconds), duration_seconds: round(g.duration_seconds, 1), github_seconds: round(g.github_seconds, 1),
+    energy_central_wh: round(g.energy_central_wh, 4), energy_workload_low_wh: round(g.energy_workload_low_wh, 4), energy_workload_high_wh: round(g.energy_workload_high_wh, 4),
+    energy_configuration_low_wh: round(g.energy_configuration_low_wh, 4), energy_configuration_high_wh: round(g.energy_configuration_high_wh, 4),
+  })).sort((a, b) => b.date.localeCompare(a.date) || String(a.activity).localeCompare(String(b.activity)));
 }
 
 function findOpportunities(events, summary) {

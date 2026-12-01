@@ -1,0 +1,17 @@
+--- a/core/misc/states.js
++++ b/core/misc/states.js
+@@ -754,7 +754,13 @@
+             // A hidden, checked _none still satisfies native radio validation.
+             // Make a visible option invalid without changing the selection.
+             if (option.required && $emptyRadio[0].checked) {
+-              option.setCustomValidity(message);
++              // Do not replace a constraint that another script owns.
++              if (
++                !option.validationMessage ||
++                option.validationMessage === message
++              ) {
++                option.setCustomValidity(message);
++              }
+             } else if (option.validationMessage === message) {
+               option.setCustomValidity('');
+             }

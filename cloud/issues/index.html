@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Issue demonstrations &middot; Drupal core lab</title>
+<style>
+  :root { color-scheme: light dark; --fg: #1b1b1b; --bg: #fff; --line: #767b86; --muted: #4a4f5a; --link: #0b5cad; }
+  @media (prefers-color-scheme: dark) { :root { --fg: #eef1f5; --bg: #16171a; --line: #8b919c; --muted: #b9bec8; --link: #9cc7ff; } }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 1rem/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width: min(100% - 2rem, 52rem); margin: 0 auto; padding: 1.5rem 0 2rem; }
+  a { color: var(--link); text-underline-offset: .15em; }
+  :focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+  h1 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); }
+  ul { padding-inline-start: 1.2rem; }
+  li { margin-block: .6rem; }
+  li p { margin-block: .15rem 0; color: var(--muted); }
+  .muted { color: var(--muted); }
+  @media (forced-colors: active) { :focus-visible { outline: 3px solid Highlight; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted"><a href="../">Drupal core lab</a></p>
+  <h1>Issue demonstrations</h1>
+  <p>Self-contained pages that show an accessibility change without Drupal. Each one is authored in that issue's report under <code>demo/</code> and published here.</p>
+  <ul>
+      <li><a href="3636987/">#3636987: Duplicate select caret in forced-colours dark mode</a>
+        <p>A dark-mode select keeps Drupal&#39;s SVG chevron and also gets the native caret back in forced colours. The fix makes the forced-colours rule win.</p></li>
+      <li><a href="3545814/">#3545814: Exposed filters with exposed operators: accessible names</a>
+        <p>When a Views exposed filter exposes its operator, the value control loses its name. The fix keeps the label for assistive technology and hides it visually.</p></li>
+      <li><a href="3155130/">#3155130: Persistent, accessible Edit summary disclosure</a>
+        <p>The old toggle sits inside a label and is replaced on use; the fix is one persistent button with aria-expanded, a stable name and focus that stays put.</p></li>
+      <li><a href="3083103/">#3083103: Associating form errors with their controls</a>
+        <p>Four identical invalid forms: no association, aria-describedby, the aria-errormessage alternative, and a group-level error on a radio set.</p></li>
+      <li><a href="2942404/">#2942404: System messages landmark</a>
+        <p>A named region around the three message types, the landmark lifecycle on one persistent container, mixed server and JavaScript ownership, and a separate announcement experiment.</p></li>
+  </ul>
+</main>
+</body>
+</html>

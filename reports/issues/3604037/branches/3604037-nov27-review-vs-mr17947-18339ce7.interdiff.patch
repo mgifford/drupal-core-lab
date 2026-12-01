@@ -1,0 +1,758 @@
+diff --git a/core/lib/Drupal/Core/Form/FormPreprocess.php b/core/lib/Drupal/Core/Form/FormPreprocess.php
+index 6061037f7e..6fe2ab8581 100644
+--- a/core/lib/Drupal/Core/Form/FormPreprocess.php
++++ b/core/lib/Drupal/Core/Form/FormPreprocess.php
+@@ -343,8 +343,8 @@ public function preprocessFieldset(array &$variables): void {
+    * @param array $variables
+    *   An associative array containing:
+    *   - element: An associative array containing the properties of the element.
+-   *     Properties used: #attributes, #children, #description, #required,
+-   *     #summary_attributes, #title, #value.
++   *     Properties used: #attributes, #children, #children_errors,
++   *     #description, #required, #summary_attributes, #title, #value.
+    */
+   public function preprocessDetails(array &$variables): void {
+     $element = $variables['element'];
+@@ -367,8 +367,11 @@ public function preprocessDetails(array &$variables): void {
+     $variables['children'] = (isset($element['#children'])) ? $element['#children'] : '';
+     $variables['value'] = (isset($element['#value'])) ? $element['#value'] : '';
+     $variables['required'] = !empty($element['#required']) ? $element['#required'] : NULL;
+-    $variables['child_error_count'] = !empty($element['#attributes']['data-child-error-count'])
+-      ? $element['#attributes']['data-child-error-count'] : 0;
++    // The number of descendant elements that are flagged with an error. This is
++    // not necessarily the number of invalid fields or of unique error messages:
++    // FormErrorHandler::setElementErrorsFromFormState() also records the
++    // individual descendants of an invalid composite element, such as a date.
++    $variables['child_error_count'] = count($element['#children_errors'] ?? []);
+ 
+     // Suppress error messages.
+     $variables['errors'] = NULL;
+diff --git a/core/lib/Drupal/Core/Render/Element/Details.php b/core/lib/Drupal/Core/Render/Element/Details.php
+index 739c7ceaba..a1e00b4a45 100644
+--- a/core/lib/Drupal/Core/Render/Element/Details.php
++++ b/core/lib/Drupal/Core/Render/Element/Details.php
+@@ -4,7 +4,6 @@
+ 
+ use Drupal\Core\Render\Attribute\RenderElement;
+ use Drupal\Core\Render\Element;
+-use Drupal\Core\StringTranslation\TranslatableMarkup;
+ 
+ /**
+  * Provides a render element for a details element, similar to a fieldset.
+@@ -14,7 +13,7 @@
+  * element, showing or hiding the contained elements.
+  *
+  * Properties:
+- * - #title: The title of the details container. Defaults to "Details".
++ * - #title: (optional) The title of the details container.
+  * - #open: Indicates whether the container should be open by default.
+  *   Defaults to FALSE.
+  * - #summary_attributes: An array of attributes to apply to the <summary>
+@@ -92,11 +91,11 @@ public static function preRenderDetails($element) {
+       }
+     }
+ 
+-    // Indicate that there is a child element with an error.
++    // Indicate that there is a child element with an error. The count is the
++    // number of descendant elements flagged with an error, which is not
++    // necessarily the number of invalid fields or of unique error messages;
++    // a single invalid composite element (such as a date) can flag several.
+     if (!empty($element['#children_errors'])) {
+-      if (empty($element['#title'])) {
+-        $element['#title'] = new TranslatableMarkup('Details');
+-      }
+       $element['#attributes']['class'][] = 'error';
+       $element['#attributes']['data-child-error-count'] = count($element['#children_errors']);
+     }
+diff --git a/core/misc/vertical-tabs.js b/core/misc/vertical-tabs.js
+index 9d13319f53..a7d96fc7b7 100644
+--- a/core/misc/vertical-tabs.js
++++ b/core/misc/vertical-tabs.js
+@@ -303,7 +303,7 @@
+    *   The name of the tab.
+    * @param {jQuery} settings.details
+    *   The jQuery object of the details element that is the tab pane.
+-   * @param {jQuery} settings.childErrorIndicator
++   * @param {jQuery} [settings.childErrorIndicator]
+    *   The indicator for form errors contained inside the tab pane.
+    *
+    * @return {object}
+diff --git a/core/modules/system/templates/details.html.twig b/core/modules/system/templates/details.html.twig
+index 060c0d38e9..29d90187c3 100644
+--- a/core/modules/system/templates/details.html.twig
++++ b/core/modules/system/templates/details.html.twig
+@@ -26,7 +26,7 @@
+     ]
+   %}
+   {%- if title -%}
+-    <summary{{ summary_attributes.addClass(summary_classes) }}>{{ title }}{% if child_error_count %} <span class="visually-hidden child-error-indicator">{{ '(contains error)'|t }}</span>{% endif %}</summary>
++    <summary{{ summary_attributes.addClass(summary_classes) }}>{{ title }}{% if child_error_count %}<span class="visually-hidden child-error-indicator"> {{ '(contains error)'|t }}</span>{% endif %}</summary>
+   {%- endif -%}
+ 
+   {% if errors %}
+diff --git a/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml b/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml
+index 84dfe5a67f..fb37004db0 100644
+--- a/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml
++++ b/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml
+@@ -1,4 +1,4 @@
+ ScriptCount: 23
+ ScriptBytes: 3041415
+ StylesheetCount: 20
+-StylesheetBytes: 926958
++StylesheetBytes: 931549
+diff --git a/core/profiles/demo_umami/themes/umami/templates/classy/form/details.html.twig b/core/profiles/demo_umami/themes/umami/templates/classy/form/details.html.twig
+index 0a8a0d6032..ecbcffefa2 100644
+--- a/core/profiles/demo_umami/themes/umami/templates/classy/form/details.html.twig
++++ b/core/profiles/demo_umami/themes/umami/templates/classy/form/details.html.twig
+@@ -11,6 +11,7 @@
+  * - description: (optional) The description of the element, may not be set.
+  * - children: (optional) The children of the element, may not be set.
+  * - value: (optional) The value of the element, may not be set.
++ * - child_error_count: (optional) Number of descendant elements with errors.
+  *
+  * @see \Drupal\Core\Form\FormPreprocess::preprocessDetails()
+  */
+@@ -23,7 +24,7 @@
+         required ? 'form-required',
+       ]
+     %}
+-    <summary{{ summary_attributes.addClass(summary_classes) }}>{{ title }}</summary>
++    <summary{{ summary_attributes.addClass(summary_classes) }}>{{ title }}{% if child_error_count %}<span class="visually-hidden child-error-indicator"> {{ '(contains error)'|t }}</span>{% endif %}</summary>
+   {%- endif -%}
+   <div class="details-wrapper">
+     {% if errors %}
+diff --git a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php
+index 9700af3822..76a9f60f27 100644
+--- a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php
++++ b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php
+@@ -173,7 +173,58 @@ public function testVerticalTabValidationVisibility(): void {
+     // 'visually-hidden' class.
+     $error_indicator_element = $title_element->find('css', '.child-error-indicator');
+     $this->assertTrue($error_indicator_element->hasClass('visually-hidden'));
+-    $this->assertEquals('(contains error)', $error_indicator_element->getText());
++    $this->assertEquals('(contains error)', trim($error_indicator_element->getText()));
++
++    // The separating space must belong to the indicator. vertical-tabs.js
++    // copies the summary's first child node as the title and then moves the
++    // indicator, so a space outside the span is lost.
++    $indicator_text = $this->getSession()->evaluateScript(<<<'JS'
++return document.querySelector('.vertical-tabs__menu-item.error .child-error-indicator').textContent;
++JS);
++    $this->assertSame(' (contains error)', $indicator_text);
++
++    // The tab has no aria-label, so its accessible name is its text: the title,
++    // one space, then the indicator.
++    $tab_name = $this->getSession()->evaluateScript(<<<'JS'
++return document.querySelector('.vertical-tabs__menu-item.error a').textContent.replace('(active tab)', '').replace(/\s+/g, ' ').trim();
++JS);
++    $this->assertSame('Second group element (contains error)', $tab_name);
++  }
++
++  /**
++   * Tests that error groups are marked independently.
++   */
++  public function testVerticalTabErrorGroupsAreIndependent(): void {
++    $page = $this->getSession()->getPage();
++    $assert_session = $this->assertSession();
++
++    $this->drupalGet('form-test/group-vertical-tabs');
++
++    // Make one of the two groups invalid and leave the other one alone.
++    $page->clickLink('Second group element');
++    $input_field = $assert_session->waitForField('element_2');
++    $this->assertNotNull($input_field);
++    $input_field->setValue('bad');
++    $page->pressButton('Save');
++    $assert_session->waitForText('there was an error');
++
++    $marked = $page->findAll('css', '.vertical-tabs__menu-item.error');
++    $this->assertCount(1, $marked, 'Only the group that contains an error is marked.');
++    $this->assertStringContainsString('Second group element', $marked[0]->getText());
++
++    // A group without errors is not marked and has no indicator.
++    $this->assertCount(0, $page->findAll('css', '.vertical-tabs__menu-item:not(.error) .child-error-indicator'), 'A group without errors has no indicator.');
++
++    // Make the other group invalid too: each group is marked on its own.
++    $page->clickLink('First group element');
++    $first_input = $assert_session->waitForField('element');
++    $this->assertNotNull($first_input);
++    $first_input->setValue('bad');
++    $page->pressButton('Save');
++    $assert_session->waitForText('there was an error');
++
++    $this->assertCount(2, $page->findAll('css', '.vertical-tabs__menu-item.error'), 'Both groups that contain errors are marked.');
++    $this->assertCount(2, $page->findAll('css', '.vertical-tabs__menu-item.error .child-error-indicator'), 'Each group has its own indicator.');
+   }
+ 
+   /**
+@@ -225,6 +276,11 @@ public function testDetailsContainsRequiredTextfield(): void {
+ 
+     // Confirm details element indicates child errors.
+     $this->assertEquals('2', $details->getAttribute('data-child-error-count'));
++    // Each of the three independent groups is marked with its own count.
++    $this->assertEquals('1', $details2->getAttribute('data-child-error-count'));
++    $this->assertEquals('1', $details3->getAttribute('data-child-error-count'));
++    $this->assertTrue($details2->hasClass('error'));
++    $this->assertTrue($details3->hasClass('error'));
+     $summary = $details->find('xpath', './summary');
+     $this->assertTrue($details->hasClass('error'));
+ 
+diff --git a/core/tests/Drupal/KernelTests/Core/Render/Element/DetailsIndicatorTemplateTest.php b/core/tests/Drupal/KernelTests/Core/Render/Element/DetailsIndicatorTemplateTest.php
+new file mode 100644
+index 0000000000..5d6e301d1e
+--- /dev/null
++++ b/core/tests/Drupal/KernelTests/Core/Render/Element/DetailsIndicatorTemplateTest.php
+@@ -0,0 +1,217 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\KernelTests\Core\Render\Element;
++
++use Drupal\KernelTests\KernelTestBase;
++use PHPUnit\Framework\Attributes\DataProvider;
++use PHPUnit\Framework\Attributes\Group;
++use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
++
++/**
++ * Tests the child error indicator rendered by each core details template.
++ *
++ * The reviewed implementation moved the indicator markup to Twig. That makes
++ * every template that overrides details.html.twig responsible for rendering it,
++ * and makes the exact whitespace around it significant: vertical-tabs.js builds
++ * the tab name from the summary's first child plus the detached indicator.
++ */
++#[Group('Render')]
++#[RunTestsInSeparateProcesses]
++class DetailsIndicatorTemplateTest extends KernelTestBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected static $modules = ['system', 'user'];
++
++  /**
++   * Renders a details element that contains child errors.
++   *
++   * @param array $overrides
++   *   Properties that replace the defaults.
++   *
++   * @return string
++   *   The rendered page HTML.
++   */
++  private function renderDetails(array $overrides = []): string {
++    $build = $overrides + [
++      '#type' => 'details',
++      '#title' => 'Second group element',
++      '#open' => FALSE,
++      '#summary_attributes' => [],
++      '#attributes' => [],
++      // Two descendant elements are flagged, as a composite element can do.
++      '#children_errors' => [
++        'group][element_2' => 'Element 2 is invalid.',
++        'group][element_2][sub' => 'A descendant is invalid.',
++      ],
++      'element_2' => ['#markup' => 'Field content'],
++    ];
++    $this->render($build);
++    return (string) $this->getRawContent();
++  }
++
++  /**
++   * Loads the rendered HTML into an XPath helper.
++   *
++   * @param string $html
++   *   The HTML to parse.
++   *
++   * @return \DOMXPath
++   *   An XPath helper for the parsed document.
++   */
++  private function xpathFor(string $html): \DOMXPath {
++    $document = new \DOMDocument();
++    libxml_use_internal_errors(TRUE);
++    $document->loadHTML('<?xml encoding="UTF-8">' . $html);
++    libxml_clear_errors();
++    return new \DOMXPath($document);
++  }
++
++  /**
++   * Returns the details element that is marked as containing errors.
++   *
++   * @param \DOMXPath $xpath
++   *   The parsed document.
++   *
++   * @return \DOMElement|null
++   *   The details element, if one is marked.
++   */
++  private function errorDetails(\DOMXPath $xpath): ?\DOMElement {
++    $query = '//details[contains(concat(" ", normalize-space(@class), " "), " error ")]';
++    $node = $xpath->query($query)->item(0);
++    return $node instanceof \DOMElement ? $node : NULL;
++  }
++
++  /**
++   * Installs a theme and makes it the active theme.
++   *
++   * The active theme is set directly instead of through system.theme, because
++   * saving that configuration discovers config schema for every installed
++   * theme, which does not include hidden themes or themes that ship in a
++   * profile other than the one that was installed.
++   *
++   * @param string $theme
++   *   The theme machine name.
++   */
++  private function useTheme(string $theme): void {
++    \Drupal::service('theme_installer')->install([$theme]);
++    $active_theme = \Drupal::service('theme.initialization')->getActiveThemeByName($theme);
++    \Drupal::theme()->setActiveTheme($active_theme);
++  }
++
++  /**
++   * Asserts that the theme under test rendered with its own template.
++   *
++   * Core's own details.html.twig renders the children without a wrapper, while
++   * the three overriding templates wrap them in .details-wrapper. Checking this
++   * keeps a passing test from meaning that some other theme was active.
++   *
++   * @param \DOMXPath $xpath
++   *   The parsed document.
++   * @param string $theme
++   *   The theme under test.
++   */
++  private function assertThemeTemplateUsed(\DOMXPath $xpath, string $theme): void {
++    $query = '//*[contains(concat(" ", normalize-space(@class), " "), " details-wrapper ")]';
++    $wrapper = $xpath->query($query)->item(0);
++    if ($theme === 'stark') {
++      $this->assertNull($wrapper, 'stark: core\'s own details template was used.');
++    }
++    else {
++      $this->assertNotNull($wrapper, "$theme: the theme's own details template was used.");
++    }
++  }
++
++  /**
++   * Tests that the summary renders the indicator with the space inside it.
++   *
++   * The tab title must be "Second group element (contains error)". A space that
++   * sits outside the indicator span is lost, because vertical-tabs.js copies the
++   * first child node only and then moves the span.
++   *
++   * @param string $theme
++   *   The theme to render with.
++   */
++  #[DataProvider('providerThemes')]
++  public function testIndicatorSpaceIsInsideTheSpan(string $theme): void {
++    $this->useTheme($theme);
++    $xpath = $this->xpathFor($this->renderDetails());
++
++    $this->assertThemeTemplateUsed($xpath, $theme);
++    $details = $this->errorDetails($xpath);
++    $this->assertNotNull($details, "$theme: the details element is marked as containing errors.");
++    $this->assertSame('2', $details->getAttribute('data-child-error-count'), "$theme: the count is rendered.");
++
++    $summary = $xpath->query('./summary', $details)->item(0);
++    $this->assertNotNull($summary, "$theme: the marked details element has a summary.");
++
++    $indicator = $xpath->query('.//*[contains(@class, "child-error-indicator")]', $summary)->item(0);
++    $this->assertNotNull($indicator, "$theme: the summary renders a child error indicator.");
++    $this->assertTrue($indicator->parentNode->isSameNode($summary), "$theme: the indicator is a direct child of the summary.");
++    $this->assertSame(' (contains error)', $indicator->textContent, "$theme: the indicator text starts with the separating space.");
++
++    // This is the name vertical-tabs.js produces: the summary's first child
++    // node, then the detached indicator.
++    $tab_name = $summary->firstChild->textContent . $indicator->textContent;
++    $this->assertSame('Second group element (contains error)', $tab_name, "$theme: the tab name separates the title and the indicator with one space.");
++  }
++
++  /**
++   * Tests that an untitled details element gets no fallback title.
++   *
++   * A fallback would add a visible "Details" label only after validation
++   * failed, and would replace a title of "0".
++   *
++   * @param string $theme
++   *   The theme to render with.
++   */
++  #[DataProvider('providerThemes')]
++  public function testUntitledDetailsGetsNoFallbackTitle(string $theme): void {
++    $this->useTheme($theme);
++    $xpath = $this->xpathFor($this->renderDetails(['#title' => '']));
++
++    $this->assertThemeTemplateUsed($xpath, $theme);
++    $details = $this->errorDetails($xpath);
++    $this->assertNotNull($details, "$theme: an untitled details element is still marked as containing errors.");
++    $this->assertSame('2', $details->getAttribute('data-child-error-count'), "$theme: the count is rendered.");
++    $this->assertNull($xpath->query('./summary', $details)->item(0), "$theme: an untitled details element renders no summary.");
++    $this->assertStringNotContainsString('Details', $details->textContent, "$theme: no fallback title is introduced.");
++  }
++
++  /**
++   * Data provider for the theme tests.
++   *
++   * Umami is not listed: its details.html.twig ships in the demo_umami profile,
++   * and a kernel test cannot activate a theme that belongs to a profile other
++   * than the installed one.
++   */
++  public static function providerThemes(): array {
++    return [
++      // Core's own template.
++      'stark' => ['stark'],
++      // The admin theme that overrides the template twice.
++      'default_admin' => ['default_admin'],
++      // A theme whose generated child themes would otherwise omit it.
++      'starterkit_theme' => ['starterkit_theme'],
++    ];
++  }
++
++  /**
++   * Tests that a title of "0" is not replaced with a fallback.
++   *
++   * Twig treats the string "0" as empty, so every core template omits the
++   * summary for it. That behavior predates this change and is out of scope. The
++   * fallback that this change removes would instead have replaced the title
++   * with "Details" once validation failed.
++   */
++  public function testTitleOfZeroIsNotReplaced(): void {
++    $xpath = $this->xpathFor($this->renderDetails(['#title' => '0']));
++    $details = $this->errorDetails($xpath);
++    $this->assertNotNull($details, 'A details element titled "0" is still marked as containing errors.');
++    $this->assertStringNotContainsString('Details', $details->textContent, 'A title of "0" is not replaced with a fallback.');
++  }
++
++}
+diff --git a/core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php b/core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php
+index f536134b59..dbc3c0698f 100644
+--- a/core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php
++++ b/core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php
+@@ -8,6 +8,7 @@
+ use Drupal\Core\StringTranslation\TranslatableMarkup;
+ use Drupal\Tests\UnitTestCase;
+ use PHPUnit\Framework\Attributes\CoversClass;
++use PHPUnit\Framework\Attributes\DataProvider;
+ use PHPUnit\Framework\Attributes\Group;
+ 
+ /**
+@@ -18,20 +19,105 @@
+ class DetailsTest extends UnitTestCase {
+ 
+   /**
+-   * Tests child errors when the details element has no title.
++   * Tests that child errors are indicated and the title is left alone.
++   *
++   * An absent title, an empty title and the title "0" must not be replaced with
++   * a fallback. A fallback adds a visible label only after validation fails,
++   * and it discards a legitimate title of "0".
++   *
++   * @param string $title_kind
++   *   Which title to use: 'absent', 'empty', 'zero', 'string' or 'markup'.
+    */
+-  public function testPreRenderDetailsWithChildErrorsWithoutTitle(): void {
+-    foreach ([[], ['#title' => '']] as $title_properties) {
+-      $element = Details::preRenderDetails($title_properties + [
+-        '#children_errors' => ['child' => 'Invalid value'],
+-        '#attributes' => [],
+-      ]);
+-
+-      $this->assertInstanceOf(TranslatableMarkup::class, $element['#title']);
+-      $this->assertSame('Details', $element['#title']->getUntranslatedString());
+-      $this->assertContains('error', $element['#attributes']['class']);
+-      $this->assertSame(1, $element['#attributes']['data-child-error-count']);
++  #[DataProvider('providerChildErrorTitles')]
++  public function testChildErrorsPreserveTitle(string $title_kind): void {
++    $title_properties = match ($title_kind) {
++      'absent' => [],
++      'empty' => ['#title' => ''],
++      'zero' => ['#title' => '0'],
++      'string' => ['#title' => 'Account settings'],
++      'markup' => ['#title' => new TranslatableMarkup('Account settings')],
++    };
++
++    $element = Details::preRenderDetails($title_properties + [
++      '#children_errors' => [
++        'account][name' => 'Name field is required.',
++        'account][mail' => 'Email field is required.',
++      ],
++      '#attributes' => [],
++    ]);
++
++    $this->assertContains('error', $element['#attributes']['class']);
++    $this->assertSame(2, $element['#attributes']['data-child-error-count']);
++
++    if ($title_kind === 'absent') {
++      $this->assertArrayNotHasKey('#title', $element);
+     }
++    else {
++      $this->assertSame($title_properties['#title'], $element['#title']);
++    }
++  }
++
++  /**
++   * Data provider for testChildErrorsPreserveTitle().
++   */
++  public static function providerChildErrorTitles(): array {
++    return [
++      'no #title property' => ['absent'],
++      'empty string title' => ['empty'],
++      'title "0"' => ['zero'],
++      'ordinary string title' => ['string'],
++      'translatable title' => ['markup'],
++    ];
++  }
++
++  /**
++   * Tests that no error attributes are added when there are no child errors.
++   *
++   * @param array $properties
++   *   Extra properties, which may or may not define #children_errors.
++   */
++  #[DataProvider('providerWithoutChildErrors')]
++  public function testNoChildErrorsAddsNoErrorAttributes(array $properties): void {
++    $element = Details::preRenderDetails($properties + [
++      '#title' => 'Account settings',
++      '#attributes' => [],
++    ]);
++
++    $this->assertArrayNotHasKey('data-child-error-count', $element['#attributes']);
++    $this->assertNotContains('error', $element['#attributes']['class'] ?? []);
++    $this->assertArrayNotHasKey('open', $element['#attributes']);
++    $this->assertSame('Account settings', $element['#title']);
++  }
++
++  /**
++   * Data provider for testNoChildErrorsAddsNoErrorAttributes().
++   */
++  public static function providerWithoutChildErrors(): array {
++    return [
++      'no #children_errors property' => [[]],
++      'empty #children_errors array' => [['#children_errors' => []]],
++    ];
++  }
++
++  /**
++   * Tests that the count is the number of descendant elements with errors.
++   *
++   * A single invalid composite element such as a date flags several
++   * descendants, so the value is not the number of invalid fields and not the
++   * number of unique error messages.
++   */
++  public function testChildErrorCountCountsDescendantElements(): void {
++    $element = Details::preRenderDetails([
++      '#title' => 'Authored by',
++      '#children_errors' => [
++        'author][date][month' => 'The month is invalid.',
++        'author][date][day' => 'The day is invalid.',
++        'author][date][year' => 'The year is invalid.',
++      ],
++      '#attributes' => [],
++    ]);
++
++    $this->assertSame(3, $element['#attributes']['data-child-error-count']);
+   }
+ 
+ }
+diff --git a/core/themes/default_admin/css/_variables/variables-components.css b/core/themes/default_admin/css/_variables/variables-components.css
+index 40afacfb66..e1bea7bd07 100644
+--- a/core/themes/default_admin/css/_variables/variables-components.css
++++ b/core/themes/default_admin/css/_variables/variables-components.css
+@@ -147,7 +147,7 @@
+   --vertical-tabs-margin-vertical: var(--admin-space-s);
+   --vertical-tabs-border-radius: var(--details-accordion-border-size-radius);
+   --vertical-tabs-shadow: var(--details-box-shadow);
+-  --vertical-tabs-border-color: var(--admin-color-border);
++  --vertical-tabs-border-color: var(--admin-color-border-input);
+   --vertical-tabs-border-size: 1px;
+   --vertical-tabs-border: var(--vertical-tabs-border-size) solid var(--vertical-tabs-border-color);
+   --vertical-tabs-menu-item-shadow-extraspace: 0.5rem;
+diff --git a/core/themes/default_admin/css/_variables/variables-components.pcss.css b/core/themes/default_admin/css/_variables/variables-components.pcss.css
+index 3389f1fac8..1f763fdb15 100644
+--- a/core/themes/default_admin/css/_variables/variables-components.pcss.css
++++ b/core/themes/default_admin/css/_variables/variables-components.pcss.css
+@@ -140,7 +140,7 @@
+   --vertical-tabs-margin-vertical: var(--admin-space-s);
+   --vertical-tabs-border-radius: var(--details-accordion-border-size-radius);
+   --vertical-tabs-shadow: var(--details-box-shadow);
+-  --vertical-tabs-border-color: var(--admin-color-border);
++  --vertical-tabs-border-color: var(--admin-color-border-input);
+   --vertical-tabs-border-size: 1px;
+   --vertical-tabs-border: var(--vertical-tabs-border-size) solid var(--vertical-tabs-border-color);
+   --vertical-tabs-menu-item-shadow-extraspace: 0.5rem;
+diff --git a/core/themes/default_admin/css/components/details.css b/core/themes/default_admin/css/components/details.css
+index 9d3f02aa20..cd74f95768 100644
+--- a/core/themes/default_admin/css/components/details.css
++++ b/core/themes/default_admin/css/components/details.css
+@@ -62,10 +62,6 @@
+     min-inline-size: 100%;
+   }
+ 
+-  &.error {
+-    border: 1px solid var(--admin-color-error);
+-  }
+-
+   .dark-mode & {
+     border-color: var(--admin-color-border);
+     background-color: transparent;
+@@ -376,11 +372,6 @@
+   border-color: var(--input--error-color);
+   border-inline-start: none;
+ 
+-  /* Remove the active-tab border when the details element has an error. */
+-  &[open] > .details__summary--vertical-tabs-item:not(:focus, :active)::after {
+-    border-inline-start-width: 0;
+-  }
+-
+   &::before {
+     position: absolute;
+     inset-block-start: 0;
+diff --git a/core/themes/default_admin/css/components/details.pcss.css b/core/themes/default_admin/css/components/details.pcss.css
+index 9ff79d9b15..5e144f2e1f 100644
+--- a/core/themes/default_admin/css/components/details.pcss.css
++++ b/core/themes/default_admin/css/components/details.pcss.css
+@@ -55,10 +55,6 @@
+     min-inline-size: 100%;
+   }
+ 
+-  &.error {
+-    border: 1px solid var(--admin-color-error);
+-  }
+-
+   .dark-mode & {
+     border-color: var(--admin-color-border);
+     background-color: transparent;
+@@ -369,11 +365,6 @@
+   border-color: var(--input--error-color);
+   border-inline-start: none;
+ 
+-  /* Remove the active-tab border when the details element has an error. */
+-  &[open] > .details__summary--vertical-tabs-item:not(:focus, :active)::after {
+-    border-inline-start-width: 0;
+-  }
+-
+   &::before {
+     position: absolute;
+     inset-block-start: 0;
+diff --git a/core/themes/default_admin/css/components/vertical-tabs.css b/core/themes/default_admin/css/components/vertical-tabs.css
+index 089ca389aa..b459091b9f 100644
+--- a/core/themes/default_admin/css/components/vertical-tabs.css
++++ b/core/themes/default_admin/css/components/vertical-tabs.css
+@@ -196,7 +196,7 @@
+     }
+ 
+     .dark-mode & {
+-      border-color: var(--admin-color-border);
++      border-color: var(--vertical-tabs-border-color);
+       background: var(--admin-color-bg);
+     }
+   }
+@@ -284,7 +284,7 @@
+   box-shadow: var(--vertical-tabs-shadow);
+ 
+   .dark-mode & {
+-    border-color: var(--admin-color-border);
++    border-color: var(--vertical-tabs-border-color);
+     background: var(--admin-color-bg);
+   }
+ 
+diff --git a/core/themes/default_admin/css/components/vertical-tabs.pcss.css b/core/themes/default_admin/css/components/vertical-tabs.pcss.css
+index 79ec83ba9b..0c4fcc62ba 100644
+--- a/core/themes/default_admin/css/components/vertical-tabs.pcss.css
++++ b/core/themes/default_admin/css/components/vertical-tabs.pcss.css
+@@ -191,7 +191,7 @@
+     }
+ 
+     .dark-mode & {
+-      border-color: var(--admin-color-border);
++      border-color: var(--vertical-tabs-border-color);
+       background: var(--admin-color-bg);
+     }
+   }
+@@ -279,7 +279,7 @@
+   box-shadow: var(--vertical-tabs-shadow);
+ 
+   .dark-mode & {
+-    border-color: var(--admin-color-border);
++    border-color: var(--vertical-tabs-border-color);
+     background: var(--admin-color-bg);
+   }
+ 
+diff --git a/core/themes/default_admin/src/Hook/PreprocessHooks.php b/core/themes/default_admin/src/Hook/PreprocessHooks.php
+index 5335a20c5c..fe8578840d 100644
+--- a/core/themes/default_admin/src/Hook/PreprocessHooks.php
++++ b/core/themes/default_admin/src/Hook/PreprocessHooks.php
+@@ -308,8 +308,6 @@ public function preprocessDatetimeWrapper(array &$variables): void {
+   public function preprocessDetails(array &$variables): void {
+     // @todo Revisit when https://www.drupal.org/node/3056089 is in.
+     $element = $variables['element'];
+-    $variables['child_error_count'] = !empty($element['#attributes']['data-child-error-count'])
+-      ? $element['#attributes']['data-child-error-count'] : 0;
+ 
+     if (!empty($element['#accordion_item'])) {
+       // Details should appear as an accordion item.
+diff --git a/core/themes/default_admin/templates/form/details.html.twig b/core/themes/default_admin/templates/form/details.html.twig
+index 2ff9612e17..561dba37a6 100644
+--- a/core/themes/default_admin/templates/form/details.html.twig
++++ b/core/themes/default_admin/templates/form/details.html.twig
+@@ -69,7 +69,7 @@
+     %}
+     <summary{{ summary_attributes.addClass(summary_classes) }}>
+       {%- if child_error_count -%}
+-      <span class="details__summary-title">{{ title }}</span> <span class="visually-hidden child-error-indicator">{{ '(contains error)'|t }}</span>
++      <span class="details__summary-title">{{ title }}</span><span class="visually-hidden child-error-indicator"> {{ '(contains error)'|t }}</span>
+       {%- else -%}
+       {{- title -}}
+       {%- endif -%}
+diff --git a/core/themes/default_admin/templates/navigation/details--vertical-tabs.html.twig b/core/themes/default_admin/templates/navigation/details--vertical-tabs.html.twig
+index d76b75d35c..519fc758e0 100644
+--- a/core/themes/default_admin/templates/navigation/details--vertical-tabs.html.twig
++++ b/core/themes/default_admin/templates/navigation/details--vertical-tabs.html.twig
+@@ -52,7 +52,7 @@
+     %}
+     <summary{{ summary_attributes.addClass(summary_classes) }}>
+       {%- if child_error_count -%}
+-      <span class="details__summary-title">{{ title }}</span> <span class="visually-hidden child-error-indicator">{{ '(contains error)'|t }}</span>
++      <span class="details__summary-title">{{ title }}</span><span class="visually-hidden child-error-indicator"> {{ '(contains error)'|t }}</span>
+       {%- else -%}
+       {{- title -}}
+       {%- endif -%}
+diff --git a/core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php b/core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php
+index d75b93eeea..e1e667b0cc 100644
+--- a/core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php
++++ b/core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php
+@@ -109,8 +109,16 @@ public function testVerticalTabsIndicateTabChildErrors(): void {
+       $error_indicator = $error_tab->find('css', '.child-error-indicator');
+       $this->assertNotNull($error_indicator);
+       $this->assertTrue($error_indicator->hasClass('visually-hidden'));
+-      $this->assertEquals('(contains error)', $error_indicator->getText());
++      $this->assertEquals('(contains error)', trim($error_indicator->getText()));
+     }
++
++    // Default Admin puts the title in its own span, so the separating space has
++    // to belong to the indicator: vertical-tabs.js copies the first child node
++    // only, then moves the span into the tab.
++    $tab_names = $this->getSession()->evaluateScript(<<<'JS'
++return Array.from(document.querySelectorAll('.vertical-tabs__menu-item.error a')).map((link) => link.textContent.replace('(active tab)', '').replace(/\s+/g, ' ').trim());
++JS);
++    $this->assertSame(['First group element (contains error)', 'Second group element (contains error)'], $tab_names);
+   }
+ 
+   /**
+diff --git a/core/themes/starterkit_theme/templates/form/details.html.twig b/core/themes/starterkit_theme/templates/form/details.html.twig
+index 33d9461fba..19a1bc4d28 100644
+--- a/core/themes/starterkit_theme/templates/form/details.html.twig
++++ b/core/themes/starterkit_theme/templates/form/details.html.twig
+@@ -11,6 +11,7 @@
+  * - description: (optional) The description of the element, may not be set.
+  * - children: (optional) The children of the element, may not be set.
+  * - value: (optional) The value of the element, may not be set.
++ * - child_error_count: (optional) Number of descendant elements with errors.
+  *
+  * @see \Drupal\Core\Form\FormPreprocess::preprocessDetails()
+  */
+@@ -23,7 +24,7 @@
+         required ? 'form-required',
+       ]
+     %}
+-    <summary{{ summary_attributes.addClass(summary_classes) }}>{{ title }}</summary>
++    <summary{{ summary_attributes.addClass(summary_classes) }}>{{ title }}{% if child_error_count %}<span class="visually-hidden child-error-indicator"> {{ '(contains error)'|t }}</span>{% endif %}</summary>
+   {%- endif -%}
+   <div class="details-wrapper">
+     {% if errors %}

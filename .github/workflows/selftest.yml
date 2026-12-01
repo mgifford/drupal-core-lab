@@ -2,9 +2,19 @@ name: Lab self-test
 
 # The static part of scripts/selftest.mjs: syntax of every script, unit tests, variants, documentation links and cloud/.
 # No DDEV and no network to drupal.org. The live part (--live <slug>) needs built sites and runs on a person's machine.
+# A branch with a pull request is tested by pull_request (the branch merged with main, as AGENTS.md rule 14 explains);
+# testing its pushes too ran every check twice. Pushes to main are still tested, any other branch can be run by hand
+# (Actions > Lab self-test > Run workflow), and scripts/ready-to-push.mjs runs selftest locally before a push.
 on:
   push:
+    branches: [main]
   pull_request:
+  workflow_dispatch:
+
+# A newer push to the same pull request makes the older run pointless, so it is cancelled. Runs on main always finish.
+concurrency:
+  group: selftest-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -19,6 +29,8 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 22
+          cache: npm   # reuses downloaded packages between runs; npm ci still installs from the lockfile
+          cache-dependency-path: tools/playwright/package-lock.json
       - run: npm install --no-save --prefix tools/compare/.deps js-yaml@4
       - run: npm ci --prefix tools/playwright
         env:

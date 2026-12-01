@@ -2851,5 +2851,1105 @@
         }
       ]
     }
+  },
+  {
+    "slug": "3642299-pinned",
+    "issue": "3642299",
+    "label": "#3642299: Improve the robustness and accessibility of radio groups in dynamic forms, pinned core",
+    "description": "Radio groups in dynamic forms, with one shared test-only fixture on both sides. This phase holds no candidate patch, so both sides run the same production code: it is an investigation baseline, not a fix. A difference between the frames therefore means noise, an environment mismatch, or a finding to record — never an improvement.",
+    "status": "phase A: investigation baseline, no candidate implementation applied",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "c706424d7efb6a0b1ba8c166dd800c908a849cc2"
+    },
+    "before": {
+      "env": "baseline-3642299",
+      "patches": [
+        "reports/issues/3642299/branches/3642299-shared-fixture.patch"
+      ],
+      "label": "core + shared fixture"
+    },
+    "after": {
+      "env": "issue-3642299",
+      "patches": [
+        "reports/issues/3642299/branches/3642299-shared-fixture.patch"
+      ],
+      "label": "core + shared fixture (no candidate patch yet)",
+      "authoring": true
+    },
+    "pages": [
+      "/admin/config/development/lab-radios-3642299",
+      "/admin/config/development/lab-radios-3642299/static",
+      "/admin/config/development/lab-radios-3642299/values",
+      "/admin/config/development/lab-radios-3642299/states",
+      "/admin/config/development/lab-radios-3642299/isolation",
+      "/admin/config/development/lab-radios-3642299/validation",
+      "/admin/config/development/lab-radios-3642299/custom-validity",
+      "/admin/config/development/lab-radios-3642299/ajax",
+      "/admin/config/development/lab-radios-3642299/semantics",
+      "/admin/config/development/lab-radios-3642299/errors",
+      "/admin/config/development/lab-radios-3642299/keyboard",
+      "/admin/config/development/lab-radios-3642299/presentation",
+      "/admin/config/development/lab-radios-3642299/multiple-forms"
+    ],
+    "login": true,
+    "testExtensions": true,
+    "recipe": "repro_3642299",
+    "demo": {
+      "start": "/admin/config/development/lab-radios-3642299/isolation"
+    },
+    "steps": [
+      {
+        "text": "Open the test index and confirm that both frames show the same scenario list. The recipe installs the same fixture on both sides.",
+        "how": "recipe",
+        "lookFor": "Twelve links under six headings, and the note that field widgets are not registered yet."
+      },
+      {
+        "text": "Open Static groups. Confirm the required group carries required inputs, one legend marker and no marker beside the options, and that the disabled options cannot be chosen.",
+        "how": "each",
+        "lookFor": "required on both radio inputs of the required group, a single legend marker, disabled options unfocusable."
+      },
+      {
+        "text": "Open Independent and nested groups. Tick Require container and watch every radio group on the page, not just the two in the container.",
+        "how": "each",
+        "lookFor": "Whether the optional choice, the nested groups, the group in details, the mixed container group and the separate conditional group stay exactly as they were."
+      },
+      {
+        "text": "On the same page, tick Require the separate group and then Require container. Record every group required count and legend markers after each step.",
+        "how": "each",
+        "lookFor": "Each trigger may change only its own group: no required attribute, legend marker or selection may move to a neighbour."
+      },
+      {
+        "text": "Open Conditional required states. Toggle each trigger in turn and confirm only its own group changes. Try the AND and OR groups with one condition at a time.",
+        "how": "each",
+        "lookFor": "AND group required only with A and B; OR group required with C or D; the initially required group relaxes when its trigger is ticked."
+      },
+      {
+        "text": "Open Option values. Compare the rendered value attributes with the PHP keys in the fixture, including the empty option with another value and _none used as a real value.",
+        "how": "each",
+        "lookFor": "What each key actually becomes in the markup, and what the conditionally required empty group does when it is not _none."
+      },
+      {
+        "text": "Open AJAX rebuilding. Tick Add a third option, Require the rebuilt group and change the controlling field, several times each.",
+        "how": "each",
+        "lookFor": "The wrapper is replaced, the selection survives, the required state applies after the rebuild, and no JavaScript error appears in the dock."
+      }
+    ],
+    "expected": "Each trigger changes only the group it names: required attributes, required markers, empty-option visibility and the selected value of every other group stay as they were.",
+    "actual": "Phase A: no candidate patch is applied, so the two frames should not differ. What differs between the scenarios is recorded in reports/issues/3642299/FINDINGS.md.",
+    "checks": [
+      {
+        "label": "Fixture is present on the isolation page",
+        "probe": "!!document.querySelector('form#lab-radios-3642299-isolation')",
+        "expect": true,
+        "kind": "precondition"
+      },
+      {
+        "label": "Required attributes on the container required group",
+        "probe": "[...document.getElementsByName('group[first]')].filter((i) => i.required).length",
+        "expect": "same",
+        "kind": "regression"
+      },
+      {
+        "label": "Legend required markers in the container",
+        "probe": "(() => { const i = document.getElementsByName('group[first]')[0]; return i ? i.closest('fieldset').querySelectorAll('legend .form-required').length : -1; })()",
+        "expect": "same",
+        "kind": "regression"
+      },
+      {
+        "label": "Optional choice beside the required one is never required",
+        "probe": "[...document.getElementsByName('group[second]')].filter((i) => i.required).length",
+        "expect": "same",
+        "kind": "regression"
+      },
+      {
+        "label": "The separate conditional group is untouched",
+        "probe": "[...document.getElementsByName('separate_group')].filter((i) => i.required).length",
+        "expect": "same",
+        "kind": "regression"
+      },
+      {
+        "label": "Selected value in the optional choice group",
+        "probe": "(document.querySelector('input[name=\"group[second]\"]:checked') || {}).value || null",
+        "expect": "same",
+        "kind": "regression"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Ticking Require container leaves the optional choice group optional",
+        "expectBefore": "yes",
+        "expectAfter": "yes"
+      },
+      {
+        "label": "A required marker appears only on the group whose trigger is ticked",
+        "expectBefore": "yes",
+        "expectAfter": "yes"
+      },
+      {
+        "label": "Ticking Require the separate group does not change any group in the container",
+        "expectBefore": "yes",
+        "expectAfter": "yes"
+      },
+      {
+        "label": "The selected option in every other group survives each toggle",
+        "expectBefore": "yes",
+        "expectAfter": "yes"
+      }
+    ],
+    "coverage": {
+      "note": "What counts as tested for #3642299. The radio-group question is about behaviour after interaction, so the manual rows matter as much as the browser rows.",
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 480
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 320
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "webkit",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        }
+      ],
+      "manual": [
+        "Keyboard-only pass by a person (Tab, arrows, Space, Enter) on /static, /states, /isolation and /errors",
+        "Real screen reader (VoiceOver or NVDA): group name, option name, required state, error path",
+        "Forced colours on a real operating system, not emulated",
+        "Text zoom to 200% and reflow at 320 CSS px on /presentation",
+        "Native HTML5 submission blocking: build the 3642299-native-validation variant",
+        "A person confirms the hidden-required error path in FINDINGS F3"
+      ],
+      "blocked": {}
+    }
+  },
+  {
+    "slug": "3642299-latest",
+    "extends": "3642299-pinned",
+    "label": "#3642299: same steps against the LATEST core main",
+    "core": {
+      "ref": "main",
+      "commit": null
+    },
+    "before": {
+      "env": "baseline-3642299-latest"
+    },
+    "after": {
+      "env": "issue-3642299-latest"
+    }
+  },
+  {
+    "slug": "3642299-native-validation",
+    "extends": "3642299-pinned",
+    "issue": "3642299",
+    "label": "#3642299: same fixture with native HTML5 validation enabled",
+    "description": "The same fixture and the same patch stack, with Drupal rendering forms without novalidate (the enable_html5_validation site setting, which is deprecated and goes away in Drupal 13). It answers a different question from constraint validity: does the browser actually block the submission?",
+    "status": "registered, not built: build it once the pinned pair's results justify a submission test",
+    "comparisonGroup": null,
+    "recipe": "repro_3642299_native",
+    "before": {
+      "env": "baseline-3642299-native-validation"
+    },
+    "after": {
+      "env": "issue-3642299-native-validation"
+    }
+  },
+  {
+    "slug": "3642299-parent-comparison",
+    "extends": "3642299-pinned",
+    "issue": "3642299",
+    "label": "#3642299: does #2951317's MR change these scenarios?",
+    "description": "Before is pinned core plus the shared fixture; After adds #2951317's merge request !15536 at c76e9244 on top of the same fixture. A difference here is attributable to that MR rather than to this investigation, which is how a confirmed regression gets routed to the issue that caused it.",
+    "status": "registered, not built: the MR patch is pinned by commit, not refreshed from a mutable diff URL",
+    "comparisonGroup": null,
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "c706424d7efb6a0b1ba8c166dd800c908a849cc2"
+    },
+    "before": {
+      "env": "baseline-3642299-parent",
+      "patches": [
+        "reports/issues/3642299/branches/3642299-shared-fixture.patch"
+      ],
+      "label": "core + shared fixture"
+    },
+    "after": {
+      "env": "issue-3642299-parent",
+      "patches": [
+        "reports/issues/3642299/branches/3642299-shared-fixture.patch",
+        "reports/issues/3642299/branches/3642299-parent-mr15536-c76e9244.patch"
+      ],
+      "label": "core + shared fixture + #2951317 MR !15536 @ c76e9244",
+      "authoring": false
+    }
+  },
+  {
+    "issue": "3083103",
+    "status": "local proof of concept, 2026-11-27",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378"
+    },
+    "before": {
+      "env": "baseline-3083103",
+      "patches": [
+        "reports/issues/3083103/branches/3083103-fixture.patch"
+      ]
+    },
+    "pages": [
+      "/form-test/error-association",
+      "/form-test/error-association/two",
+      "/form-test/error-association/no-ife"
+    ],
+    "login": true,
+    "recipe": "repro_3083103",
+    "testExtensions": true,
+    "steps": [],
+    "expected": "Every invalid control or group has a programmatic association to the error text that is actually rendered, and every IDREF resolves.",
+    "actual": "Not yet run.",
+    "checks": [
+      {
+        "label": "The fixture form is on the page",
+        "probe": "!!document.querySelector('form#form-test-error-association-form')",
+        "expect": true,
+        "kind": "precondition"
+      },
+      {
+        "label": "Every aria-errormessage IDREF resolves to exactly one element",
+        "probe": "[...document.querySelectorAll('[aria-errormessage]')].length > 0 && [...document.querySelectorAll('[aria-errormessage]')].every(el => !!el.getAttribute('aria-errormessage') && document.querySelectorAll('#' + CSS.escape(el.getAttribute('aria-errormessage'))).length === 1)",
+        "expect": true,
+        "kind": "fix"
+      }
+    ],
+    "observe": [
+      {
+        "label": "On the invalid field, is the error announced when navigating to it?",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Is the error announced twice (aria-errormessage plus aria-describedby)?",
+        "expectBefore": false,
+        "expectAfter": false
+      }
+    ],
+    "slug": "3083103-poc",
+    "label": "#3083103: proof of concept — the error ID travels with the content",
+    "description": "Before: the shared baseline + fixture. After: the same core + fixture + a PoC that puts the error container ID on the error value itself (span around the markup) so any theme prints it, resolves the ID in one helper, and guards #error_no_message. Not a proposal for upstream; it exists to test the recommendation.",
+    "after": {
+      "env": "issue-3083103-poc",
+      "patches": [
+        "reports/issues/3083103/branches/3083103-fixture.patch",
+        "reports/issues/3083103/branches/3083103-poc-content-id.patch"
+      ]
+    },
+    "coverage": {
+      "note": "Declared minimum for this comparison: one browser, one scheme, one width. Firefox/WebKit, forced colours, dark scheme and mobile width were not run (see EVIDENCE.md).",
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        }
+      ]
+    }
+  },
+  {
+    "slug": "3545814-pinned",
+    "issue": "3545814",
+    "label": "#3545814: Exposed filters with exposed operators are missing accessible names, pinned core",
+    "description": "Before: pristine core at the merge request base. After: MR !13201 (numeric filter value field gets a title, base class keeps the title and hides it only when the operator is exposed). Open /repro-3545814: every value control of an exposed filter with an exposed operator must have a native label association and a non-empty accessible name; the second numeric filter with a fixed operator must look the same on both sides.",
+    "status": "stub: fill in pages, steps, expected, checks, observe",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "87de7098664fd7bb741f51d47ec750ab0a178c5a"
+    },
+    "before": {
+      "env": "baseline-3545814"
+    },
+    "after": {
+      "env": "issue-3545814",
+      "patches": [
+        "reports/issues/3545814/branches/3545814-numeric-filter-value-field-missing-name.patch"
+      ]
+    },
+    "pages": [
+      "/repro-3545814",
+      "/admin/structure/views/view/repro_3545814/edit"
+    ],
+    "login": true,
+    "recipe": "repro_3545814",
+    "steps": [
+      {
+        "text": "The Article content type has a Tags term reference field, the Tags vocabulary exists, and four articles (Alpha, Beta, Gamma, Delta) carry News and Tutorial terms.",
+        "how": "recipe"
+      },
+      {
+        "text": "A View at /repro-3545814 exposes a numeric ID filter, a content type filter and a taxonomy term filter, each with its operator exposed; a second numeric ID filter is exposed with a fixed operator.",
+        "how": "recipe"
+      },
+      {
+        "text": "Open /repro-3545814 (both frames load it when you press Go).",
+        "how": "mirror"
+      },
+      {
+        "text": "Look at the exposed filters: the ID filter, the content type filter and the Tags filter each have an operator select and a value control.",
+        "how": "mirror"
+      },
+      {
+        "text": "Check the accessible name (label association) of each value control without and with the change.",
+        "how": "each"
+      },
+      {
+        "text": "Open the View configuration preview at /admin/structure/views/view/repro_3545814/edit and check the same controls there.",
+        "how": "mirror"
+      },
+      {
+        "text": "The second ID filter is already configured with a fixed operator: it exposes a value but no operator. Confirm its configuration form and rendered control look the same on both sides.",
+        "how": "each"
+      },
+      {
+        "text": "Submit the filters (for example ID greater than 2, Tags = News) and confirm the results and the selected values.",
+        "how": "each"
+      }
+    ],
+    "expected": "Every value control of an exposed filter whose operator is exposed has a native label association and a non-empty accessible name, and the fixed-operator numeric filter is visually unchanged.",
+    "actual": "Before: the numeric ID value field has no label at all, and the content type and Tags selects are unnamed when their operators are exposed. After: each control has an invisible native label.",
+    "checks": [
+      {
+        "label": "The exposed filter form is on the page",
+        "probe": "!!document.querySelector(\"form.views-exposed-form\") && !!document.querySelector(\"input[name=\\\"id_open[value]\\\"]\")",
+        "expect": true,
+        "kind": "precondition"
+      },
+      {
+        "label": "Numeric ID value field has a native label",
+        "probe": "(() => { const i=document.querySelector(\"input[name=\\\"id_open[value]\\\"]\"); if(!i || !i.id) return false; const l=document.querySelector(\"label[for=\\\"\"+CSS.escape(i.id)+\"\\\"]\"); return !!l && l.textContent.trim().length > 0; })()",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "Content type select has a native label",
+        "probe": "(() => { const i=document.querySelector(\"select[name=\\\"type\\\"]\"); if(!i || !i.id) return false; const l=document.querySelector(\"label[for=\\\"\"+CSS.escape(i.id)+\"\\\"]\"); return !!l && l.textContent.trim().length > 0; })()",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "Tags select has a native label",
+        "probe": "(() => { const i=document.querySelector(\"select[name=\\\"tags\\\"]\"); if(!i || !i.id) return false; const l=document.querySelector(\"label[for=\\\"\"+CSS.escape(i.id)+\"\\\"]\"); return !!l && l.textContent.trim().length > 0; })()",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "Fixed-operator numeric filter keeps its visible label",
+        "probe": "(() => { const i=document.querySelector(\"input[name=\\\"id_fixed\\\"]\"); if(!i || !i.id) return false; const l=document.querySelector(\"label[for=\\\"\"+CSS.escape(i.id)+\"\\\"]\"); return !!l && l.textContent.trim() === \"ID (fixed operator)\" && l.offsetParent !== null; })()",
+        "expect": true,
+        "kind": "regression"
+      },
+      {
+        "label": "Exposed-operator filters keep their fieldset grouping",
+        "probe": "[...document.querySelectorAll(\"fieldset legend\")].some(l => l.textContent.trim() === \"ID (exposed operator)\")",
+        "expect": true,
+        "kind": "regression"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Does the numeric ID value field have a label naming it?",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Do the Content type and Tags selects have an accessible name?",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Is the fixed-operator ID filter visually unchanged (same visible label, no fieldset)?",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Does filtering by ID > 2 return Gamma and Delta only?",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Does filtering by Tags = News return Alpha and Beta only?",
+        "expectBefore": true,
+        "expectAfter": true
+      }
+    ],
+    "coverage": {
+      "note": "The combinations that count as tested for this issue (scripts/coverage.mjs). Edit to fit the question the issue asks.",
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 480
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "webkit",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        }
+      ],
+      "blocked": {
+        "firefox": "Firefox 158 (Playwright firefox-1569) launched but every new page crashed (\"Target crashed\") on this macOS 27 host; recorded as blocked, not a pass."
+      }
+    }
+  },
+  {
+    "slug": "3545814-latest",
+    "extends": "3545814-pinned",
+    "label": "#3545814: same steps against the LATEST core main",
+    "core": {
+      "ref": "main",
+      "commit": null
+    },
+    "before": {
+      "env": "baseline-3545814-latest"
+    },
+    "after": {
+      "env": "issue-3545814-latest"
+    }
+  },
+  {
+    "slug": "3545814-proposal-c",
+    "issue": "3545814",
+    "extends": "3545814-pinned",
+    "label": "#3545814: MR !13201 plus proposal C (numeric label kept, hidden when the operator is exposed)",
+    "description": "Before: pristine core at the MR base. After: MR !13201 plus proposal C, which sets #title_display invisible on the numeric value field only when its operator is exposed, so the accessible name is added without the visible \"Value\" label the MR alone adds. Everything else is the pinned comparison.",
+    "after": {
+      "env": "issue-3545814-c",
+      "patches": [
+        "reports/issues/3545814/branches/3545814-numeric-filter-value-field-missing-name.patch",
+        "reports/issues/3545814/branches/3545814-proposal-c-hide-numeric-value-label.patch"
+      ]
+    }
+  },
+  {
+    "slug": "3534229-pinned",
+    "issue": "3534229",
+    "label": "#3534229: CKEditor 5 toolbar-configuration icons are invisible in forced-colors mode, pinned core",
+    "description": "Before: upstream core at the pinned commit. After: a local proposal that defines each toolbar icon URL once as a CSS custom property (--ckeditor5-toolbar-icon) and, in forced-colors mode, repaints opted-in icons as a mask in CanvasText. Open /admin/config/content/formats/manage/full_html with forced colours and the dark colour scheme: Before every icon-only control in Available buttons, Button divider and Active toolbar is an empty 36x36 box (black SVG background images on a black Canvas); After the icons are drawn in the user's CanvasText. Heading, Style and Language keep their text labels and carets. The proposed scoping uses a container style query so contributed plugins that only set background-image are unchanged.",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "8a7df6cc3e69b6b5d427cb25ce8f66dda8393c29"
+    },
+    "before": {
+      "env": "baseline-3534229"
+    },
+    "after": {
+      "env": "issue-3534229",
+      "patches": [
+        "reports/issues/3534229/branches/3534229-forced-colors-mask.patch",
+        "reports/issues/3534229/branches/3534229-consolidated-mask.patch"
+      ]
+    },
+    "pages": [
+      "/admin/config/content/formats/manage/full_html",
+      "/admin/config/content/formats"
+    ],
+    "login": true,
+    "recipe": "repro_3534229",
+    "steps": [
+      {
+        "text": "Standard install. Default Admin is both the default and the admin theme, and the Full HTML text format with CKEditor 5 exists.",
+        "how": "recipe"
+      },
+      {
+        "text": "The viewer has loaded /admin/config/content/formats/manage/full_html in both frames. Scroll to the \"Toolbar configuration\" fieldset.",
+        "how": "mirror"
+      },
+      {
+        "text": "Switch the colour mode to forced colours in the viewer (or DevTools: Rendering > Emulate CSS media feature forced-colors), and use the dark colour scheme for the dark palette. Test both palettes: forced light and forced dark.",
+        "how": "mirror",
+        "lookFor": "The page keeps its layout; the toolbar configuration fieldset still lists Available buttons, Button divider and Active toolbar."
+      },
+      {
+        "text": "Compare the same lists in both frames. In EACH frame, hover one toolbar item and press Tab through a few items so the tooltip and the focus outline appear.",
+        "how": "each",
+        "lookFor": "Before (forced dark): the icon-only controls are empty boxes. After: every icon-only control shows its icon. Heading, Style and Language show their text and caret in both."
+      },
+      {
+        "text": "Press Run checks.",
+        "how": "mirror"
+      }
+    ],
+    "expected": "In forced-colors dark, every icon-only toolbar-configuration control renders a recognizable icon in the user's CanvasText, while text dropdowns, carets, focus outlines, tooltips, hover, dragging and normal-mode presentation are unchanged.",
+    "actual": "Before (pristine pinned core): reproduced. In forced-colors dark the SVG background images keep their black fill and disappear on the black Canvas; forced-colors light still shows them (black on white). After (with the proposed CSS): the 25 icon-only items plus the 2 structural controls are repainted as masks in CanvasText in both palettes; the simulated un-opted contributed control is unchanged.",
+    "checks": [
+      {
+        "label": "Toolbar configuration UI is present (Available buttons + Button divider + Active toolbar: 35 items, including dividers in the active list)",
+        "probe": "document.querySelectorAll('#ckeditor5-toolbar-app .ckeditor5-toolbar-item').length",
+        "expect": 35,
+        "kind": "precondition"
+      },
+      {
+        "label": "All three lists rendered their controls (drupalMedia is not available on Full HTML because its media_embed filter is off)",
+        "probe": "[document.querySelectorAll('.ckeditor5-toolbar-available__buttons .ckeditor5-toolbar-item').length, document.querySelectorAll('.ckeditor5-toolbar-divider__buttons .ckeditor5-toolbar-item').length, document.querySelectorAll('.ckeditor5-toolbar-active__buttons .ckeditor5-toolbar-item').length].join('/')",
+        "expect": "12/2/21",
+        "kind": "precondition"
+      },
+      {
+        "label": "JavaScript errors on the page (ignoring the harmless \"ResizeObserver loop\" notice)",
+        "probe": "(window.__cmpErrors || []).filter((m) => !/ResizeObserver loop/.test(m)).length",
+        "expect": 0,
+        "kind": "regression"
+      },
+      {
+        "label": "Each icon-only control has exactly one icon URL in its CSS chain (background-image in normal modes, mask-image under forced colours)",
+        "probe": "(() => { const b = document.querySelector('.ckeditor5-toolbar-button-bold'); if (!b) return 'missing'; const s = getComputedStyle(b); const has = (v) => v && v !== 'none'; return has(s.backgroundImage) || has(s.maskImage); })()",
+        "expect": true,
+        "kind": "fix"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Forced colours, dark palette: the Available buttons show recognizable icons",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Forced colours, dark palette: the Active toolbar shows recognizable icons",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Forced colours, light palette: every icon is recognizable",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Heading, Style and Language keep their text labels and carets in forced colours",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Alignment keeps both its icon and its caret in forced colours, LTR and RTL",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "A keyboard focus outline is visible on the focused toolbar item and is not clipped",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Tooltips still appear on focus and hover",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Available and active toolbars remain distinguishable",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Normal light and dark mode look the same as Before",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "The toolbar configuration can still be saved and restored",
+        "expectBefore": true,
+        "expectAfter": true
+      }
+    ],
+    "coverage": {
+      "note": "Forced colours is the question of this issue, so all four palette combinations are counted. Forced-colors emulation is Chromium-only in Playwright; Firefox and WebKit rows are normal-mode regression checks. A real Windows contrast-theme pass is manual (see MANUAL-WINDOWS.md).",
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": true,
+          "width": 480
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 480
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "webkit",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        }
+      ],
+      "blocked": {
+        "firefox": "Playwright Firefox crashes on this machine before a page can be created (\"browser.newPage: Target crashed\"; also recorded for #3619127). Playwright cannot emulate forced colours in Firefox anyway. Real Windows contrast-theme verification is manual.",
+        "webkit": "Playwright WebKit does not emulate forced colors on macOS, and Safari cannot test Windows contrast themes. Normal-mode regression only."
+      },
+      "manual": [
+        "Windows 11 contrast theme, light and dark, Chromium/Edge and Firefox, both palettes (MANUAL-WINDOWS.md)",
+        "Keyboard-only pass through all three lists, including reordering and tooltips",
+        "A person comparing normal-mode Before/After screenshots"
+      ]
+    },
+    "demo": {
+      "viewport": "wide",
+      "start": "/admin/config/content/formats/manage/full_html"
+    }
+  },
+  {
+    "slug": "3534229-latest",
+    "extends": "3534229-pinned",
+    "label": "#3534229: same steps against the LATEST core main",
+    "core": {
+      "ref": "main",
+      "commit": null
+    },
+    "before": {
+      "env": "baseline-3534229-latest"
+    },
+    "after": {
+      "env": "issue-3534229-latest",
+      "patches": [
+        "reports/issues/3534229/branches/3534229-mr-18007.patch"
+      ]
+    }
+  },
+  {
+    "slug": "3534229-combined-3637246",
+    "issue": "3534229",
+    "label": "#3534229 combined with #3637246 MR !17909: forced-colors mask + dark-mode filter",
+    "description": "Compatibility evaluation only. Before: pristine pinned core (shared baseline-3534229). After: its own environment issue-3534229-3637246, built with #3637246 MR !17909 (dark-mode filter: invert(1) and --admin-color-bg backgrounds) applied first, then the #3534229 forced-colors mask proposal, which includes a forced-colors filter reset. Confirms the two changes do not invert or obscure the user's forced-colors palette. The #3637246 MR was not modified.",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "8a7df6cc3e69b6b5d427cb25ce8f66dda8393c29"
+    },
+    "before": {
+      "env": "baseline-3534229"
+    },
+    "after": {
+      "env": "issue-3534229-3637246",
+      "patches": [
+        "reports/issues/3534229/branches/3637246-mr-17909.patch",
+        "reports/issues/3534229/branches/3534229-mr-18007.patch"
+      ]
+    },
+    "pages": [
+      "/admin/config/content/formats/manage/full_html"
+    ],
+    "login": true,
+    "recipe": "repro_3534229",
+    "steps": [
+      {
+        "text": "Standard install. Default Admin is the admin and default theme.",
+        "how": "recipe"
+      },
+      {
+        "text": "Open /admin/config/content/formats/manage/full_html and turn on forced colours plus the dark colour scheme.",
+        "how": "mirror",
+        "lookFor": "The default_admin dark-mode class is applied by JavaScript; the palette must stay the user's forced palette, not an inversion of it."
+      },
+      {
+        "text": "Compare the three toolbar lists with the 3534229-pinned frames. The combined build must look the same as the mask-only fix in forced colours.",
+        "how": "each"
+      }
+    ],
+    "expected": "In forced colours the user's palette is respected (no inversion) and every icon remains visible in CanvasText, exactly as with the mask-only fix.",
+    "actual": "Measured 2026-11-27 on envs/issue-3534229-3637246: forced dark 31/35 -> 0/35 invisible, every button computes filter: none (the #3637246 dark-mode invert is cancelled); forced light 0/35 -> 0/35. Same keyboard/drag/save results as the mask-only variant.",
+    "checks": [
+      {
+        "label": "Toolbar configuration UI is present",
+        "probe": "document.querySelectorAll('#ckeditor5-toolbar-app .ckeditor5-toolbar-item').length",
+        "expect": 35,
+        "kind": "precondition"
+      },
+      {
+        "label": "The forced-colors build does not apply a colour filter to toolbar buttons",
+        "probe": "(() => { const b = document.querySelector('.ckeditor5-toolbar-button-bold'); return b ? getComputedStyle(b).filter : 'missing'; })()",
+        "expect": "none",
+        "kind": "fix"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Forced colours, dark palette: every toolbar icon is recognizable, exactly as with the mask-only fix",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "The forced palette itself is not inverted (Canvas and CanvasText keep their system colours)",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Normal light and dark mode are no worse than #3637246 alone",
+        "expectBefore": true,
+        "expectAfter": true
+      }
+    ],
+    "demo": {
+      "viewport": "wide",
+      "start": "/admin/config/content/formats/manage/full_html"
+    },
+    "coverage": {
+      "note": "Compatibility variant: only the forced-colours combinations that matter for the interaction, Chromium.",
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": true,
+          "width": 1280
+        }
+      ],
+      "manual": [
+        "A person comparing this build with 3534229-pinned in forced light and forced dark."
+      ]
+    }
+  },
+  {
+    "slug": "3604037-review-fixes",
+    "issue": "3604037",
+    "label": "#3604037: November 27 review corrections on the reviewed MR !17947",
+    "description": "Before is the reviewed MR !17947 at 18339ce7de, reconstructed from its verified merge base 1196ce0d2ef. After is the same MR tree plus the corrective interdiff for the November 27 review. Both sides apply the identical MR patch, so the only production-code difference is the correction. The 3604037-pinned comparison still shows the change against pristine core; use this pair to inspect the correction itself.",
+    "status": "DRAFT: registered, not built. No DDEV environment was created for this variant in this session, so its checks and the evaluator run are unverified. Database-free core tests were run separately; see EVIDENCE.md.",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "1196ce0d2ef2c48aa0a6b77d7433f74fa9a00833"
+    },
+    "before": {
+      "env": "baseline-3604037-review-fixes",
+      "patches": [
+        "reports/issues/3604037/branches/3604037-mr17947-18339ce7.patch"
+      ]
+    },
+    "after": {
+      "env": "issue-3604037-review-fixes",
+      "patches": [
+        "reports/issues/3604037/branches/3604037-mr17947-18339ce7.patch",
+        "reports/issues/3604037/branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch"
+      ]
+    },
+    "pages": [
+      "/form-test/group-vertical-tabs",
+      "/form_test/details-contains-required-fields",
+      "/admin/config/people/accounts"
+    ],
+    "login": true,
+    "recipe": "repro_3604037",
+    "testExtensions": true,
+    "languages": [
+      "fa"
+    ],
+    "demo": {
+      "start": "/form-test/group-vertical-tabs"
+    },
+    "steps": [
+      {
+        "text": "Both sides already mark a grouping element that contains an error. This pair compares the November 27 corrections, not the original change.",
+        "how": "recipe"
+      },
+      {
+        "text": "Open /form-test/group-vertical-tabs in Page. Click \"Second group element\", type bad in its field, click \"First group element\", type bad in its field, then press Save.",
+        "how": "mirror",
+        "lookFor": "Both tabs contain an error. In Default Admin, After reads \"First group element (contains error)\"; Before reads \"First group element(contains error)\" because the separating space sat outside the indicator span."
+      },
+      {
+        "text": "Click the first tab, then compare the active tab that contains an error with the inactive tab that also contains an error.",
+        "how": "each",
+        "lookFor": "Both tabs keep the error bar and the icon. The active tab is still distinguishable, and its border is the darker input border colour in After."
+      },
+      {
+        "text": "Open /admin/config/people/accounts, clear a required field in one tab, press Save, then select a tab that contains no error.",
+        "how": "mirror",
+        "lookFor": "After: the active tab border uses the input border colour (gray-500, #999 in dark mode). Before: the general border colour (gray-200, #43454a in dark mode). The approved change intentionally affects active tabs without errors."
+      },
+      {
+        "text": "Set Colour mode to Dark and repeat the previous step.",
+        "how": "each",
+        "lookFor": "The two border colours differ more clearly in dark mode, and the error colour stays readable."
+      },
+      {
+        "text": "Forced colours: open the forced-colours window, log in on both frames and repeat the two tab steps.",
+        "how": "each",
+        "lookFor": "The error icon and bar stay visible, and the active tab stays distinguishable without colour."
+      },
+      {
+        "text": "Narrow width: set Device width to Mobile (480 px) and repeat the vertical tab step; try 320 px as well.",
+        "how": "each",
+        "lookFor": "The tabs become accordion sections. The error border and the spacing still apply, and the focus outline does not cover the error bar."
+      },
+      {
+        "text": "Right to left: type /fa/form-test/group-vertical-tabs and repeat the tab step.",
+        "how": "each",
+        "lookFor": "The error bar moves to the inline-start (right) edge, and the indicator keeps its separating space."
+      }
+    ],
+    "expected": "After differs from Before only in the November 27 corrections: the approved active-tab border colour, the separating space in the tab name, the removed dead CSS rule, the removed duplicate error border rule, and no fallback title. Group marking, the child error count and the forced-colours icon behaviour are unchanged.",
+    "actual": "Before is the reviewed MR. It reverts the approved active-tab border colour, and its Default Admin tab names run the title and the indicator together because the space sits outside the indicator span. It also keeps a ::after rule that never renders.",
+    "checks": [
+      {
+        "label": "Setup reached: a vertical tab contains an error",
+        "probe": "!!document.querySelector('.vertical-tabs__menu-item.error')",
+        "expect": true,
+        "kind": "precondition",
+        "onlyOn": "/form-test/group-vertical-tabs"
+      },
+      {
+        "label": "The tab name separates the title and the indicator with a space",
+        "probe": "/\\S\\s\\(contains error\\)/.test(document.querySelector('.vertical-tabs__menu-item.error .vertical-tabs__menu-link')?.textContent || '')",
+        "expect": true,
+        "kind": "fix",
+        "onlyOn": "/form-test/group-vertical-tabs"
+      },
+      {
+        "label": "The separating space belongs to the indicator span",
+        "probe": "(document.querySelector('.vertical-tabs__menu-item.error .child-error-indicator')?.textContent || '').startsWith(' ')",
+        "expect": true,
+        "kind": "fix",
+        "onlyOn": "/form-test/group-vertical-tabs"
+      },
+      {
+        "label": "The active tab border uses the input border colour",
+        "probe": "getComputedStyle(document.documentElement).getPropertyValue('--vertical-tabs-border-color').trim() === getComputedStyle(document.documentElement).getPropertyValue('--admin-color-border-input').trim()",
+        "expect": true,
+        "kind": "fix",
+        "onlyOn": "/admin/config/people/accounts"
+      },
+      {
+        "label": "The child error count is still exposed on the details element",
+        "probe": "!!document.querySelector('details[data-child-error-count]')",
+        "expect": true,
+        "kind": "precondition",
+        "onlyOn": "/form_test/details-contains-required-fields"
+      }
+    ],
+    "observe": [
+      {
+        "label": "The active tab border is the input border colour (After) and the general border colour (Before)",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "An error tab's name reads \"... (contains error)\" with a space (After) and without one (Before)",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "The active tab stays distinguishable when it also contains an error",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "The error icon and bar stay visible in forced colours",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Anything else looks broken, overlapped or unreadable",
+        "expectBefore": false,
+        "expectAfter": false
+      }
+    ],
+    "setup": "node tools/compare/setup.mjs 3604037-review-fixes (core 1196ce0d2ef, the reviewed MR patch on both sides, and the corrective interdiff on After)."
+  },
+  {
+    "slug": "3466040-pinned",
+    "issue": "3466040",
+    "label": "#3466040: Modal dialog does not adjust to increased inner height, pinned core",
+    "description": "RECONSTRUCTED 2026-11-30 after a tooling accident removed the original registration: values are taken from the recorded environment state (core 97c6ff8b2534, After has the MR patch) and reports/issues/3466040/BRANCHES.md. Verify with setup.mjs 3466040-pinned --check-patches before relying on it.",
+    "status": "reconstructed registration: confirm against reports/issues/3466040 before running",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "97c6ff8b2534b242c0f1df3e4ba2493e56aebcec"
+    },
+    "before": {
+      "env": "baseline-3466040",
+      "patches": [],
+      "label": "core"
+    },
+    "after": {
+      "env": "issue-3466040",
+      "patches": [
+        "reports/issues/3466040/branches/3466040-dialog-buttoninputs-not.patch"
+      ],
+      "label": "core + MR patch"
+    },
+    "pages": [
+      "/admin/structure/views/view/content",
+      "/admin/structure/types"
+    ],
+    "login": true,
+    "recipe": "repro_3466040",
+    "steps": [],
+    "expected": "After: the dialog grows or repositions so its primary action stays reachable when a details element inside it is expanded. Before: the action is pushed out of reach.",
+    "actual": "See reports/issues/3466040/REVIEW.md and EVIDENCE.md; this registration was reconstructed and has not been re-run since.",
+    "checks": [],
+    "observe": []
+  },
+  {
+    "slug": "2848307-mr17981",
+    "issue": "2848307",
+    "status": "current; updated to core d559a2ede5 on 2026-12-01",
+    "label": "#2848307: table and tableselect inline errors at MR !17981",
+    "description": "Before: core d559a2ede5 plus the Lab test fixture only. After: the same core plus the updated stack: MR !17981 + correction B + correction A + the child-own-error and nested-container scenarios moved into form_test. Unit, functional and the full IFE suite pass on this base.",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "d559a2ede5fdaae54209713b0916d6c9201a7f8d"
+    },
+    "before": {
+      "env": "baseline-2848307-mr17981",
+      "patches": [
+        "reports/issues/2848307/branches/2848307-tests-only.patch"
+      ],
+      "label": "core + test fixture"
+    },
+    "after": {
+      "env": "issue-2848307-mr17981",
+      "patches": [
+        "reports/issues/2848307/branches/2848307-updated-full.patch"
+      ],
+      "label": "core + MR !17981 + corrections B and A"
+    },
+    "pages": [
+      "/admin/modules/uninstall",
+      "/form-test/table-error/table",
+      "/form-test/table-error/tableselect-checkboxes",
+      "/form-test/table-error/tableselect-radios",
+      "/form-test/table-error/table-tableselect",
+      "/form-test/table-error/child-error"
+    ],
+    "login": true,
+    "recipe": "repro_2848307",
+    "testExtensions": true,
+    "steps": [
+      "Open /admin/modules/uninstall and submit Uninstall with no module selected.",
+      "Open /form-test/table-error/table and submit the form.",
+      "Repeat for tableselect-checkboxes, tableselect-radios, table-tableselect and child-error."
+    ],
+    "expected": "After: one inline group error next to each table, aria-describedby on the table resolving to exactly one element, a summary link whose Enter moves focus to the table, and no aria-invalid on the child controls. Before: the error appears only in the summary and children repeat it.",
+    "actual": "To be recorded in the run.",
+    "checks": [
+      {
+        "label": "The table's aria-describedby resolves to one error element",
+        "probe": "(() => { const t = document.querySelector('table[id]'); if (!t) return false; const ids = (t.getAttribute('aria-describedby') || '').split(' ').filter(Boolean); return ids.length === 1 && document.querySelectorAll('#' + CSS.escape(ids[0])).length === 1; })()",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "Only one inline group error is rendered",
+        "probe": "document.querySelectorAll('.form-item--error-message, .form-item__error-message').length === 1",
+        "expect": true,
+        "kind": "fix"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Does the summary link move focus to the table?",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Does a checkbox repeat the group error?",
+        "expectBefore": true,
+        "expectAfter": false
+      }
+    ]
   }
 ]

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A standalone demonstration of the accessible names added to Views exposed filter values when the operator is exposed.">
+<title>Exposed filter names: #3545814 demonstration</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3545814 &middot; merge request !13201</p>
+  <h1>Exposed filters need names for their value controls</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html" aria-current="page">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">When a Views exposed filter also exposes its operator, the value control loses its name. The content type and taxonomy filters have the same problem. The fix keeps the labels for assistive technology and hides them visually, so the form looks the same.</p>
+
+  <ul class="cards">
+    <li>
+      <h2><a href="before.html">Before</a></h2>
+      <p>The value field, the Content type select and the Tags select have no accessible name. The Operator select is named.</p>
+    </li>
+    <li>
+      <h2><a href="after.html">After</a></h2>
+      <p>The same form with the labels &ldquo;Value&rdquo;, &ldquo;Content types&rdquo; and &ldquo;Select terms from vocabulary Tags&rdquo;, visually hidden. A checkbox reveals them.</p>
+    </li>
+  </ul>
+
+  <h2 id="code">What changes in the HTML</h2>
+  <p>Before, the value element has no label; the fieldset legend groups it but does not name it:</p>
+  <pre><code>&lt;fieldset&gt;
+  &lt;legend&gt;ID (exposed operator)&lt;/legend&gt;
+  &lt;label for="op"&gt;Operator&lt;/label&gt;
+  &lt;select id="op"&gt;&hellip;&lt;/select&gt;
+  &lt;<mark>input type="text" id="value" name="nid_open[value]"</mark>&gt;
+&lt;/fieldset&gt;</code></pre>
+
+  <p>After, with the added label highlighted:</p>
+  <pre><code>&lt;fieldset&gt;
+  &lt;legend&gt;ID (exposed operator)&lt;/legend&gt;
+  &lt;label for="op"&gt;Operator&lt;/label&gt;
+  &lt;select id="op"&gt;&hellip;&lt;/select&gt;
+  &lt;<mark>label class="visually-hidden" for="value"&gt;Value&lt;/label&gt;</mark>
+  &lt;input type="text" id="value" name="nid_open[value]"&gt;
+&lt;/fieldset&gt;</code></pre>
+
+  <p>The content type and Tags selects get the same treatment, with the labels &ldquo;Content types&rdquo; and &ldquo;Select terms from vocabulary Tags&rdquo;. The label is present for the accessible name; <code>#title_display =&gt; invisible</code> hides it visually in Drupal.</p>
+
+  <h2 id="names">Accessible names</h2>
+  <table>
+    <caption>Computed names before and after the merge request</caption>
+    <thead>
+      <tr><th scope="col">Control</th><th scope="col">Before</th><th scope="col">After</th></tr>
+    </thead>
+    <tbody>
+      <tr><th scope="row">Numeric value</th><td>no name</td><td>Value</td></tr>
+      <tr><th scope="row">Content types</th><td>no name</td><td>Content types</td></tr>
+      <tr><th scope="row">Tags</th><td>no name</td><td>Select terms from vocabulary Tags</td></tr>
+      <tr><th scope="row">Operator</th><td>Operator</td><td>Operator (unchanged)</td></tr>
+    </tbody>
+  </table>
+  <p>Before, axe reports <code>label</code> for the value field and <code>select-name</code> for the two selects. After, it reports none. The fieldset legends and the operator names are unchanged.</p>
+
+  <h2 id="testing">What to check</h2>
+  <ol>
+    <li>Open <a href="before.html">Before</a>. Tab through the form. The value field, Content type and Tags are announced with no name; the inspector shows an empty name.</li>
+    <li>Open <a href="after.html">After</a> and tab again. The same controls are announced as &ldquo;Value&rdquo;, &ldquo;Content types&rdquo; and &ldquo;Select terms from vocabulary Tags&rdquo;.</li>
+    <li>Tick &ldquo;Show the labels that are visually hidden&rdquo; on the After page. The labels become visible with a dashed outline; the layout otherwise stays the same, and the accessible names do not change.</li>
+    <li>The visible form is identical between Before and After when the labels are hidden. The change is in the accessibility tree, not the layout.</li>
+  </ol>
+
+  <h2 id="limits">What this demonstration is not</h2>
+  <ul>
+    <li>It is simplified Views markup, not a real View or a Drupal installation. The operator, legends and values are representative.</li>
+    <li>It does not cover the date, string, boolean, multiple-value or grouped filters that the lab matrix lists as untested.</li>
+    <li>No person has done the keyboard and screen-reader pass; the lab evidence is synthetic. See the report.</li>
+  </ul>
+
+  <h2 id="evidence">Source and evidence</h2>
+  <ul class="links">
+    <li><a href="https://www.drupal.org/project/drupal/issues/3545814">Drupal core issue #3545814</a></li>
+    <li><a href="https://git.drupalcode.org/project/drupal/-/merge_requests/13201">Merge request !13201</a></li>
+    <li><a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3545814/SUMMARY.md">Lab summary</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3545814/EVIDENCE.md">evidence</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3545814/FILTER-MATRIX.md">filter matrix</a></li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for issue <a href="https://www.drupal.org/project/drupal/issues/3545814">#3545814</a>. Part of the <a href="https://mgifford.github.io/drupal-core-lab/">Drupal core lab</a>.</p>
+</footer>
+</body>
+</html>

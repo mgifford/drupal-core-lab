@@ -1,9 +1,16 @@
 // Does the lab itself work? Checks the lab's own tools, not a Drupal issue.
 //   node scripts/selftest.mjs                   static: syntax of every script, unit tests, variants, docs, cloud/ (no DDEV, no network; CI runs this)
+//                                               Hermetic (tools/compare/hermetic.mjs): ddev, docker, mutagen and gh are refusing stand-ins, only
+//                                               loopback connections and local git remotes are allowed, git config is empty plus
+//                                               safe.bareRepository=explicit. Anything refused is listed and fails the run.
 //   node scripts/selftest.mjs --live <slug>     also, against that built pair: doctor, lint (the tools must RUN: PASS or FAIL, never ERROR),
 //                                               and tools/playwright/evaluate-<nid>.mjs if it exists (output to a temp folder; results.json must be complete)
 //   node scripts/selftest.mjs --network         also read one issue's status from drupal.org (scripts/issue-status.mjs, read-only)
-// Writes nothing into reports/. Exit 1 if any check fails; skipped checks say why.
+//   node scripts/selftest.mjs --keep-going      run the unit tests even when a package they load is missing (normally they are not run:
+//                                               the dependency row says what to install, before minutes are spent on known failures)
+// Writes nothing into reports/. Exit 1 if any check fails; skipped checks say why. Every run also writes .lab-cache/selftest-last.json
+// (git-ignored): each check, and each failing unit test with its class, file, line, root error, missing package or executable, the
+// command that reruns it alone and the usual fix, so a person or an agent reads that instead of the TAP (tools/compare/test-output.mjs).
 import { staticSurvey, isAuthoredPatch } from '../tools/compare/css-build.mjs';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -15,15 +22,32 @@ import { resolveBase, unrecorded } from '../tools/compare/patch-change.mjs';
 import { matrixProblems } from '../tools/compare/coverage-matrix.mjs';
 import { testRunSummary } from '../tools/compare/test-output.mjs';
 import { runProblems } from '../tools/playwright/lib/run-schema.mjs';
+import { checkTask, describeRow, trackedDependencyProblems, primaryCheckout } from '../tools/compare/deps.mjs';
+import { hermeticEnv } from '../tools/compare/hermetic.mjs';
 
 const args = process.argv.slice(2);
 const liveIdx = args.indexOf('--live'); const liveSlug = liveIdx >= 0 ? args[liveIdx + 1] : null;
-if (liveIdx >= 0 && (!liveSlug || liveSlug.startsWith('--'))) { console.error('usage: node scripts/selftest.mjs [--live <slug>] [--network]'); process.exit(2); }
-const results = [];
+if (liveIdx >= 0 && (!liveSlug || liveSlug.startsWith('--'))) { console.error('usage: node scripts/selftest.mjs [--live <slug>] [--network] [--keep-going]'); process.exit(2); }
+const results = [], testFailures = [], started = Date.now();
 const record = (name, status, detail = '') => { results.push({ name, status, detail }); console.log(`${status.padEnd(4)}  ${name}${detail ? `: ${detail}` : ''}`); };
 const run = (cmd, a, opts = {}) => spawnSync(cmd, a, { cwd: labRoot, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024, ...opts });
+const H = hermeticEnv();   // the static checks below run in it; --live and --network use the real environment
+const runStatic = (cmd, a, opts = {}) => run(cmd, a, { env: H.env, ...opts });
 const has = (cmd) => run('sh', ['-c', `command -v ${cmd}`]).status === 0;
 const first = (r) => `${r.stderr || ''}${r.stdout || ''}`.trim().split('\n').filter(Boolean).slice(-3).join(' / ').slice(0, 300);
+
+// 0. before anything slow: do the packages the unit tests load resolve here (tools/compare/deps.mjs), and is no dependency tree or
+// machine-specific symlink tracked (tools/playwright/node_modules was a committed symlink that only worked five folders deep)?
+const deps = checkTask(labRoot, 'selftest');
+{
+  const primary = primaryCheckout(labRoot), reuse = primary && primary !== labRoot ? ` (or reuse ${primary}'s: node scripts/deps.mjs link)` : '';
+  const warn = deps.warnings.length ? `; warning: ${deps.warnings.map((r) => describeRow(r)).join('; ')}` : '';
+  record('packages the unit tests load (deps.mjs check --for=selftest)', deps.ok ? 'ok' : 'FAIL',
+    deps.ok ? `${deps.rows.map((r) => `${r.name} ${r.version}`).join(', ')}${warn}` : `${deps.problems.map((r) => describeRow(r)).join('; ')}. Fix: ${deps.fixes.join(' && ')}${reuse}`);
+  const tracked = trackedDependencyProblems(labRoot);
+  record('no tracked dependency trees or out-of-repository symlinks', tracked.length ? 'FAIL' : 'ok', tracked.length ? `${tracked.map((x) => `${x.path}: ${x.problem}`).join('; ')}. Untrack: git rm --cached <path> (the files on disk stay)` : '');
+}
+const unitTestsBlocked = !deps.ok && !args.includes('--keep-going');
 
 // 1. syntax of the lab's own code
 const SKIP = new Set(['node_modules', '.deps', '.git', 'envs', 'cloud', '.lab-browser', '.claude', '.agents', 'bundles', 'reports']);
@@ -39,12 +63,12 @@ if (!has('php')) record('php -l', 'skip', 'no php on this machine');
 
 // 2. unit tests
 const glob = (dir) => (fs.existsSync(path.join(labRoot, dir)) ? fs.readdirSync(path.join(labRoot, dir)).filter((f) => f.endsWith('.test.mjs')).map((f) => path.join(dir, f)) : []);
-const yamlThere = fs.existsSync(path.join(labRoot, 'tools/compare/.deps/node_modules/js-yaml'));
-for (const [name, list, needsYaml] of [['unit tests: lab tools', glob('tests/lab'), false], ['unit tests: issue packs', glob('tests/issue-pack'), true], ['unit tests: design observations', glob('tests/design'), false]]) {
+for (const [name, list] of [['unit tests: lab tools', glob('tests/lab')], ['unit tests: issue packs', glob('tests/issue-pack')], ['unit tests: design observations', glob('tests/design')]]) {
   if (!list.length) { record(name, 'skip', 'no tests found'); continue; }
-  if (needsYaml && !yamlThere) { record(name, 'skip', 'js-yaml not installed: npm install --prefix tools/compare/.deps js-yaml@4'); continue; }
-  const r = run('node', ['--test', '--test-reporter=tap', '--test-concurrency=1', ...list], { timeout: 600000 });
-  const summary = testRunSummary(r);
+  if (unitTestsBlocked) { record(name, 'skip', `not run: a package they load is missing (first row); --keep-going runs them anyway`); continue; }
+  const r = runStatic('node', ['--test', '--test-reporter=tap', '--test-concurrency=1', ...list], { timeout: 600000 });
+  const summary = testRunSummary(r, { root: labRoot });
+  testFailures.push(...summary.failures.map((f) => ({ group: name, ...f })));
   record(name, summary.ok ? 'ok' : 'FAIL', summary.detail);
 }
 
@@ -69,6 +93,14 @@ for (const [name, list, needsYaml] of [['unit tests: lab tools', glob('tests/lab
     if (v.coverage && v.coverage.matrix) for (const [at, msg] of matrixProblems(v.coverage, `${v.slug}.coverage`)) problems.push(`${at} ${msg}`);
   }
   record('variants', problems.length ? 'FAIL' : 'ok', problems.length ? problems.slice(0, 8).join('; ') : `${vs.length} variants`);
+}
+
+// 3a. the repository's own issue data, index, FOCUS report and variant references. Synthetic tests do not catch a status.json
+// that makes the index crash or a generated report that is stale.
+{
+  const r = runStatic('node', ['scripts/validate-data.mjs']);
+  const detail = r.status === 0 ? first(r) : (r.stdout || '').split('\n').filter((l) => /ERROR|problem/.test(l)).slice(0, 6).join(' | ');
+  record('repository data (validate-data.mjs)', r.status === 0 ? 'ok' : 'FAIL', detail);
 }
 
 // 3b. patches that changed since the base branch say so (scripts/patch-change.mjs): a changed patch file is changed evidence
@@ -97,10 +129,25 @@ for (const [name, list, needsYaml] of [['unit tests: lab tools', glob('tests/lab
 { const r = run('node', ['tools/a11y-mcp/cli.mjs', 'verify']); record('dynamic a11y checkpoints: Playwright MCP integration configured (a11y-mcp cli verify)', r.status === 0 ? 'ok' : 'FAIL', first(r).slice(0, 400)); }
 // 4. documentation links and the published guide
 for (const [name, a] of [['documentation links (check-docs.mjs)', ['scripts/check-docs.mjs']], ['cloud/ up to date (build-cloud.mjs --check)', ['scripts/build-cloud.mjs', '--check']]]) {
-  const r = run('node', a); record(name, r.status === 0 ? 'ok' : 'FAIL', first(r));
+  const r = runStatic('node', a); record(name, r.status === 0 ? 'ok' : 'FAIL', first(r));
 }
-{ const r = run('node', ['scripts/skill-evals.mjs', 'validate']); record('skill evals valid and grounded (skill-evals.mjs validate)', r.status === 0 ? 'ok' : 'FAIL', r.status === 0 ? first(r) : (r.stdout || '').split('\n').filter((l) => /^FAIL|^ {6}/.test(l)).slice(0, 6).join(' | ')); }
+{ const r = runStatic('node', ['scripts/skill-evals.mjs', 'validate']); record('skill evals valid and grounded (skill-evals.mjs validate)', r.status === 0 ? 'ok' : 'FAIL', r.status === 0 ? first(r) : (r.stdout || '').split('\n').filter((l) => /^FAIL|^ {6}/.test(l)).slice(0, 6).join(' | ')); }
+// 4c. AGENTS.md is loaded into every agent session, so each byte is paid on every call. It grew from 7 KB (2026-10-15) to 22.5 KB
+// (2026-12-01) before this check; detail goes into docs/ with a one-line pointer (docs/AGENT-RULES.md shows how).
+{
+  const n = fs.statSync(path.join(labRoot, 'AGENTS.md')).size, max = 14000;
+  record(`AGENTS.md stays short (at most ${max} bytes)`, n > max ? 'FAIL' : 'ok', n > max ? `${n} bytes: move detail into docs/ and leave a one-line rule or pointer` : `${n} bytes`);
+}
 for (const t of ['REPRODUCE.md', 'EVIDENCE.md', 'ISSUE-COMMENT-DRAFT.md']) if (!fs.existsSync(path.join(labRoot, 'reports/_templates', t))) record(`template ${t}`, 'FAIL', 'missing');
+
+// 4b. the static checks above stayed hermetic: no live tool ran, no remote was reached
+{
+  const calls = H.calls();
+  record('static checks touched no live tool or network (hermetic)', calls.length ? 'FAIL' : 'ok', calls.length
+    ? `${calls.length} refused call(s): ${calls.slice(0, 6).map((c) => `${c.call}${c.count > 1 ? ` (x${c.count})` : ''}`).join('; ')}. A test needs its own stand-in (tools/compare/hermetic.mjs standIn) or a local server`
+    : 'ddev, docker, mutagen, gh and remote connections were refused stand-ins; none was called');
+  H.cleanup();
+}
 
 // 5. live: tools against a built pair
 if (liveSlug) {
@@ -138,5 +185,12 @@ if (args.includes('--network')) {
 }
 
 const failed = results.filter((x) => x.status === 'FAIL').length, skipped = results.filter((x) => x.status === 'skip').length;
+const lastFile = path.join(labRoot, '.lab-cache/selftest-last.json');
+try {
+  fs.mkdirSync(path.dirname(lastFile), { recursive: true });
+  fs.writeFileSync(lastFile, `${JSON.stringify({ schema: 1, finished: new Date().toISOString(), seconds: Math.round((Date.now() - started) / 1000), node: process.versions.node,
+    args, ok: !failed, checks: results.map(({ name, status }) => ({ name, status })), failures: testFailures }, null, 1)}\n`);
+  if (failed) console.log(`\nEach failure, classified, with the command that reruns it alone: ${path.relative(process.cwd(), lastFile) || lastFile}`);
+} catch (e) { console.log(`(could not write ${lastFile}: ${e.message})`); }
 console.log(`\n${failed ? `${failed} check(s) FAILED` : 'Self-test passed'} (${results.length - failed - skipped} ok, ${skipped} skipped${liveSlug ? '' : '; add --live <slug> to test the tools against a built pair'}).`);
 process.exit(failed ? 1 : 0);

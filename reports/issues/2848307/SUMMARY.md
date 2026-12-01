@@ -1,45 +1,79 @@
-# #2848307: Tableselect + Inline Form Errors (work summary)
+# #2848307: inline errors on table and tableselect form elements
 
-**DRAFT.** Scoping material only — nothing has been built or run in this lab. This folder was converted to the standard shape
-on 2026-10-14; the original note is unchanged.
+**DRAFT.** The implementation is published as **MR !17981** and its CI is green; the Lab's November
+evidence describes the same tree. A person has not reviewed the patch or the accessibility result.
+Nothing was posted or pushed by this lab.
 
-**This is the entry point for this issue.** Start with **Files and links** below.
+**This is the entry point.** Implementation detail is in [IMPLEMENTATION.md](IMPLEMENTATION.md),
+provenance in [BRANCHES.md](BRANCHES.md), results in [EVIDENCE.md](EVIDENCE.md), commands in
+[REPRODUCE.md](REPRODUCE.md).
 
-Issue: https://www.drupal.org/project/drupal/issues/2848307
-Patch: none in this folder
-Status snapshot: [STATUS.md](STATUS.md)
+## Current state
 
-## Summary
+| | |
+|---|---|
+| Issue | https://www.drupal.org/project/drupal/issues/2848307 — **Needs review**, 32 comments |
+| Current MR | [!17981](https://git.drupalcode.org/project/drupal/-/merge_requests/17981), opened 2026-11-26 by `mgifford`, not draft, mergeable |
+| Head / base | `6b32368ac0db` / `d559a2ede5` (core main, 2026-11-30) |
+| CI | pipeline `1070185` **success** on the merge result; two allowed PHP 8.6 unit failures in unrelated classes |
+| Review threads | none (only the Tugboat preview note) |
+| Earlier MR | !16355 — conflicting, pipeline failed, branch hidden; superseded by !17981 |
+| Canonical patch | [branches/2848307-mr17981.patch](branches/2848307-mr17981.patch) (`a4c7c991…`, applies to `7208feae`) |
 
-The issue reports that a validation error on a `tableselect` (the modules-uninstall table) is shown only in the message
-summary, not inline with the control or associated with it — claimed as a WCAG 2.2 AA failure (SC 1.3.1 Info and
-Relationships). The folder holds an AI work-log describing Playwright MCP setup, a login regression test, a
-reproducibility script and a claimed baseline run, with candidate fixes (extend `FormErrorHandler`, or restructure
-`ModulesUninstallForm`).
+**No new MR or corrective patch is needed.** The Lab's consolidated patch and !17981's change commit
+are the same tree (`8c37c5865ffd`); see [BRANCHES.md](BRANCHES.md#equivalence-proof). The old advice to
+publish the consolidated patch, and the instruction to open a new MR, are obsolete.
 
-## Files and links
+## What the change does
+
+A table or tableselect with its **own** error gets one inline message from a new theme wrapper, an
+`aria-describedby` that keeps existing ID references, and `tabindex="-1"` so the summary link can move
+focus to it. The inherited copy of the group error is removed from child controls, so the message is
+not repeated and rows are not marked `aria-invalid`. The modules uninstall form keeps its error on the
+`uninstall` selection group, prints it once beside the hand-rendered table, and links the summary to
+the real table ID. The earlier whole-form recursive renderer is removed.
+
+## Evidence
+
+- **Historical, 2026-11-26** (base `0387fb94` + consolidated patch, which is the same tree as the MR):
+  19 tests / 62 assertions passing after (10 failures before), full Inline Form Errors suite 28/147,
+  functional tableselect 9/30, FunctionalJavascript 2/19, uninstall filter 1/8, uninstall regression
+  and kernel test passing, lint PASS, Chromium evidence in light/dark/forced colours, keyboard focus
+  and Guidepup. Details and limits: [EVIDENCE.md](EVIDENCE.md#historical-results-2026-11-26).
+- **Equivalence, 2026-11-30**: the consolidated patch applied to `0387fb94` yields the MR change
+  commit's tree exactly; the published `.diff` applied to `7208feae` yields the MR head's tree.
+- **Fresh local run on `7208feae` (2026-11-30)**: pair `2848307-mr17981` built; PHPUnit on the exact
+  `.diff` — IFE **28/147**, uninstall **3/90**, tableselect **9/30** + **2/19**, uninstall filter
+  **1/8**, all OK. Same numbers as November, now observed on the MR's own base.
+- **Updated to current main (2026-12-01)**: base `d559a2ed`; IFE **32/163**, functional **15/37**,
+  uninstall **3/90**, tableselect **9/30** and **2/19**. The two fixture scenarios now live in
+  `form_test`, so the functional test covers them.
+- **CI**: pipeline `1070185` was green on the previous base; it reruns after the MR is updated.
+
+## Outstanding
+
+1. **Two implementation defects, reproduced** ([EVIDENCE.md](EVIDENCE.md#weakness-investigation-2026-11-30)):
+   a descendant's own error is discarded (no inline message, no `aria-invalid`) whenever its table
+   also has an error — even when the two messages differ; and a table inside a `#tree => FALSE`
+   container is never flagged, so the summary link points at a table that cannot take focus. Evidence:
+   [after](lab/2026-11-30T08-27-48-569Z-weaknesses/SUMMARY.md),
+   [before](lab/2026-11-30T08-27-57-161Z-weaknesses/SUMMARY.md). A minimal fix design is in EVIDENCE;
+   no corrective interdiff has been written yet.
+2. **Human review** of the patch, the evidence and the MR text.
+3. **Accessibility gaps**: no real screen reader, no axe scan, no Firefox/WebKit, no measured contrast.
+4. **Evaluator and axe on the fresh pair**, plus a human keyboard and screen-reader pass. The PHPUnit
+   side is done; the browser evaluator has not been re-run against `7208feae`.
+
+## Files
 
 | What | Where |
 |---|---|
-| Original work summary (unchanged) | [ISSUE_2848307_WORK_SUMMARY.md](ISSUE_2848307_WORK_SUMMARY.md) |
-| How to reproduce | [REPRODUCE.md](REPRODUCE.md) |
-| Evidence | [EVIDENCE.md](EVIDENCE.md) |
-| Draft comment (do not post) | [ISSUE-COMMENT-DRAFT.md](ISSUE-COMMENT-DRAFT.md) |
-| Status snapshot | [STATUS.md](STATUS.md) |
-
-## Sources
-
-- https://www.drupal.org/project/drupal/issues/2848307 (checked 2026-10-14)
-
-## Not verified
-
-- No lab run; no pinned Before/After pair, no environment, no commit record.
-- The claimed "baseline" capture points at `tests/playwright/reports/issue-2848307/`, which **does not exist** in this
-  repository, so the result cannot be re-checked here.
-- No patch in this folder; no human review.
-
-## Notes
-
-- The described Playwright artifacts do exist: `tests/playwright/scripts/issue-2848307-mcp-check.js` and
-  `tests/playwright/tests/drupal-login.spec.ts`.
-- Related: #3083103 (programmatically associate error messages); the `inline_form_errors` module.
+| Provenance of every patch and revision | [BRANCHES.md](BRANCHES.md) |
+| Implementation and rejected alternatives | [IMPLEMENTATION.md](IMPLEMENTATION.md) |
+| Verification record and limits | [EVIDENCE.md](EVIDENCE.md) |
+| Commands for the current and historical comparison | [REPRODUCE.md](REPRODUCE.md) |
+| Upstream state and next actions | [UPSTREAM.md](UPSTREAM.md) |
+| Generated status snapshot (2026-11-30) | [status.json](status.json), [STATUS-2026-11-30.md](STATUS-2026-11-30.md) |
+| Dated status note | [STATUS.md](STATUS.md) |
+| Comment draft (superseded) | [ISSUE-COMMENT-DRAFT.md](ISSUE-COMMENT-DRAFT.md) |
+| Historical AI work-log | [ISSUE_2848307_WORK_SUMMARY.md](ISSUE_2848307_WORK_SUMMARY.md) |

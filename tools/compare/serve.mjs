@@ -117,7 +117,8 @@ const sweep=(rules)=>{for(const r of rules){try{
  if(r.media&&/prefers-color-scheme/.test(orig.get(r)||r.media.mediaText)){if(!orig.has(r))orig.set(r,r.media.mediaText);
   r.media.mediaText=S.darkos?orig.get(r).replace(/\\(\\s*prefers-color-scheme:\\s*dark\\s*\\)/g,'all').replace(/\\(\\s*prefers-color-scheme:\\s*light\\s*\\)/g,'not all'):orig.get(r)}
  if(r.cssRules)sweep(r.cssRules)}catch(e){}}};
-const applyOs=()=>{for(const sh of document.styleSheets){try{sweep(sh.cssRules)}catch(e){}}};
+let osOn=false;
+const applyOs=()=>{if(!S.darkos&&!osOn)return;osOn=S.darkos;for(const sh of document.styleSheets){try{sweep(sh.cssRules)}catch(e){}}};
 const applyTheme=()=>{const h=document.documentElement;const dark=S.theme==='dark'||(S.theme==='auto'&&(S.darkos||real('(prefers-color-scheme: dark)').matches));h.classList.toggle('dark-mode',dark)};
 real('(prefers-color-scheme: dark)').addEventListener('change',applyTheme);
 const origDir=document.documentElement.getAttribute('dir');

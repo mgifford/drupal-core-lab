@@ -32,6 +32,15 @@ For Coder handoffs, put the issue-specific scenario in the variant's `steps`, `e
 Generate the common instructions with `node scripts/coder-prompt.mjs <slug> --write`; do not write an independent-site setup.
 The shared template is `prompts/coder-prompt.md`. Regenerate after changing a scenario or patch stack.
 
+## Resources: preflight, checkpoints, shutdown (in full: `docs/AGENT-RULES.md`)
+
+- Run `node scripts/preflight.mjs` before anything that creates, starts, installs or builds (`setup.mjs`, `lab-env.mjs start`,
+  `ddev start`, `composer install`, `yarn install`, `test-mr.mjs`, an evidence run), and again before each new stage.
+  **block** (exit 3): stop and report; do not build. **warn**: finish the stage you are in, then ask; do not add a pair.
+- Stop at a boundary, never mid-write (Composer/Yarn extraction, `drupal install`, `git apply`, an evidence write). Before
+  stopping, record the preflight output, the last completed stage, the next command and each environment's state.
+- Never run `docker system prune` or `docker volume prune`. To free space: `lab-env.mjs trim`, `release-deps`, `reconcile`.
+
 ## Start here (the normal sequence for an issue)
 
     node scripts/doctor.mjs [slug]                       1. is this machine ready? fix what it reports (read-only)
@@ -47,27 +56,16 @@ The shared template is `prompts/coder-prompt.md`. Regenerate after changing a sc
 New issue: `node scripts/new-issue.mjs <nid> --branch <fork-branch>`, then `docs/NEW-ISSUE.md`. People: `docs/FIRST-RUN.md`, `docs/USER-GUIDE.md`.
 Slugs and environments are in `tools/compare/variants.json`; `node scripts/lab-env.mjs status` shows what exists and runs.
 
-## Commands (usage and flags: `docs/COMMANDS.md`)
-All are `node <path> ...` from the repository root; `<slug>` is a variant in `tools/compare/variants.json`.
-
-    scripts/doctor.mjs [slug] [--network]  |  scripts/lab-env.mjs status|start|stop|reset|delete|trim|disk|retire <slug>
-    tools/compare/setup.mjs <slug> [--check-patches | --refresh-patches | --checkout-only | --reinstall | --core-from=<path>]
-    tools/compare/serve.mjs <slug>  |  tools/compare/diff.mjs <slug>  |  tools/playwright/walkthrough.mjs <slug>  |  tools/playwright/tree-diff.mjs <nid|slug>  (accessibility tree, ARIA, speech: docs/ACCESSIBILITY-TREE-DIFF.md)
-    scripts/css-build.mjs <slug> [--check | --build [--corrective]] [--side=after] [--dry-run] [--json] [--stylelint]    .pcss.css to .css with core's own build:css (docs/COMMANDS.md)  |  scripts/lint.mjs <slug> [--contrib]  |  scripts/coverage.mjs <nid>  |  scripts/check-draft.mjs <nid>  |  scripts/findings.mjs add|from-run|set|list  |  scripts/run-mark.mjs <run>
-    scripts/code-map.mjs <env|folder> <symbol|file>    ONE call for locate + read: definition, body, what it calls, who uses it, its tests (or a file outline). Use it instead of a grep, sed, cat chain.
-    scripts/try-tests.mjs <slug> <tests...> [--existing ...] [--patch-out f] [--mr-ref ref]    proposed PHPUnit tests, ONE call: both sides, remove, PHPCS+PHPStan, patch checked against the MR (sites running)
-    scripts/feedback.mjs add|resolve|list <nid>    feedback tied to the run and patch revision it was about, and to the run that answered it (FEEDBACK.md)
-    scripts/bug-feature.mjs draft|prompt|check|export <nid>    the bug summary as Gherkin (Given/When/Then) in BUG.feature: drafted from the variant, rewritten by a model or person, checked (docs/BUG-FEATURE.md)
-    scripts/new-issue.mjs <nid> --branch <b> [--refresh]  |  scripts/capture-patch.mjs <slug> [--name <n>]  (edits in After become a patch, no MR needed)  |  scripts/issue-from-url.mjs <url>  |  scripts/issue-pack.mjs validate|import <pack>  |  scripts/issue-status.mjs <nid>|--all [--write]  |  scripts/index-issues.mjs  |  scripts/issue-archive.mjs <nid> [--dry-run]  (tracking and archiving: docs/ISSUE-LIFECYCLE.md)  |  scripts/make-bundle.mjs <slug>
-    scripts/lab-config.mjs [key]  |  scripts/patch-change.mjs check|record|list  (a changed patch file leaves a record)
-    scripts/issue-pack.mjs edit <pack> <edit.json> | sync-issue <pack> | validate <pack> --repair --targeted   fix the fields the validator named, not the whole pack
-    scripts/issue-intake.mjs fetch|brief|show <nid> ... | handoff write|check|show   compact issue brief and named handoffs (reports/issues/<nid>/intake/, handoffs/); `issue-pack.mjs prepare --compact` uses the brief
-    scripts/skill-evals.mjs list|validate|run <skill>  (evals for .agents/skills: docs/SKILL-EVALS.md)  |  scripts/selftest.mjs  |  scripts/build-cloud.mjs  |  scripts/cloud-bootstrap.mjs <slug>  |  scripts/test-mr.mjs <nid|slug> [--diff=<file>] [--dry-run]   (one command: update, build, start; Coder or local)
+## Commands
+All are `node <path> ...` from the repository root. Every script with its flags, one line each: `docs/COMMANDS.md`.
+To locate and read code, use `scripts/code-map.mjs <env|folder> <symbol|file>` (definition, body, callers, tests in ONE call)
+instead of a grep, sed, cat chain.
 
 ## Read on demand (not loaded every session)
 | When | Read |
 |---|---|
 | a command fails or something behaves oddly | `docs/PITFALLS.md` (search it for the error text first) |
+| several sessions share this checkout, or uncommitted work is not yours | `docs/WORKSPACE-HYGIENE.md` (safe triage, the never-run list, coordination records) |
 | the exact flags of a lab script | `docs/COMMANDS.md` |
 | building, resetting or removing an environment; which environments exist; the manual fallback | `docs/ENVIRONMENTS.md` |
 | changing the viewer (`tools/compare/index.html`, `serve.mjs`) | `docs/VIEWER-DEV.md` (the security rules are there) |
@@ -75,6 +73,9 @@ All are `node <path> ...` from the repository root; `<slug>` is a variant in `to
 | a DDEV Coder task, before writing commands | `docs/CLOUD-QUICKSTART.md` and `tools/compare/cloud/README.md` |
 | generating a Coder handoff | `prompts/README.md`; `node scripts/coder-prompt.mjs <slug> --write` |
 | starting a new issue | `docs/NEW-ISSUE.md` |
+| testing the state a page reaches after interaction, not just the page load | `docs/DYNAMIC-A11Y-CHECKPOINTS.md` |
+| preflight says warn or block; a build stops; freeing disk; stopping environments | `docs/AGENT-RULES.md` (resources) |
+| before a push or pull request; changing a patch or `.pcss.css`; a selftest failure; a unit test | `docs/AGENT-RULES.md` (rules 13, 14, 17 to 24) |
 
 ## Rules for agents
 
@@ -97,8 +98,8 @@ All are `node <path> ...` from the repository root; `<slug>` is a variant in `to
 11. Do not copy code from external projects without a compatible licence and attribution. Dependencies (Playwright, axe-core,
     Guidepup, jsdom) are installed from npm, not vendored.
 12. **Cloud (DDEV Coder workspaces) is opt-in** (`tools/compare/cloud/README.md`, `scripts/cloud-bootstrap.mjs`, `docs/CLOUD-PLAN.md`). Do not sign in to Coder, create or change workspaces, or publish anything without the user.
-13. **Auto-fix is on by default and never silent.** `lab.config.yml` sets `auto_fix.enabled` (read it with `node scripts/lab-config.mjs auto_fix.enabled`; a person can also switch it off for one pull request in the app's CI popover). After opening a pull request, turn CI auto-fix on for it when that prints `true`; leave it off when `false`. An auto-fix commit starts with `autofix:` and its body names the failing check and every file it changed. Changing a patch file (`reports/issues/*/branches/*.patch`, the change under test) is the one thing it must never do quietly: run `node scripts/patch-change.mjs record <patch> --by auto-fix --reason "<why>"` in the same commit (it keeps the original in `original-patches/` and adds a row to `reports/issues/<nid>/PATCH-CHANGES.md`) and say so in the commit body. `selftest` fails a changed patch that has no record.
-14. **Before any push, run `node scripts/ready-to-push.mjs`.** CI tests the pull request merged with the current `main`, so a branch that passes alone can fail there (PR #13 did, on a probe that arrived with `main`). The script fetches the base, stops if the branch is behind it (merge it first), and runs `selftest`. A push still needs the owner's approval; this only says whether it is ready.
+13. **Auto-fix is on by default and never silent.** After opening a pull request, turn CI auto-fix on when `node scripts/lab-config.mjs auto_fix.enabled` prints `true`. An auto-fix that changes a patch file records it with `scripts/patch-change.mjs record` in the same commit.
+14. **Before any push, run `node scripts/ready-to-push.mjs`.** A push still needs the owner's approval; this only says whether it is ready.
 15. **A review reads more than the diff:** the issue and its comments, its parent, related, child and mentioned issues, and the review
     threads of every merge request, closed ones included. `node scripts/issue-intake.mjs fetch <nid>` gets all of them (since 2026-10-16);
     read the brief's related-issues table and unresolved threads before judging a change or drafting a comment, and fetch again before
@@ -109,13 +110,16 @@ All are `node <path> ...` from the repository root; `<slug>` is a variant in `to
     Security Team ("Report a security issue", linked from https://www.drupal.org/security). Lab sites are private test sites: never
     point lab tools at a site other people use. Issues already public (a security advisory, a hardening issue in the public queue) are
     not covered.
-17. **A proposed revision includes a full patch and an interdiff.** Identify the exact prior patch/MR tip and the core base for each
-    artifact. The full patch includes any fixtures its tests require; the interdiff shows only changes from the prior proposal.
-    Verify that each applies to its declared starting tree and that the resulting proposals are equivalent after accounting for core-base
-    changes. Link both from the issue summary and draft handoff. A mutable MR `.diff` URL alone is not a pinned comparison.
+17. **A proposed revision includes a full patch and an interdiff**, each checked with `scripts/patch-validate.mjs`.
+18. **Generated CSS.** A patch that changes a `.pcss.css` includes its rebuilt `.css` (`node scripts/css-build.mjs <slug> --build`).
+19. **Reviewing generated CSS.** Report inconsistent generated files (`css-build.mjs <slug> --check`); never change an imported patch quietly, and never call it passing because the lab repaired it.
+20. **Dependencies are installed, never committed.** In a secondary worktree run `node scripts/deps.mjs link`.
+21. **Static unit tests are hermetic:** never the real `ddev`, `docker`, `mutagen`, `gh` or a remote; use `standIn` (`tools/compare/hermetic.mjs`).
+22. **After a failed selftest, rerun one test, not the suite.** A PERMISSION failure about local ports is the sandbox, not the lab.
+23. **A result counts only from the site it names.** Run PHPUnit through `scripts/try-tests.mjs`.
+24. **Before proposing a push to an issue fork, run `node scripts/prepare-push.mjs <nid>`** (read-only). Never force-push over someone else's change; never `--unshallow`.
 
-18. **Generated CSS.** Whenever Drupal Core CSS source files ending in `.pcss.css` are modified during patch authoring, rebuild their compiled `.css` counterparts using the exact checkout's supported build toolchain, verify consistency, run applicable code-quality checks, and include both files in the final patch. `node scripts/css-build.mjs <slug> --build` does it with core's own `yarn run build:css` (only the affected files, After checkout only), and `scripts/capture-patch.mjs` runs it before it writes a patch. Core's CI fails a merge request whose `.css` does not match its `.pcss.css`.
-19. **Reviewing generated CSS.** When reviewing imported patches, report inconsistent generated artifacts without silently modifying the proposal. `node scripts/css-build.mjs <slug> --check` reports them (PASS, FAIL, BLOCKED, SKIPPED). A repair is a separate, explicit `--build --corrective` in the After checkout that leaves the imported patch byte for byte unchanged and writes a follow-up patch and an interdiff. Never report the original MR as passing because the lab repaired its files, never write into Before, and never substitute an approximate CSS transformation: if the toolchain cannot run, the result is BLOCKED. A passing CSS build says nothing about accessibility.
+Rules 13, 14 and 17 to 24 in full, with their reasons: `docs/AGENT-RULES.md`. Read the full rule before doing what it governs.
 
 ### Shell Compatibility (macOS / zsh)
 - **Never include `#` comments inside executable shell blocks.** In interactive zsh (the macOS default), `#` is treated as an unknown command unless the user has `setopt INTERACTIVE_COMMENTS` set.

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Native alternative: a named section</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #2942404 &middot; merge request !17968</p>
+  <h1>Native alternative: a named <code>section</code></h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+    <li><a href="native.html" aria-current="page">Native section</a></li>
+    <li><a href="interactive.html">JavaScript messages</a></li>
+    <li><a href="mixed.html">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html">Announcement experiment</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">This is an <strong>alternative implementation</strong>, not the markup in !17968: the same messages in a <code>section</code> with an accessible name. A named <code>section</code> is exposed as a <code>region</code> landmark without an explicit ARIA role.</p>
+
+  <section aria-label="System messages">
+    <div class="messages messages--status" role="status" aria-label="Status message">
+      <h2 class="visually-hidden">Status message</h2>
+      <p class="kind" aria-hidden="true">Status</p>
+      <p class="text">Your changes have been saved.</p>
+    </div>
+    <div class="messages messages--warning" role="alert" aria-label="Warning message">
+      <h2 class="visually-hidden">Warning message</h2>
+      <p class="kind" aria-hidden="true">Warning</p>
+      <p class="text">Cron has not run recently. Some maintenance tasks may be delayed.</p>
+    </div>
+    <div class="messages messages--error" role="alert" aria-label="Error message">
+      <h2 class="visually-hidden">Error message</h2>
+      <p class="kind" aria-hidden="true">Error</p>
+      <p class="text">The username field is required.</p>
+    </div>
+  </section>
+
+  <h2>What to notice</h2>
+  <ul>
+    <li>A <code>section</code> is not a landmark on its own. It becomes a <code>region</code> because it has an accessible name.</li>
+    <li><code>aria-label="System messages"</code> names it. A visible heading plus <code>aria-labelledby</code> would work too, but would change the visual appearance.</li>
+    <li>The accessibility tree is the same as the <a href="after.html">After</a> page: one region named &ldquo;System messages&rdquo;, with the three live groups inside.</li>
+    <li>This is the HTML-first option. !17968 keeps a <code>div</code> with <code>role="region"</code> because the templates already emit a <code>div</code>; changing the element would be a larger theme change.</li>
+    <li>The <code>data-drupal-messages</code> attribute is Drupal&rsquo;s JavaScript hook. The section here omits it; a theme using this approach would still need a hook for JavaScript messages.</li>
+  </ul>
+
+  <p>Back to <a href="index.html">the overview</a>, or compare with <a href="mixed.html">server and JavaScript messages</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>. It is not a Drupal installation and does not run Drupal code. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/2942404">the lab report</a>.</p>
+</footer>
+</body>
+</html>

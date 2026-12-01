@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Deterministic resource accounting CLI.
-//   node scripts/resource.mjs collect [--source=claude,model-eval,measure-resources,github,docker,mutagen|all]
+//   node scripts/resource.mjs collect [--source=claude,model-eval,measure-resources,github,docker,mutagen,host|all]
 //        [--activity=...] [--issue=...] [--variant=...] [--since=YYYY-MM-DD] [--samples=3] [--interval=1000] [--dry-run] [--json]
 //        [--prompt-content] [--inspect-artifacts]   prompt/artifact metadata is the default; content and ZIP/patch reads are opt-in
 //   node scripts/resource.mjs recent [--limit=20] [--json]
@@ -18,6 +18,8 @@ import { aggregate, publicRows } from '../tools/resource/aggregate.mjs';
 import { formatBytes } from '../tools/resource/units.mjs';
 import { loadBudgets } from '../tools/resource/budgets.mjs';
 import { loadTasks } from '../tools/resource/tasks.mjs';
+import { energySummary } from '../tools/resource/energy/bridge.mjs';
+import { loadMapping } from '../tools/resource/energy/model-mapping.mjs';
 import { assertPublic } from '../tools/resource/public.mjs';
 import { collectClaude } from '../tools/resource/adapters/claude.mjs';
 import { collectModelEval } from '../tools/resource/adapters/model-eval.mjs';
@@ -25,6 +27,7 @@ import { collectMeasureResources } from '../tools/resource/adapters/measure-reso
 import { collectDocker } from '../tools/resource/adapters/docker.mjs';
 import { collectGithubActions } from '../tools/resource/adapters/github-actions.mjs';
 import { collectMutagen } from '../tools/resource/adapters/mutagen.mjs';
+import { collectHost } from '../tools/resource/adapters/host.mjs';
 
 const args = process.argv.slice(2), cmd = args[0];
 const val = (n, d = null) => {
@@ -47,6 +50,7 @@ async function collect() {
   if (wants('github')) { const r = await collectGithubActions({ limit: Number(val('limit', '100')), jobsFor: Number(val('jobs', '20')), issue: val('issue'), variant: val('variant') }); all.push(...r.events); errors.push(...r.errors); metadata.github = r.metadata; }
   if (wants('docker')) { const r = await collectDocker({ samples: Number(val('samples', '1')), intervalMs: Number(val('interval', '1000')), issue: val('issue'), variant: val('variant') }); all.push(...r.events); errors.push(...r.errors); metadata.docker = r.metadata; }
   if (wants('mutagen')) { const r = collectMutagen(); all.push(...r.events); errors.push(...r.errors); metadata.mutagen = r.metadata; }
+  if (wants('host')) { const r = await collectHost({ samples: Number(val('samples', '1')), intervalMs: Number(val('interval', '1000')) }); all.push(...r.events); errors.push(...r.errors); metadata.host = r.metadata; }
   // Explicit labels are a deliberate human override; otherwise the adapter's deterministic classification stands.
   const label = val('activity'), issue = val('issue'), variant = val('variant');
   const events = all.filter((e) => !val('since') || String(e.occurred_at).slice(0, 10) >= val('since'))
@@ -81,11 +85,10 @@ function recent() {
 function report() {
   const { events, invalid } = loadEvents({ includeMonitoring: true });
   const summary = aggregate(events, { tasks: loadTasks() });
-  summary.events = publicRows(events);
   summary.monitoring = summary.totals.monitoring;
   summary.data_quality = summary.quality;
   summary.privacy = {
-    public_fields: 'Aggregates and grouped rows only; no transcript titles, paths, prompts, responses, task descriptions, evidence references, API keys, account ids or precise work timestamps.',
+    public_fields: 'Aggregates and grouped rows only; no transcript titles, paths, prompts, responses, task descriptions, API keys or account ids. Evidence ids are opaque hashes, and the report timestamp (generated_at) is the only precise time published.',
     raw_ledger: 'Local-only ledger; not committed and not published.',
     missing_is_not_zero: true,
   };
@@ -100,7 +103,9 @@ function report() {
     'The collector runs on demand; a period with no events is not proof that no work happened.',
     'Recorded duration is the sum of event spans and may include idle time; it is not active development time.',
     'This report does not claim that lower resource use means lower energy use or emissions.',
+    'Energy is estimated from a client-reported cost and a published CLEER energy-per-dollar intensity. It is not a measurement, it covers remote inference only, and it claims no conformance with any standard. See docs/CLEER.md.',
   ];
+  attachEnergy(summary, events);
   summary.budget = (() => { const b = loadBudgets(); return { mode: b.config.mode, source: b.source, problems: b.problems, limits: b.config.limits }; })();
   assertPublic(summary, 'reports/resources/summary.json');
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -109,7 +114,7 @@ function report() {
   const mdFile = path.join(outDir, has('baseline') ? 'BASELINE.md' : 'SUMMARY.md');
   const baselineJson = path.join(outDir, 'baseline.json');
   const md = markdown(summary);
-  const canonical = (x) => { const c = JSON.parse(JSON.stringify(x)); delete c.generated_at; return `${JSON.stringify(c, null, 2)}\n`; };
+  const canonical = (x) => { const c = JSON.parse(JSON.stringify(x)); delete c.generated_at; if (c.energy) { delete c.energy.generated_at; delete c.energy.overhead; } return `${JSON.stringify(c, null, 2)}\n`; };
   const canonicalMd = (x) => x.replace(/^Generated .*?\. Period:/m, 'Generated [time]. Period:');
   if (has('check')) {
     const same = fs.existsSync(jsonFile) && canonical(JSON.parse(fs.readFileSync(jsonFile, 'utf8'))) === canonical(summary)
@@ -131,6 +136,30 @@ function report() {
   if (val('json')) writeJson(val('json'), summary);
   if (!has('write') && !has('baseline') && !has('json')) say(md);
   if (invalid.length) say(`\nWARNING: ${invalid.length} invalid ledger line(s) skipped; run verify.`);
+}
+
+// Derived energy: computed from events and the pinned dataset, never written to the ledger. One implementation, used by
+// both the report and the public export, so `export` cannot silently drop the energy block the dashboard reads.
+function attachEnergy(summary, events) {
+  const energy = energySummary(events, { mapping: loadMapping(), now: summary.generated_at });
+  summary.energy = energy;
+  summary.events = publicRows(events, { energyByEvent: energy.event_estimates });
+  const energyByModel = new Map(energy.by_model.map((r) => [r.model, r]));
+  for (const row of summary.by_model || []) {
+    const e = energyByModel.get(row.model);
+    if (!e) continue;
+    row.dataset_model = e.dataset_model; row.match_type = e.match_type; row.review_status = e.review_status;
+    row.energy_requests = e.estimated; row.energy_unavailable = e.unavailable;
+    row.energy_central_wh = e.central_wh; row.energy_workload_low_wh = e.workload_low_wh; row.energy_workload_high_wh = e.workload_high_wh;
+  }
+  const energyByActivity = new Map(energy.by_activity.map((r) => [r.activity, r]));
+  for (const row of summary.by_activity || []) {
+    const e = energyByActivity.get(row.activity);
+    if (!e) continue;
+    row.energy_requests = e.estimated; row.energy_unavailable = e.unavailable;
+    row.energy_central_wh = e.central_wh; row.energy_workload_low_wh = e.workload_low_wh; row.energy_workload_high_wh = e.workload_high_wh;
+  }
+  return summary;
 }
 
 function markdown(s, baseline = false) {
@@ -157,6 +186,21 @@ function markdown(s, baseline = false) {
   md += `| GitHub Actions duration | ${hours(s.totals.github.duration_seconds)} (${n(s.totals.github.runs)} runs / ${n(s.totals.github.jobs)} jobs) | ${s.quality.github.status} |\n`;
   md += `| Task ids observed | ${n(s.totals.tasks.measured)} (${n(s.totals.tasks.success)} success, ${n(s.totals.tasks.failure)} failure, ${n(s.totals.tasks.unknown)} unknown) | distinct task ids, including sessions, CI and Docker; declared-task rows are separate |\n`;
   md += `| Collection overhead | ${hours(s.totals.monitoring.cpu_seconds)} CPU, ${formatBytes(s.totals.monitoring.peak_memory_bytes)} peak | measured |\n\n`;
+  if (s.energy) {
+    const e = s.energy, et = e.totals, ec = e.coverage;
+    const energy = (v) => (v == null ? '—' : v >= 1000 ? `${(v / 1000).toFixed(2)} kWh` : `${v.toFixed(1)} Wh`);
+    const proxies = (e.by_model || []).filter((r) => r.match_type === 'proxy');
+    const unreviewed = proxies.filter((r) => r.review_status !== 'reviewed').length;
+    md += `## Energy estimate\n\nDerived from a client-reported cost and the pinned CLEER dataset. **Estimated, not measured.** The AI events behind it cover ${e.period.from || '—'} to ${e.period.to || '—'}; the report period above may be wider. [Full energy report](ENERGY-SUMMARY.md) and [method](../docs/CLEER.md).\n\n| Metric | Value | Basis |\n|---|---:|---|\n`;
+    md += `| Remote inference energy (central) | ${energy(et.central_wh)} | estimated, cost-bridge; column \`${e.method.intensity_column || 'energy_wh_per_usd'}\` |\n`;
+    md += `| Workload sensitivity (one-sided) | ${energy(et.workload_low_wh)} – ${energy(et.workload_high_wh)} | the three published tiers; the configured tier is inside the spread |\n`;
+    md += `| CLEER configuration band | ${energy(et.configuration_low_wh)} – ${energy(et.configuration_high_wh)} | 1.96 × published relative SD; scenario spread, not a confidence interval |\n`;
+    if (et.vadj_central_wh != null) md += `| Verbosity-adjusted intensity (sensitivity) | ${energy(et.vadj_central_wh)} | cost × \`${e.method.adjusted_column || 'vadj_energy_wh_per_usd'}\`; a modelling alternative, not the headline |\n`;
+    md += `| AI events covered | ${n(ec.estimated)} of ${n(ec.ai_events)} (${pct(ec.estimated_share)}) | counted AI events |\n`;
+    if (proxies.length) md += `| Mappings | ${n(proxies.length)} proxy mapping(s), ${n(unreviewed)} unreviewed | a proxy is not an exact match; see ENERGY-SUMMARY.md |\n`;
+    md += `| Method | ${e.method.method_version} | ${e.method.boundary} |\n`;
+    md += `| Dataset | ${e.method.dataset.version} (${e.method.dataset.release}) | ${e.method.dataset.licence} |\n\n`;
+  }
   md += `## Consumption by activity\n\n| Activity | Events | Tasks | Tokens | Share | Model requests | CPU-hours | Estimated cost | Method |\n|---|---:|---:|---:|---:|---:|---:|---:|---|\n`;
   for (const a of s.by_activity) md += `| ${a.activity} | ${n(a.events)} | ${n(a.tasks)} | ${n(a.tokens)} | ${pct(a.share)} | ${n(a.model_requests)} | ${a.cpu_seconds == null ? '—' : (a.cpu_seconds / 3600).toFixed(3)} | ${a.cost_usd == null ? '—' : `$${a.cost_usd.toFixed(2)}`} | ${a.method || '—'} |\n`;
   md += `\nRows mix request-level activity, the older session tool-call-share allocation for historical records, and direct events (process, Docker, GitHub Actions) that were never session allocations. The method column above names them per activity; the dashboard keeps them distinguishable. Request-level activity is associated with the request context and is not proof that the activity caused every token in it.\n\n`;
@@ -169,6 +213,17 @@ function markdown(s, baseline = false) {
       for (const m of s.infrastructure.mutagen.snapshots) md += `| ${m.label} | ${n(m.files)} | ${formatBytes(m.bytes)} | ${n(m.sessions)} | ${m.occurred_at} |\n`;
       md += '\n';
     }
+  }
+  if (s.host?.latest) {
+    const h = s.host.latest;
+    const pc = (v) => (v == null ? '—' : `${Number(v).toFixed(1)}%`);
+    md += `## Host capacity (sampled)\n\nPoint-in-time host samples, collected on demand by \`scripts/host-monitor.mjs\` or \`node scripts/resource.mjs collect --source=host\`. The level uses the same conservative preflight thresholds as \`scripts/preflight.mjs\`. This is not a live monitor; a gap between samples is not proof of idle time.\n\n| Sample | Level | Disk free | Memory free | Swap used | Docker lab memory | Pairs | Containers |\n|---|---|---:|---:|---:|---:|---:|---:|\n`;
+    md += `| ${h.sampled_at} | ${h.level} | ${formatBytes(h.disk_free_bytes)} | ${pc(h.memory_free_percent)} | ${pc(h.swap_used_percent)} | ${pc(h.docker_used_percent)} | ${n(h.lab_pairs)} | ${n(h.lab_containers)} |\n`;
+    if (s.host.series.length > 1) {
+      md += `\n| Sample | Level | Disk free | Memory free | Swap used | Docker lab memory | Pairs |\n|---|---|---:|---:|---:|---:|---:|\n`;
+      for (const x of s.host.series.slice(-12)) md += `| ${x.sampled_at} | ${x.level} | ${formatBytes(x.disk_free_bytes)} | ${pc(x.memory_free_percent)} | ${pc(x.swap_used_percent)} | ${pc(x.docker_used_percent)} | ${n(x.lab_pairs)} |\n`;
+    }
+    md += '\n';
   }
   if (s.by_exploration_subcategory?.length) {
     md += `## Code exploration subcategories\n\n| Subcategory | Events | Tokens | Share |\n|---|---:|---:|---:|\n`;
@@ -247,7 +302,7 @@ function markdown(s, baseline = false) {
 function exportPublic() {
   const { events } = loadEvents({ includeMonitoring: true });
   const summary = aggregate(events, { tasks: loadTasks() });
-  summary.events = publicRows(events);
+  attachEnergy(summary, events);
   summary.monitoring = summary.totals.monitoring;
   summary.data_quality = summary.quality;
   summary.privacy = { public_fields: 'Aggregates and grouped rows only.', raw_ledger: 'local', missing_is_not_zero: true };

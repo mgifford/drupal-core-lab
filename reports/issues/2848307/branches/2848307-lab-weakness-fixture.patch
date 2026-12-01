@@ -1,0 +1,200 @@
+diff --git a/core/modules/system/tests/modules/lab_2848307_fixture/lab_2848307_fixture.info.yml b/core/modules/system/tests/modules/lab_2848307_fixture/lab_2848307_fixture.info.yml
+new file mode 100644
+index 0000000..e1ce19c
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_2848307_fixture/lab_2848307_fixture.info.yml
+@@ -0,0 +1,5 @@
++name: 'Lab #2848307 fixture'
++type: module
++description: 'Lab-only forms for two suspected error-ownership gaps in #2848307. Not part of the proposal.'
++package: Testing
++core_version_requirement: ^11 || ^12
+diff --git a/core/modules/system/tests/modules/lab_2848307_fixture/lab_2848307_fixture.routing.yml b/core/modules/system/tests/modules/lab_2848307_fixture/lab_2848307_fixture.routing.yml
+new file mode 100644
+index 0000000..8497d4d
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_2848307_fixture/lab_2848307_fixture.routing.yml
+@@ -0,0 +1,35 @@
++lab_2848307_fixture.child_own_error_same:
++  path: '/lab-2848307/child-own-error-same'
++  defaults:
++    _form: '\Drupal\lab_2848307_fixture\Form\ChildOwnErrorForm'
++    _title: 'Table error plus an independent child error (identical text)'
++    variant: 'same'
++  requirements:
++    _permission: 'access content'
++
++lab_2848307_fixture.child_own_error_different:
++  path: '/lab-2848307/child-own-error-different'
++  defaults:
++    _form: '\Drupal\lab_2848307_fixture\Form\ChildOwnErrorForm'
++    _title: 'Table error plus an independent child error (different text)'
++    variant: 'different'
++  requirements:
++    _permission: 'access content'
++
++lab_2848307_fixture.nested_container:
++  path: '/lab-2848307/nested-container'
++  defaults:
++    _form: '\Drupal\lab_2848307_fixture\Form\NestedContainerForm'
++    _title: 'Table inside a container without #tree'
++    tree: false
++  requirements:
++    _permission: 'access content'
++
++lab_2848307_fixture.nested_container_tree:
++  path: '/lab-2848307/nested-container-tree'
++  defaults:
++    _form: '\Drupal\lab_2848307_fixture\Form\NestedContainerForm'
++    _title: 'Table inside a container with #tree'
++    tree: true
++  requirements:
++    _permission: 'access content'
+diff --git a/core/modules/system/tests/modules/lab_2848307_fixture/src/Form/ChildOwnErrorForm.php b/core/modules/system/tests/modules/lab_2848307_fixture/src/Form/ChildOwnErrorForm.php
+new file mode 100644
+index 0000000..0844e0c
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_2848307_fixture/src/Form/ChildOwnErrorForm.php
+@@ -0,0 +1,71 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_2848307_fixture\Form;
++
++use Drupal\Core\Form\FormBase;
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Lab-only form: a table with its own error and a child with its own error.
++ *
++ * Used to check whether the child's independent error survives the table's
++ * cleanup. Not part of the proposal.
++ */
++final class ChildOwnErrorForm extends FormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getFormId(): string {
++    return 'lab_2848307_child_own_error';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $form['table'] = [
++      '#type' => 'table',
++      '#caption' => $this->t('Table with a group error and a child error'),
++      '#header' => ['Name', 'Value'],
++    ];
++    $form['table']['row1']['name'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('Name in table'),
++    ];
++    $form['table']['row1']['value'] = [
++      '#type' => 'textfield',
++      '#title' => $this->t('Value in table'),
++    ];
++    $form['actions'] = ['#type' => 'actions'];
++    $form['actions']['submit'] = [
++      '#type' => 'submit',
++      '#value' => $this->t('Submit'),
++    ];
++    return $form;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function validateForm(array &$form, FormStateInterface $form_state): void {
++    $variant = \Drupal::routeMatch()->getParameter('variant') ?? 'same';
++    $group = (string) $this->t('Select at least one row.');
++    // The table owns one error; a descendant owns another, independently.
++    $form_state->setErrorByName('table', $group);
++    $form_state->setErrorByName(
++      'table][row1][name',
++      $variant === 'same' ? $group : (string) $this->t('This name is not allowed.'),
++    );
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function submitForm(array &$form, FormStateInterface $form_state): void {
++    $this->messenger()->addStatus($this->t('Submitted.'));
++  }
++
++}
+diff --git a/core/modules/system/tests/modules/lab_2848307_fixture/src/Form/NestedContainerForm.php b/core/modules/system/tests/modules/lab_2848307_fixture/src/Form/NestedContainerForm.php
+new file mode 100644
+index 0000000..93b9551
+--- /dev/null
++++ b/core/modules/system/tests/modules/lab_2848307_fixture/src/Form/NestedContainerForm.php
+@@ -0,0 +1,65 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\lab_2848307_fixture\Form;
++
++use Drupal\Core\Form\FormBase;
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Lab-only form: a table inside a container, with and without #tree.
++ *
++ * With #tree => FALSE the table's value path is "table" while its render path
++ * is "wrapper][table"; with #tree => TRUE both paths agree. Not part of the
++ * proposal.
++ */
++final class NestedContainerForm extends FormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getFormId(): string {
++    return 'lab_2848307_nested_container';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state): array {
++    $tree = (bool) (\Drupal::routeMatch()->getParameter('tree') ?? FALSE);
++    $form['wrapper'] = [
++      '#type' => 'container',
++      '#tree' => $tree,
++    ];
++    $form['wrapper']['table'] = [
++      '#type' => 'table',
++      '#caption' => $this->t('A table inside a container'),
++      '#header' => ['Name'],
++      '#rows' => [['Alpha'], ['Beta']],
++    ];
++    $form['actions'] = ['#type' => 'actions'];
++    $form['actions']['submit'] = [
++      '#type' => 'submit',
++      '#value' => $this->t('Submit'),
++    ];
++    return $form;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function validateForm(array &$form, FormStateInterface $form_state): void {
++    $tree = (bool) (\Drupal::routeMatch()->getParameter('tree') ?? FALSE);
++    // The error key follows #parents: "table" without #tree, "wrapper][table" with it.
++    $form_state->setErrorByName($tree ? 'wrapper][table' : 'table', $this->t('No rows selected.'));
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function submitForm(array &$form, FormStateInterface $form_state): void {
++    $this->messenger()->addStatus($this->t('Submitted.'));
++  }
++
++}

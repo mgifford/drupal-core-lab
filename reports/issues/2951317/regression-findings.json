@@ -1,0 +1,297 @@
+{
+  "issue": "2951317",
+  "title": "Radios element missing \"required\" attribute",
+  "generated": "2026-11-29",
+  "status": "DRAFT: automated evidence, not reviewed by a person",
+  "revisions": {
+    "mr": {
+      "iid": 15536,
+      "url": "https://git.drupalcode.org/project/drupal/-/merge_requests/15536",
+      "tip": "c76e92449272afc950f8973ed14ccf02ff4a10be",
+      "verified_by": "git ls-remote on git.drupalcode.org/issue/drupal-2951317.git; equals refs/review/2951317-latest"
+    },
+    "before": {
+      "core": "29b0a0b2256eb5ed27df6ec5e4e4e33142a717e8",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch"
+      ],
+      "env": "baseline-2951317-regression"
+    },
+    "after": {
+      "core": "29b0a0b2256eb5ed27df6ec5e4e4e33142a717e8",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+        "reports/issues/2951317/branches/2951317-mr-c76e9244.patch"
+      ],
+      "env": "issue-2951317-regression"
+    },
+    "merge_base_note": "The merge commit's second parent is 29b0a0b22, and the MR patch pre-image matches that commit. The local clone is shallow, so a local merge-base against current upstream main is not available; the declared base is the compatible baseline, and the 2,106-file upstream merge in the branch is excluded from the patch under test.",
+    "native_variant": "2951317-native-validation (separate pair, recipe repro_2951317_native, enable_html5_validation on)"
+  },
+  "fixture": {
+    "patch": "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+    "sha256": "c1e47eec4c463fc557b7afa92a8d7668dc4b55483f6d8eb1df0cde7035d23472",
+    "route_regression": "/admin/config/development/lab-radios-2951317/regression",
+    "route_native": "/admin/config/development/lab-radios-2951317/native",
+    "route_original": "/admin/config/development/lab-radios-2951317"
+  },
+  "classification_legend": {
+    "introduced-regression": "supported behaviour passes on Before and fails on After",
+    "existing-defect": "the same user-facing outcome fails on both sides",
+    "improvement": "Before fails and After passes",
+    "unchanged": "the expected behaviour is preserved",
+    "unsupported-or-uncertain": "behaviour observed, but the Form API contract is unclear or the configuration is documented as unsupported",
+    "not-tested": "no valid result obtained"
+  },
+  "supported_surface": {
+    "documented_rule": "The Form API states documentation says: \"The state 'required' is a special case. You can't use 'required' with the field containers, instead you'll have to target the actual input field.\" (drupal.org/docs/drupal-apis/form-api/conditional-form-fields)",
+    "core_usage": "At 29b0a0b22 no production Core form uses a required state on a fieldset, container or details, and none uses a required state on a radios element. All 16 Core required states are on textfields, a textarea, a checkbox or a select. The only radios element with a required state at the MR tip is the MR's own form_test fixture.",
+    "none_ownership": "`_none` is the Options module field-widget empty-option convention (boolean, list, entity reference); it is also used for unrelated purposes and as an ordinary radio value in Responsive Image.",
+    "consequence": "Fieldset/container/details/shared-wrapper findings are recorded as diagnostic. Only radios elements with their own static or dynamic required state, their own `_none`, their own custom validity, and native validation on that element are treated as supported."
+  },
+  "findings": [
+    {
+      "id": "R01",
+      "title": "Static required radios: the required attribute moves to the inputs and role=radiogroup is exposed",
+      "classification": "improvement",
+      "supported": true,
+      "scenario": "A (a_required, a_default)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "edit-a-required--wrapper",
+      "css_selector": "fieldset#edit-a-required--wrapper; input[type=radio][name=\"a_required\"]",
+      "xpath": "/html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[1]/div[1]/fieldset[1]",
+      "trigger": "none (static #required)",
+      "expected": "The required state is on the radios inputs, the fieldset is not marked required, the legend keeps exactly one visible required marker, individual option labels have none, and the group has role=radiogroup with its legend as the accessible name.",
+      "observed_before": "0 required inputs; fieldset has required=\"required\"; role is absent; legend marker is present and renders a red asterisk; 0 option markers.",
+      "observed_after": "2 required inputs; fieldset has no required attribute; role=radiogroup; one legend marker (::after \"*\", red); 0 option markers; the accessibility snapshot shows radiogroup \"A required group *\".",
+      "screenshots": [
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/before-initial.png",
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-initial.png"
+      ],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#sides.{before,after}.states.initial.groups.a_required",
+      "core_source": "core/lib/Drupal/Core/Render/Element/Radios.php (processRadios + preRenderRadiosFormElement, MR), core/lib/Drupal/Core/Form/FormPreprocess.php (preprocessFieldset, MR)",
+      "wcag": [],
+      "confidence": "high"
+    },
+    {
+      "id": "R02",
+      "title": "A single radios element with its own dynamic required state is handled in isolation, including its own _none option and selection preservation",
+      "classification": "improvement",
+      "supported": true,
+      "scenario": "B (independent groups), E1-E4/E7 (clean _none groups)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "edit-b-group-one--wrapper, edit-b-group-two--wrapper, edit-e-group-one--wrapper, edit-e-group-two--wrapper",
+      "css_selector": "fieldset#edit-b-group-one--wrapper; fieldset#edit-b-group-two--wrapper; fieldset#edit-e-group-one--wrapper; fieldset#edit-e-group-two--wrapper",
+      "xpath": "see results.json groups.b_group_one/b_group_two/e_group_one/e_group_two",
+      "trigger": "b_require_one, b_require_two, e_require_one, e_require_two",
+      "expected": "Toggling one trigger changes only its own group; the sibling keeps its required state, marker, selection and validity; _none hides while required without changing the selection, makes the group invalid, and reappears with the selection when optional; a real choice clears the MR's own invalidity.",
+      "observed_before": "The required attributes are never placed on the inputs, so a dynamically required group is not natively invalid; _none stays visible.",
+      "observed_after": "B1/B3/B5/B7 pass: only the triggered group gets required inputs and a legend marker; B6 selection survives; E1/E3/E4 pass: each clean group gets its own validity, a valid selection in one group does not affect the other; E2 unchanged.",
+      "screenshots": [
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-e-both-none-required.png"
+      ],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#checks.B1-B7,E1-E4,E7",
+      "core_source": "core/misc/states.js state:required radio branch (MR)",
+      "wcag": [],
+      "confidence": "high",
+      "note": "The clean groups are outside any wrapper with a required state. In an earlier fixture revision they shared a wrapper with a required state, and a false state on that wrapper attached a cross-group listener at initialization; that contaminated the independent cases. v3 separates them."
+    },
+    {
+      "id": "R03",
+      "title": "Diagnostic: a required state on an enclosing fieldset/container/details overrides both child radio groups, at initialization and on every transition",
+      "classification": "unsupported-or-uncertain",
+      "supported": false,
+      "scenario": "C (enclosing fieldset), D (container, details, nested fieldset)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "edit-c-group, edit-c-first--wrapper, edit-c-second--wrapper, edit-d-container, edit-d-details, edit-d-outer",
+      "css_selector": "fieldset#edit-c-group; fieldset#edit-c-first--wrapper; fieldset#edit-c-second--wrapper; #edit-d-container; details#edit-d-details; fieldset#edit-d-outer",
+      "xpath": "/html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[3] (c_group); /html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[3]/div[1]/fieldset[1] (c_first)",
+      "trigger": "c_require_container, d_require_container, d_require_details, d_require_nested",
+      "expected": "Not applicable: applying a required state to a field container is documented as unsupported. The diagnostic expectation is that the child groups keep their own static/dynamic required state and markers.",
+      "observed_before": "Inputs inside the children never carry required; the enclosing fieldset carries required but validates nothing; child legend markers survive.",
+      "observed_after": "At page load, while the enclosing state is false, c_first's statically required inputs are stripped to 0 (C0); on activation c_first and c_second both get required inputs (2 each) and the optional group becomes required; on deactivation c_first drops back to 0 (C3); the enclosing legend gains the marker while the child c_second legend has none. The same pattern occurs for the container, details and nested fieldset.",
+      "screenshots": [
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/before-c-required-on.png",
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-c-required-on.png",
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-c-required-off-2.png"
+      ],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#sides.after.states['c-required-on'|'c-required-off-2'|'initial']",
+      "core_source": "core/misc/states.js state:required branch, `const $radios = $(e.target).find('input[type=\"radio\"]')` and the early return (MR)",
+      "wcag": [],
+      "confidence": "high",
+      "note": "This is the direct answer to the task's fieldset question: the MR removes required attributes from the first group when the enclosing fieldset is optional, and it adds them to the optional second group when the enclosing fieldset is required. It happens at initialization as well as on deactivation. Because the configuration is documented as unsupported and no production Core form uses it, this is not counted as a supported regression."
+    },
+    {
+      "id": "R04",
+      "title": "Diagnostic: the new legend-marker removal strips unrelated descendant legend markers at initialization and on deactivation",
+      "classification": "unsupported-or-uncertain",
+      "supported": false,
+      "scenario": "F (diagnostic marker isolation)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "edit-f-outer, f_required_checkboxes legend, f_nested_fieldset legend, f_text_required label",
+      "css_selector": "fieldset#edit-f-outer; fieldset#edit-f-outer fieldset fieldset legend span.js-form-required; fieldset#edit-f-outer legend span.js-form-required; fieldset#edit-f-outer label.js-form-required",
+      "xpath": "/html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[6]/div[1]/fieldset[1]/legend[1]/span[1] (F required checkboxes); /html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[6]/div[1]/fieldset[2]/legend[1]/span[1] (F nested required fieldset)",
+      "trigger": "f_require_outer",
+      "expected": "Not applicable: the target is a fieldset with a required state, which the documentation treats as unsupported. The diagnostic expectation is that a false state does not remove markers owned by the descendants.",
+      "observed_before": "At page load both descendant legend markers are present and visible with ::after \"*\" (red): 'F required checkboxes' and 'F nested required fieldset'. They survive activation and deactivation; the required textfield label marker is removed on both sides (pre-existing label selector).",
+      "observed_after": "At page load both descendant legend markers are already gone (F1, F2) and remain gone after activation and deactivation (F5); the required textfield label is also removed (F3/F6, pre-existing). The page reports no JavaScript errors.",
+      "screenshots": [
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/before-f-outer-required.png",
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-f-outer-required.png",
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-f-outer-optional.png"
+      ],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#sides.{before,after}.states['initial'|'f-outer-required'|'f-outer-optional'].allMarkers",
+      "core_source": "core/misc/states.js generic required branch: `.find('label.js-form-required, legend .js-form-required')` (MR; Before used `label.js-form-required` only)",
+      "wcag": [],
+      "confidence": "high",
+      "note": "The label part is pre-existing on Before; the legend part is new. Supported siblings are unaffected (F7-F10 pass): toggling a checkboxes required state does not remove the neighbouring required radios legend marker or the required textfield label marker. The harmful case requires a required state on a field container."
+    },
+    {
+      "id": "R05",
+      "title": "Introduced regression: the radio handler overwrites and later clears a custom validity message owned by an independent script",
+      "classification": "introduced-regression",
+      "supported": true,
+      "scenario": "G (custom constraint validation)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "edit-g-group--wrapper; input#edit-g-group-g1",
+      "css_selector": "fieldset#edit-g-group--wrapper; input[type=radio][name=\"g_group\"][value=\"g1\"]",
+      "xpath": "/html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[8]/div[1]/div[1]/div[2]/input[1]",
+      "trigger": "g_require (checkbox); g_group value _none then g1",
+      "expected": "A radios group with a dynamic required state must not destroy a custom validity message owned by another script. If a message is already present, the group is already invalid; the MR does not need to replace it.",
+      "observed_before": "The independent script's message remains 'Custom constraint from another script.' at every stage: initial, required with _none selected, real option selected, and required off. The group is invalid while the foreign constraint exists, and the message is still there after selecting g1.",
+      "observed_after": "At required + _none, g1's message becomes 'Select an option.' (overwritten). After selecting g1, the MR's own change handler clears the message and the group becomes valid; the independent script's constraint is gone. The state events show state:required on fieldset#edit-g-group--wrapper.",
+      "screenshots": [
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/before-g-none-required.png",
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-g-none-required.png"
+      ],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#sides.{before,after}.states['g-none-required'|'g-valid'].groups.g_group",
+      "core_source": "core/misc/states.js MR lines 754-760: `if (option.required && $emptyRadio[0].checked) { option.setCustomValidity(message); }` (no check of an existing foreign message)",
+      "wcag": [],
+      "confidence": "medium",
+      "note": "The behaviour is unambiguous. The ownership contract is not documented: no Core code other than this MR uses setCustomValidity on a radio. The MR's own clear path already avoids clearing messages it does not own (it compares validationMessage === message), so the set path is internally inconsistent. A minimal guard is proposed in the investigation; it is not folded into the After environment.",
+      "corrective_comparison": {
+        "result": "G2 fails on the MR-only side and passes with the guard; all other After-side outcomes unchanged",
+        "run": "playwright/2026-11-29T11-09-00-543Z-chromium-light-1280x900/",
+        "before_env": "issue-2951317-regression",
+        "after_env": "issue-2951317-corrected",
+        "verdict": "mixed (no introduced regressions; 16 diagnostic rows unchanged)"
+      },
+      "test_result": {
+        "before": "FAIL (JavascriptStatesForeignValidityTest::testRequiredRadiosKeepsForeignCustomValidity; message replaced)",
+        "after": "pass (1 test, 4 assertions)",
+        "lint": "PHPCS clean; PHPStan clean",
+        "report": "reports/issues/2951317/tests-proposal/TRY-TESTS.md"
+      }
+    },
+    {
+      "id": "R06",
+      "title": "Diagnostic/uncertain: a generic _none option is treated as an empty sentinel and disappears while the group is required",
+      "classification": "unsupported-or-uncertain",
+      "supported": false,
+      "scenario": "E6 (generic _none group)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "edit-e-generic-none--wrapper; input[value=\"_none\"]",
+      "css_selector": "fieldset#edit-e-generic-none--wrapper; input[type=radio][name=\"e_generic_none\"][value=\"_none\"]",
+      "xpath": "/html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[5]/div[1]/fieldset[3]/div[1]/div[1]/div[1]/input[1]",
+      "trigger": "e_require_generic",
+      "expected": "If _none is an ordinary option value in this group, it should remain visible and selectable and satisfy the group when checked.",
+      "observed_before": "_none stays visible and checked; the group is valid; no message.",
+      "observed_after": "The _none option is hidden; the first real option (eg1) receives 'Select an option.'; the group is invalid while _none is checked; selecting eg1 clears it. The literal is treated as an empty sentinel regardless of the group's own semantics.",
+      "screenshots": [
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-e-both-none-required.png"
+      ],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#sides.after.states['e-generic-none-required'].groups.e_generic_none",
+      "core_source": "core/misc/states.js MR: `$emptyRadio = $radios.filter('[value=\"_none\"]')` with the inline `@todo Find empty _none options by data attribute instead.`",
+      "wcag": [],
+      "confidence": "high",
+      "note": "Core's Responsive Image 'image_mapping_type' radios uses `_none` as an ordinary radio value (ResponsiveImageStyleForm.php:137,139,185) but has no required state, so no Core form reaches this branch today. The Options module owns the sentinel convention for field widgets; a generic form using the same literal is plausible but not documented as reserved."
+    },
+    {
+      "id": "R07",
+      "title": "Existing defect, not fixed by the MR: a disabled first real option defeats the hidden-_none custom-validity workaround",
+      "classification": "existing-defect",
+      "supported": true,
+      "scenario": "H2 (disabled first option with _none selected)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "edit-h-disabled-first--wrapper; input[value=\"h1\"]",
+      "css_selector": "fieldset#edit-h-disabled-first--wrapper; input[type=radio][name=\"h_disabled_first\"][value=\"h1\"]",
+      "xpath": "/html/body[1]/div[4]/div[2]/main[1]/div[4]/div[1]/form[1]/fieldset[9]/div[1]/div[1]/div[2]/input[1]",
+      "trigger": "h_require_first with _none selected",
+      "expected": "A required group with a checked-but-hidden None must still block submission, and any custom message must be on a control that participates in validation.",
+      "observed_before": "No inputs are required, so the group is valid and nothing blocks; this is the original bug.",
+      "observed_after": "The _none option is checked and hidden; the disabled h1 carries customError and the MR's message, but willValidate=false; the enabled h2 is required and unchecked; because a radio in the group is checked (the hidden None), valueMissing is false and the group is valid. Nothing blocks submission; the message is on a control barred from validation.",
+      "screenshots": [
+        "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/after-h-disabled-first-none-required.png"
+      ],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#sides.{before,after}.states['h-disabled-first-none-required'].groups.h_disabled_first",
+      "core_source": "core/misc/states.js MR: `$firstOption = $radios.not($emptyRadio).first()` and `option.setCustomValidity(message)` without checking option.disabled / willValidate",
+      "wcag": [],
+      "confidence": "high",
+      "note": "The same submit outcome exists on Before (for the original reason that no input is required), so this is an existing defect the MR does not close. It is not a regression. A follow-up could choose the first enabled real option and, if none exists, not rely on custom validity alone."
+    },
+    {
+      "id": "R08",
+      "title": "AJAX replacement of a required radio group reattaches working behaviour and does not duplicate listeners",
+      "classification": "improvement",
+      "supported": true,
+      "scenario": "I (AJAX rebuild)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/regression",
+      "element_id": "lab-i-wrapper; edit-i-group--*-wrapper",
+      "css_selector": "#lab-i-wrapper fieldset[data-lab-scenario=\"i-group\"]; input[type=radio][name=\"i_group\"]",
+      "xpath": "replaced per AJAX; see results.json names/id",
+      "trigger": "Replace AJAX group button; i_require",
+      "expected": "After each replacement the current inputs receive the required state and validity handlers; toggling required and selecting a value work; a second replacement still works; no stale reference or duplicate listener changes the result.",
+      "observed_before": "Required toggles do not put required attributes on the replacement inputs; selections and generations advance.",
+      "observed_after": "Generation 1 and 2 replace the group; after each toggle the current inputs have 3 required attributes; i1 and i2 selections are valid; the second replacement and the later toggle still work. No JavaScript errors were recorded.",
+      "screenshots": [],
+      "result_json": "playwright/2026-11-29T07-05-25-501Z-chromium-light-1280x900/results.json#sides.after.states['i-after-replace-1'|'i-required'|'i-selected'|'i-after-replace-2'|'i-required-again']",
+      "core_source": "core/misc/states.js Drupal.behaviors.states + once('states-required-radios-validity', $radios) (MR)",
+      "wcag": [],
+      "confidence": "high"
+    },
+    {
+      "id": "R09",
+      "title": "Native HTML5 validation: the required radios group is blocked by the browser with focus on the first radio",
+      "classification": "improvement",
+      "supported": true,
+      "scenario": "Native validation (separate variant 2951317-native-validation)",
+      "fixture_route": "/admin/config/development/lab-radios-2951317/native",
+      "element_id": "edit-n-required--wrapper; input[value=\"na\"]",
+      "css_selector": "fieldset#edit-n-required--wrapper; input[type=radio][name=\"n_required\"]",
+      "xpath": "see results.json groups.n_required",
+      "trigger": "Save native form (real pointer click and real Enter key)",
+      "expected": "With the supported site setting on, an empty required radios group is natively invalid; activation does not POST and focuses a radio in the group; choosing a real option allows the POST and the accepted message; keyboard activation behaves the same.",
+      "observed_before": "0 required inputs; the group is natively valid; the empty Save performs 1 POST and Drupal returns 3 server-side errors with no focus.",
+      "observed_after": "2 required inputs, validity.valueMissing true, message 'Please select one of these options.'; empty Save performs 0 POSTs and focuses input[name=n_required][value=na]; selecting na makes the group valid; Save and Enter each perform 1 POST and show the accepted message; no JavaScript errors.",
+      "screenshots": [
+        "playwright/2026-11-29T09-26-03-108Z-chromium-light-1280x900/before-initial.png",
+        "playwright/2026-11-29T09-26-03-108Z-chromium-light-1280x900/after-initial.png"
+      ],
+      "result_json": "playwright/2026-11-29T09-26-03-108Z-chromium-light-1280x900/results.json#sides.{before,after}.states['submit-empty'|'submit-valid'|'submit-keyboard']",
+      "core_source": "core/lib/Drupal/Core/Form/FormPreprocess.php preprocessForm (novalidate only when enable_html5_validation is off); core/lib/Drupal/Core/Render/Element/Radios.php required inputs (MR)",
+      "wcag": [],
+      "confidence": "high",
+      "note": "The setting is site-wide and is declared as a separate variant/recipe; the main regression comparison keeps novalidate. With novalidate, both sides POST and Drupal's server-side errors are the only validation; #states is not a server-side requirement."
+    }
+  ],
+  "summary": {
+    "introduced_regressions": [
+      "R05"
+    ],
+    "existing_defects": [
+      "R07"
+    ],
+    "improvements": [
+      "R01",
+      "R02",
+      "R08"
+    ],
+    "diagnostic_or_uncertain": [
+      "R03",
+      "R04",
+      "R06"
+    ],
+    "native_validation": "R09: reproduced-and-fixed in the separate native variant (Chromium: empty submit blocked, no POST, focus on the required radio; valid choice and keyboard submit accepted).",
+    "supported_conclusion": "The MR's intended behaviour works for a radios element with its own static or dynamic required state, including its own _none, and across AJAX replacement. The broad selector's failures require a required state on a field container, which Drupal documents as unsupported and no production Core form uses at the merge base. The new legend-marker removal does strip unrelated descendant legend markers in that same unsupported configuration, but supported siblings are unaffected. The only supported-element behaviour change is the foreign custom-validity overwrite (R05)."
+  }
+}

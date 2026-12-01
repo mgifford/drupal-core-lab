@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aria-describedby association</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3083103 &middot; proposed error association</p>
+  <h1><code>aria-describedby</code> association</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="no-association.html">No association</a></li>
+    <li><a href="describedby.html" aria-current="page">aria-describedby</a></li>
+    <li><a href="errormessage.html">aria-errormessage</a></li>
+    <li><a href="composite.html">Group error</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The same form with the proposed association: each control names its error message and its help text in <code>aria-describedby</code>. The error is first, so it is announced before the help. The radio group uses the same attribute on the fieldset.</p>
+
+  <form class="demo-form" action="#" method="get">
+    <div class="field">
+      <label for="name-desc">Name</label>
+      <p class="description" id="name-desc--help">We use this name on your profile.</p>
+      <input type="text" id="name-desc" name="name" aria-invalid="true" aria-describedby="name-desc--error name-desc--help">
+      <p class="error-message" id="name-desc--error">Name field is required.</p>
+    </div>
+
+    <div class="field">
+      <label for="email-desc">Email</label>
+      <input type="email" id="email-desc" name="email" aria-invalid="true" aria-describedby="email-desc--error">
+      <p class="error-message" id="email-desc--error">Email field is required.</p>
+    </div>
+
+    <fieldset class="radios" aria-describedby="colour-desc--error colour-desc--help">
+      <legend>Favourite colour</legend>
+      <p class="description" id="colour-desc--help">Choose one.</p>
+      <label><input type="radio" name="colour" value="red"> Red</label>
+      <label><input type="radio" name="colour" value="green"> Green</label>
+      <label><input type="radio" name="colour" value="blue"> Blue</label>
+      <p class="error-message" id="colour-desc--error">Favourite colour field is required.</p>
+    </fieldset>
+
+    <div class="actions"><button type="button">Save (demonstration only)</button></div>
+  </form>
+
+  <h2>What to notice</h2>
+  <ul>
+    <li>The Name field describes both the error and the help. The error token is first; the help text is preserved.</li>
+    <li>The Email field describes its error. The radio fieldset describes the group error and the group help.</li>
+    <li>No <code>aria-errormessage</code> is used. <code>aria-describedby</code> is supported on every role, including a fieldset with role <code>group</code>.</li>
+    <li>The visible form is identical to <a href="no-association.html">No association</a>; only the attributes differ.</li>
+    <li>This is the association direction in the 2026-12-01 Lab candidate. It is not a Drupal installation.</li>
+  </ul>
+
+  <p>Next: <a href="errormessage.html">the <code>aria-errormessage</code> alternative</a>, or <a href="composite.html">a group-level error</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for <a href="https://www.drupal.org/project/drupal/issues/3083103">Drupal core issue #3083103</a>. It is not a Drupal installation and does not submit anywhere. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3083103">the lab report</a>.</p>
+</footer>
+</body>
+</html>

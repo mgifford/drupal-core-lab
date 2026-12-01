@@ -194,7 +194,7 @@ Local use generally requires:
 - Docker.
 - DDEV 1.24 or newer.
 - Git.
-- Node.js 20 or newer.
+- Node.js 22 or newer; Node.js 24 LTS is the tested baseline.
 - Sufficient memory and disk space for multiple Drupal installations.
 
 Some optional tools, including Lighthouse integration, require a newer Node.js version.
@@ -522,11 +522,9 @@ Consult [Commands](COMMANDS.md) for their arguments and safety requirements.
 
 ### Legacy npm commands
 
-The root `package.json` still contains legacy scripts referencing `core/tests/playwright/`.
+The root `package.json` used to hold scripts such as `npm run a11y:evaluate-patch` and `npm run test:a11y-headed`.
 
-That path belongs to the old Drupal Core repository layout and is not the active Lab testing location.
-
-Do not assume commands such as `npm run a11y:evaluate-patch` or `npm run test:a11y-headed` work in the current Lab.
+They called files under `core/tests/playwright/`, which belongs to the old Drupal Core repository layout, and were removed on 2026-12-01 because none of those files exists.
 
 Use the maintained commands under `scripts/` and `tools/`, and verify the script before recommending it.
 

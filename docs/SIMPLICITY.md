@@ -57,7 +57,7 @@ in memory against the declared base, and reuses the Lab's existing evidence and 
 | Patch extraction | `tools/compare/setup.mjs`, `scripts/capture-patch.mjs` | Profiles the same `branches/*.patch` and variant patch stacks; never re-fetches or rewrites them. |
 | Source comparison | `tools/compare/diff.mjs`, `scripts/code-map.mjs` | Base files come from `envs/core.git` at the declared commit; the profile replays the patch in memory. |
 | Regression testing | `scripts/try-tests.mjs`, PHPUnit evidence | Links existing test evidence; the subtractive plan names the tests that establish necessity. |
-| Issue relationships | `scripts/issue-intake.mjs`, `docs/cross-issue/` | Cross-issue scan groups shared helpers/selectors/state mechanisms across recorded patches. |
+| Issue relationships | `scripts/issue-intake.mjs` and the Lab's cross-issue research notes, where present | Cross-issue scan groups shared helpers/selectors/state mechanisms across recorded patches. |
 | Resource accounting | `scripts/measure-resources.mjs`, `scripts/resource*.mjs` | Reads the latest `reports/issues/<nid>/resources/` measurement; never re-runs it. |
 | Evidence generation | `reports/issues/<nid>/`, `scripts/run-readmes.mjs` | Writes `SIMPLICITY.md` and `simplicity/` beside the canonical report; DRAFT by construction. |
 | Static analysis | `scripts/lint.mjs` (core's PHPCS/PHPStan/ESLint) | Does not duplicate it: the profile is a coarse review trigger; lint remains the code-quality gate. |

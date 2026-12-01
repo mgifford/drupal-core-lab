@@ -4,7 +4,8 @@
 //   node scripts/lab-env.mjs resources [--json]    read-only: containers, Chrome, Mutagen, memory/CPU and task association
 //   node scripts/lab-env.mjs chrome <slug> start|stop  start or stop only the pair's Chrome services (Drupal keeps running)
 //   node scripts/lab-env.mjs capacity [--kind=test] [--json]  observe-only advice from active leases, wrapped operations and Docker memory
-//   node scripts/lab-env.mjs start <slug> [--browser]  start both environments AND the side-by-side viewer (retries DDEV's router flake);
+//   node scripts/lab-env.mjs start <slug> [--browser] [--chrome]  start both environments AND the side-by-side viewer (retries DDEV's router flake);
+//                                                   Selenium Chrome is stopped unless --chrome (try-tests.mjs starts it when a browser test needs it);
 //                                                   --browser also opens the viewer in the lab browser (forced-colours switch built in, own profile in .lab-browser)
 //   node scripts/lab-env.mjs browser [--reset]      open the viewer in the lab browser (needs the viewer running); --reset deletes its saved profile
 //   node scripts/lab-env.mjs stop <slug|all>        stop the viewer and both environments (data is kept; start brings them back)
@@ -15,6 +16,9 @@
 //   node scripts/lab-env.mjs reset <slug> --yes     reset both SITES (database and files) to the variant's starting state: minutes, almost no disk, keeps checkout and patches
 //   node scripts/lab-env.mjs trim <slug|all> [--deep]  free regenerable disk space (test output, snapshots); --deep also removes core/node_modules (about 400 MB each)
 //   node scripts/lab-env.mjs disk                   free space, what each environment uses, and what is safe to remove
+//   node scripts/lab-env.mjs deps [--json]          read-only: node_modules/vendor sizes and lockfile keys per environment
+//   node scripts/lab-env.mjs reconcile [--apply] [--grace=30] [--json]  show running lab projects, their lease/session and whether they are safe to stop; --apply stops only the safe ones (data is kept)
+//   node scripts/lab-env.mjs release-deps <slug|all> [--yes] [--vendor]  dry-run by default: remove regenerable dependencies from STOPPED, unleased environments; --vendor also removes composer vendor (restored on start)
 // `stop all` stops every lab environment but leaves the small drupal-compare address project running.
 import fs from 'node:fs';
 import os from 'node:os';
@@ -30,11 +34,17 @@ import { parsePair } from '../tools/resource/units.mjs';
 import { loadTasks } from '../tools/resource/tasks.mjs';
 import { readRunning, loadBudgets } from '../tools/resource/budgets.mjs';
 import { capacityDecision } from '../tools/compare/scheduler.mjs';
+import { decideEnvironment, findSessionActivity } from '../tools/compare/reconcile.mjs';
+import { leaseFileFor } from '../tools/compare/lease-path.mjs';
+import { readLabConfig } from '../tools/compare/lab-config.mjs';
+import { retentionSettings, planRetention, evidenceProblems, trackedDirty, lastActivityMs } from '../tools/compare/retention.mjs';
+import { dependencyKeys, releasePlan, formatReleased } from '../tools/compare/deps.mjs';
 
 const [cmd, target, action] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const yes = process.argv.includes('--yes');
 const wantBrowser = process.argv.includes('--browser');
-const LEASE_FILE = path.join(labRoot, '.lab-cache/lab-env-leases.json');
+const keepChrome = process.argv.includes('--chrome');
+const LEASE_FILE = leaseFileFor(labRoot);
 const force = process.argv.includes('--force');
 const viewerApi = (body) => new Promise((resolve, reject) => { const q = http.request({ host: 'localhost', port: 8100, path: '/api/emulation', method: 'POST', timeout: 60000 }, (r) => { let b = ''; r.on('data', (c) => (b += c)); r.on('end', () => { if (r.statusCode === 200) resolve(b); else { const e = new Error(b || `HTTP ${r.statusCode}`); e.http = true; reject(e); } }); }); q.on('error', reject); q.on('timeout', () => q.destroy(new Error('timed out'))); q.end(JSON.stringify(body)); });
 async function openLabBrowser() { for (let i = 0; i < 30; i++) { try { await viewerApi({ open: true, mode: 'normal' }); console.log('Opened the viewer in the lab browser (Browser colour emulation switch is on the page).'); return; } catch (e) { if (e.http) { console.error('Could not open the lab browser: ' + e.message); return; } await new Promise((r) => setTimeout(r, 1000)); } } console.error('The viewer did not answer; start it first.'); }
@@ -69,6 +79,7 @@ function startViewer(slug) {
   return ddevAddr ? 'https://drupal-compare.ddev.site' : 'http://localhost:8100';
 }
 const state = () => { try { const raw = JSON.parse(execFileSync('ddev', ['list', '-j'], { encoding: 'utf8' })).raw; return Object.fromEntries(raw.filter((p) => p.approot).map((p) => [p.approot, p])); } catch { return {}; } };
+const dirKb = (p) => { try { return Number(execFileSync('du', ['-sk', p], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).split('\t')[0]); } catch { return 0; } };
 
 // Read-only resource view. It never starts or stops anything and classifies an environment as unknown when it cannot tell.
 const dockerAvailable = () => { try { execFileSync('docker', ['info'], { stdio: 'ignore', timeout: 15000 }); return true; } catch { return false; } };
@@ -262,7 +273,7 @@ function status() {
   const st = state(); const usedBy = {};
   for (const v of vs) for (const e of [v.before.env, v.after.env]) (usedBy[e] ||= []).push(v.slug);
   // the commit each checkout stands on, and the shared core ref its variant follows when that has moved on
-  const bare = path.join(envsDir, 'core.git'), refTip = (v) => (fs.existsSync(bare) ? execFileSync('git', ['-C', bare, 'rev-parse', '--verify', '--quiet', '--short=11', `refs/lab/${v.core && v.core.commit ? String(v.core.commit).slice(0, 12) : (v.core && v.core.ref) || 'main'}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() : '');
+  const bare = path.join(envsDir, 'core.git'), refTip = (v) => (fs.existsSync(bare) ? execFileSync('git', [`--git-dir=${bare}`, 'rev-parse', '--verify', '--quiet', '--short=11', `refs/lab/${v.core && v.core.commit ? String(v.core.commit).slice(0, 12) : (v.core && v.core.ref) || 'main'}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() : '');
   const safeTip = (v) => { try { return refTip(v); } catch { return ''; } };
   const coreOf = (e) => { const h = headOf(envDir(e)).slice(0, 11); const v = vs.find((x) => x.before.env === e || x.after.env === e); const t = v ? safeTip(v) : ''; return h ? (t && t !== h ? `${h} (ref ${t})` : h) : '-'; };
   console.log('Environment                    State     Core                       Project / URL                                     Used by');
@@ -279,6 +290,84 @@ function status() {
   console.log(`\n${running} lab environment(s) running. Normal state: 2 (a core and the same core with an issue's patch).`);
 }
 
+// Read-only by default. `--apply` retires the plan's safe environments: DDEV project, database and git worktree removed; evidence
+// under reports/ untouched; rebuild with tools/compare/setup.mjs (10-20 min). --json for machines, --max/--idle-days override config.
+function gc() {
+  const settings = retentionSettings(readLabConfig(labRoot).config.environments || {});
+  const numArg = (name, fallback) => { const raw = process.argv.find((a) => a.startsWith(`--${name}=`)); const n = raw ? Number(raw.slice(name.length + 3)) : NaN; return Number.isFinite(n) ? n : fallback; };
+  const max = numArg('max', settings.max), idleDays = numArg('idle-days', settings.idleDays), apply = process.argv.includes('--apply');
+  // Count every directory under envs/, not only fully built DDEV projects: a leftover checkout-only directory uses disk too.
+  const envNames = fs.existsSync(envsDir) ? fs.readdirSync(envsDir, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && e.name !== 'core.git' && !e.name.startsWith('.')).map((e) => e.name) : [];
+  if (!envNames.length) {
+    if (process.argv.includes('--json')) console.log(JSON.stringify({ total: 0, cap: max, capOn: max > 0, idleDays, projected: 0, blocked: false, overCap: 0, retire: [], keep: [], environments: [] }, null, 2));
+    else console.log(`No lab environments in ${envsDir}. Nothing to do.`);
+    return;
+  }
+  const leases = leaseRows(LEASE_FILE);
+  const running = new Set(dockerContainers().map((c) => c.env).filter(Boolean));
+  const environments = envNames.map((env) => {
+    const usedBy = vs.filter((v) => v.before.env === env || v.after.env === env);
+    const mine = usedBy.map((v) => leases.find((l) => l.slug === v.slug)).filter(Boolean);
+    const problems = usedBy.flatMap((v) => evidenceProblems({ labRoot, rel: reportsDir(v) }).map((p) => `${v.slug}: ${p}`));
+    // A checkout with tracked changes is kept unless its variant declares a Before patch (which legitimately edits it). An
+    // environment that no variant names at all gets the same protection: it may hold uncommitted review work.
+    const dirty = !!trackedDirty(envDir(env));
+    const baselineDirty = usedBy.length === 0 ? dirty : usedBy.some((v) => v.before.env === env && !(v.before.patches || []).length) && dirty;
+    return {
+      env, variants: usedBy.map((v) => v.slug), running: running.has(env),
+      lease: mine.some((l) => l.status === 'active') ? 'active' : (mine[0]?.status || null),
+      evidenceSafe: problems.length === 0, evidenceReason: problems.slice(0, 2).join('; '),
+      baselineDirty,
+      lastActivityMs: lastActivityMs({ labRoot, envDir: envDir(env), reportDirs: usedBy.map((v) => reportsDir(v)), leaseTimes: mine.flatMap((l) => [Date.parse(l.heartbeat_at), Date.parse(l.expires_at)]).filter(Number.isFinite) }),
+    };
+  });
+  const plan = planRetention({ environments, pairs: vs.map((v) => [v.before.env, v.after.env]), max, idleDays, keep: settings.keep });
+  if (process.argv.includes('--json')) {
+    const applied = apply ? retireEnvironments(plan) : null;
+    console.log(JSON.stringify(applied ? { ...plan, applied } : plan, null, 2));
+    return;
+  }
+  const ago = (ms) => (ms == null ? 'unknown' : `${Math.floor((Date.now() - ms) / 86400000)}d ago`);
+  console.log(`Lab environments: ${plan.total} of at most ${plan.capOn ? plan.cap : 'unlimited'}; idle retirement after ${plan.idleDays} days.`);
+  console.log('ENVIRONMENT                    STATE     LAST USED  VERDICT  VARIANTS                          WHY');
+  for (const row of plan.environments) {
+    const env = environments.find((e) => e.env === row.env) || {};
+    const state = env.running ? 'running' : env.lease === 'active' ? 'leased' : 'stopped';
+    console.log(`${row.env.padEnd(30)} ${String(state).padEnd(9)} ${ago(row.lastActivityMs).padEnd(10)} ${row.verdict.padEnd(8)} ${(row.variants.join(', ') || '(no variant)').padEnd(33)} ${row.reason}`);
+  }
+  const kb = plan.retire.reduce((n, r) => n + dirKb(envDir(r.env)), 0);
+  if (plan.retire.length) console.log(`\nWould retire ${plan.retire.length} environment(s), about ${kb >= 1048576 ? `${(kb / 1048576).toFixed(1)} GB` : `${Math.round(kb / 1024)} MB`}: ${plan.retire.map((r) => r.env).join(', ')}`);
+  else console.log('\nNothing is a safe retirement candidate.');
+  for (const r of plan.keep) if (!/used \d+ days ago|no recorded activity/.test(r.reason)) console.log(`  protected ${r.env}: ${r.reason}`);
+  if (plan.blocked) console.log(`\nStill over the cap after every safe retirement (${plan.overCap} more): protected environments must be released or deleted deliberately.`);
+  if (!apply) { console.log('\nDry run. Nothing was deleted. Retire with: node scripts/lab-env.mjs gc --apply'); return; }
+  const result = retireEnvironments(plan);
+  for (const line of result.lines) console.log(line);
+  if (result.failed.length) { console.error(`\nRetired ${result.retired.length}; not removed: ${result.failed.join(' | ')}`); process.exit(1); }
+  console.log(`\nRetired ${result.retired.length} environment(s). Evidence stays in reports/; rebuild with node tools/compare/setup.mjs <slug>.`);
+}
+
+// The only place gc deletes. Re-checks the live state and the evidence directly before each removal; never uses --force.
+function retireEnvironments(plan) {
+  const retired = [], failed = [], lines = [];
+  for (const row of plan.retire) {
+    const dir = envDir(row.env);
+    if (!fs.existsSync(dir)) { failed.push(`${row.env}: directory is gone`); continue; }
+    const active = leaseRows(LEASE_FILE).filter((l) => row.variants.includes(l.slug) && l.status === 'active');
+    if (active.length) { failed.push(`${row.env}: active lease on ${active[0].slug}`); continue; }
+    if (dockerContainers().some((c) => c.env === row.env)) { failed.push(`${row.env}: running`); continue; }
+    const usedBy = vs.filter((v) => v.before.env === row.env || v.after.env === row.env);
+    const problems = usedBy.flatMap((v) => evidenceProblems({ labRoot, rel: reportsDir(v) }));
+    if (problems.length) { failed.push(`${row.env}: ${problems[0]}`); continue; }
+    const d = ddev(dir, ['delete', '--omit-snapshot', '--yes'], { stdio: 'ignore' });
+    spawnSync('git', ['-C', path.join(envsDir, 'core.git'), 'worktree', 'remove', '--force', dir], { stdio: 'ignore' });
+    if (fs.existsSync(dir)) failed.push(`${row.env}: ddev delete ${d.status === 0 ? 'succeeded' : `exited ${d.status}`} but the directory was not removed`);
+    else { retired.push(row.env); lines.push(`retired ${row.env} (${row.reason})`); }
+  }
+  return { retired, failed, lines };
+}
+
 switch (cmd) {
   case 'status': case undefined: status(); break;
   case 'resources': resources(); break;
@@ -286,17 +375,37 @@ switch (cmd) {
   case 'claim': claim(); break;
   case 'release': release(); break;
   case 'leases': leases(); break;
+  case 'gc': gc(); break;
   case 'chrome': chromeLifecycle(); break;
   case 'start': {
     if (!target) { console.error('usage: start <slug>'); process.exit(2); }
-    for (const e of envsOf(target)) {
-      if (!fs.existsSync(path.join(envDir(e), '.ddev/config.yaml'))) { console.error(`${e} does not exist yet. Build it: node tools/compare/setup.mjs ${target}`); process.exit(1); }
+    const targetEnvs = envsOf(target);   // validate the slug before writing a lease
+    try {
+      claimLease(LEASE_FILE, { slug: target, operation: 'run', session: process.env.DSH_SESSION_ID || null, minutes: 120 });
+    } catch (e) {
+      console.error(`Cannot start ${target}: ${e.message}`);
+      process.exit(3);
+    }
+    const fail = (msg) => { releaseLease(LEASE_FILE, { slug: target, force: true }); console.error(msg); process.exit(1); };
+    for (const e of targetEnvs) {
+      if (!fs.existsSync(path.join(envDir(e), '.ddev/config.yaml'))) fail(`${e} does not exist yet. Build it: node tools/compare/setup.mjs ${target}`);
       let ok = false; for (let i = 1; i <= 3 && !ok; i++) { ok = ddev(envDir(e), ['start']).status === 0; if (!ok) { console.log('Failed; DDEV\'s router sometimes times out and recovers. Waiting 20 s and retrying.'); spawnSync('sleep', ['20']); } }
-      if (!ok) { console.error(`could not start ${e}`); process.exit(1); }
+      if (!ok) fail(`could not start ${e}`);
+      // A released vendor is restored before the site is used. ddev start works without it; composer needs the container.
+      if (!fs.existsSync(path.join(envDir(e), 'vendor/autoload.php'))) {
+        console.log(`${e}: vendor is missing (released); restoring it with ddev composer install.`);
+        if (ddev(envDir(e), ['composer', 'install', '--no-interaction']).status !== 0) fail(`could not restore vendor in ${e}`);
+      }
+    }
+    // The add-on's Selenium Chrome (about 285 MiB each, reports/resources/BASELINE.md) is only for browser tests, and
+    // try-tests.mjs starts it when a test needs it, so it is stopped here unless --chrome asks to keep it.
+    if (!keepChrome) {
+      for (const e of targetEnvs) spawnSync('docker', ['stop', `ddev-${ddevName(e)}-chrome`], { stdio: 'ignore' });
+      console.log(`Selenium Chrome is off for ${target}; browser tests start it, or: node scripts/lab-env.mjs chrome ${target} start`);
     }
     const url = startViewer(target);
     if (wantBrowser) await openLabBrowser();
-    console.log(`\nStarted both environments of ${target} and the viewer: ${url}\n(The viewer shows a "still loading" message until both sites answer.) Stop everything: node scripts/lab-env.mjs stop ${target}`); break; }
+    console.log(`\nStarted both environments of ${target} and the viewer: ${url}\nThe lease ${process.env.DSH_SESSION_ID ? `names session ${process.env.DSH_SESSION_ID}` : 'has no session (terminal)'} and expires in 120 minutes. Stop everything: node scripts/lab-env.mjs stop ${target}`); break; }
   case 'browser': {
     if (process.argv.includes('--reset')) { try { await viewerApi({ close: true }); } catch { /* viewer not running */ } fs.rmSync(path.join(labRoot, '.lab-browser'), { recursive: true, force: true }); console.log('Deleted the lab browser profile (saved choices, ticks and notes).'); break; }
     await openLabBrowser(); break; }
@@ -319,6 +428,94 @@ switch (cmd) {
       console.log(`${path.basename(d)}: trimmed${deep ? ' (including node_modules)' : ''}`);
     }
     console.log(`\nFreed about ${(freed / 1024).toFixed(0)} MB.${deep ? ' To use CSS builds or lint again: cd envs/<name>/core && yarn install (needs network).' : ' --deep also removes core/node_modules (about 400 MB each).'}`); break; }
+  case 'deps': {
+    const st = state();
+    const active = leaseRows(LEASE_FILE).filter((l) => l.status === 'active');
+    const leased = new Map();
+    for (const l of active) { const v = vs.find((x) => x.slug === l.slug); if (v) for (const e of [v.before.env, v.after.env]) leased.set(e, l.slug); }
+    const rows = allEnvs.map((e) => {
+      const d = envDir(e), k = dependencyKeys(d);
+      return { env: e, state: (st[d] || {}).status || 'unknown', node_mb: Math.round(dirKb(path.join(d, 'core/node_modules')) / 1024), vendor_mb: Math.round(dirKb(path.join(d, 'vendor')) / 1024), composer: k.composer, yarn: k.yarn, lease: leased.get(e) || null };
+    });
+    if (process.argv.includes('--json')) console.log(JSON.stringify(rows, null, 2));
+    else {
+      console.log(`${'Environment'.padEnd(30)} ${'State'.padEnd(9)} ${'Node MB'.padStart(7)} ${'Vendor MB'.padStart(9)} ${'Composer'.padEnd(14)} ${'Yarn'.padEnd(14)} Lease`);
+      for (const r of rows) console.log(`${r.env.padEnd(30)} ${r.state.padEnd(9)} ${String(r.node_mb).padStart(7)} ${String(r.vendor_mb).padStart(9)} ${String(r.composer || '—').padEnd(14)} ${String(r.yarn || '—').padEnd(14)} ${r.lease || ''}`);
+    }
+    break; }
+  case 'release-deps': {
+    if (!target) { console.error('usage: release-deps <slug|all> [--yes] [--vendor]'); process.exit(2); }
+    const vendor = process.argv.includes('--vendor');
+    const envs = target === 'all' ? allEnvs : present(envsOf(target));
+    const st = state();
+    const states = Object.fromEntries(envs.map((e) => [e, (st[envDir(e)] || {}).status || 'unknown']));
+    const active = leaseRows(LEASE_FILE).filter((l) => l.status === 'active');
+    const protectedEnvs = new Set(active.flatMap((l) => { const v = vs.find((x) => x.slug === l.slug); return v ? [v.before.env, v.after.env] : []; }));
+    const plan = releasePlan({ envs, states, protectedEnvs, vendor });
+    let freed = 0;
+    for (const p of plan) {
+      if (p.action !== 'remove') { console.log(`skip ${p.env}: ${p.reason}`); continue; }
+      const dir = envDir(p.env), parts = [];
+      for (const rel of p.paths) {
+        const full = path.join(dir, rel), kb = dirKb(full);
+        if (!kb && !fs.existsSync(full)) continue;
+        if (yes) fs.rmSync(full, { recursive: true, force: true });
+        freed += kb;
+        parts.push(`${rel} (${Math.round(kb / 1024)} MB)`);
+      }
+      if (parts.length) console.log(`${yes ? 'removed' : 'would remove'} ${p.env}: ${parts.join(', ')}`);
+    }
+    if (yes) console.log(`\nFreed about ${formatReleased(freed)}.${vendor ? ' Vendor restores automatically on the next lab-env start (ddev composer install).' : ''} Node modules reinstall on demand: cd envs/<env>/core && yarn install --immutable`);
+    else console.log(`\nDry run (${plan.filter((p) => p.action === 'remove').length} environment(s) would lose ${vendor ? 'core/node_modules and vendor' : 'core/node_modules'}). Re-run with --yes${vendor ? ' (vendor is restored on the next start)' : ''}.`);
+    break; }
+  case 'reconcile': {
+    const apply = process.argv.includes('--apply');
+    const graceArg = process.argv.find((a) => a.startsWith('--grace='));
+    const grace = Number(graceArg ? graceArg.slice('--grace='.length) : 30);
+    if (!Number.isFinite(grace) || grace < 0) { console.error('reconcile: --grace must be 0 or a positive number of minutes'); process.exit(2); }
+    const web = dockerContainers().filter((c) => c.role === 'web' && c.site && c.site.startsWith('repro-'));
+    const envs = [...new Set(web.map((c) => c.env))].filter(Boolean).sort();
+    if (!envs.length) { console.log('No running lab environments.'); break; }
+    const leases = leaseRows(LEASE_FILE);
+    const proc = spawnSync('pgrep', ['-fl', 'node'], { encoding: 'utf8' });
+    const procLines = proc.status === 0 ? proc.stdout.split('\n').filter((l) => /setup\.mjs|evaluate-|try-tests|lab-run/.test(l)).join('\n') : '';
+    const rows = envs.map((env) => {
+      const site = web.find((c) => c.env === env).site;
+      const mine = vs.filter((v) => v.before.env === env || v.after.env === env);
+      const candidates = leases.filter((l) => mine.some((v) => v.slug === l.slug));
+      const lease = candidates.find((l) => l.status === 'active') || candidates[0] || null;
+      const session = lease?.session ? findSessionActivity(lease.session) : null;
+      let evidenceAge = null;
+      for (const v of mine) {
+        try {
+          const dir = reportsDir(v);
+          const times = ['EVIDENCE.md', 'SUMMARY.md', 'REVIEW.md'].map((f) => { try { return fs.statSync(path.join(dir, f)).mtimeMs; } catch { return 0; } });
+          times.push(fs.statSync(dir).mtimeMs);
+          const age = (Date.now() - Math.max(...times)) / 60000;
+          evidenceAge = evidenceAge == null ? age : Math.min(evidenceAge, age);
+        } catch { /* no report folder */ }
+      }
+      let projectAge = null;
+      const started = spawnSync('docker', ['inspect', '--format', '{{.State.StartedAt}}', `ddev-${site}-web`], { encoding: 'utf8' });
+      if (started.status === 0) { const at = Date.parse(started.stdout.trim()); if (Number.isFinite(at)) projectAge = (Date.now() - at) / 60000; }
+      const processActive = mine.some((v) => procLines.includes(v.slug)) || procLines.includes(env);
+      const decision = decideEnvironment({ lease, sessionAgeMinutes: session?.ageMinutes ?? null, processActive, recentEvidence: evidenceAge != null && evidenceAge < grace, projectAgeMinutes: projectAge, graceMinutes: grace });
+      return { env, slugs: mine.map((v) => v.slug).join(','), lease: lease?.slug || '', session: lease?.session || '', session_age: session ? Math.round(session.ageMinutes) : null, project_age: projectAge == null ? null : Math.round(projectAge), action: decision.action, reason: decision.reason };
+    });
+    if (process.argv.includes('--json')) console.log(JSON.stringify(rows, null, 2));
+    else {
+      console.log(`${'Environment'.padEnd(30)} ${'Lease'.padEnd(28)} ${'Session'.padEnd(30)} ${'Age'.padStart(5)} ${'Decision'.padEnd(8)} Reason`);
+      for (const r of rows) console.log(`${r.env.padEnd(30)} ${String(r.lease || '—').padEnd(28)} ${String(r.session || '—').padEnd(30)} ${String(r.project_age ?? '?').padStart(5)} ${r.action.padEnd(8)} ${r.reason}`);
+    }
+    if (!apply) { console.log(`\nDry run. Re-run with --apply to stop the ${rows.filter((r) => r.action === 'stop').length} environment(s) marked stop. Data is kept.`); break; }
+    let failed = 0;
+    for (const r of rows.filter((x) => x.action === 'stop')) {
+      const stopped = ddev(envDir(r.env), ['stop']).status === 0;
+      if (stopped) { for (const slug of r.slugs.split(',')) releaseLease(LEASE_FILE, { slug, force: true }); console.log(`stopped ${r.env}`); }
+      else { failed++; console.error(`could not stop ${r.env}`); }
+    }
+    if (failed) process.exit(1);
+    break; }
   case 'disk': {
     const df = spawnSync('df', ['-k', labRoot], { encoding: 'utf8' }).stdout.trim().split('\n').pop().split(/\s+/);
     console.log(`Free disk: ${(Number(df[3]) / 1048576).toFixed(1)} GB\n`);
@@ -330,29 +527,34 @@ switch (cmd) {
     console.log(`\nSafe things to free, smallest effort first:
   node scripts/lab-env.mjs trim all            test output and snapshots
   node scripts/lab-env.mjs trim all --deep     also core/node_modules (about 400 MB per environment, reinstallable)
+  node scripts/lab-env.mjs gc [--apply]        hard cap on envs/ (lab.config.yml environments); safe idle retirement, dry run by default
   node scripts/lab-env.mjs delete <slug> --yes an unused pair (about 0.6 GB each; rebuild with setup.mjs, 10-20 min)
   docker builder prune -af                     unused build cache
   npm cache clean --force                      npm's cache (reinstalls on demand)`); break; }
   case 'stop': {
     if (!target) { console.error('usage: stop <slug|all> [--force]'); process.exit(2); }
-    const blocked = protectionMessage(LEASE_FILE, target === 'all' ? vs.map((v) => v.slug) : [target], { force, action: 'stop' });
-    if (blocked) { console.error(blocked); process.exit(1); }
+    const slugs = target === 'all' ? vs.map((v) => v.slug) : [target];
+    const session = process.env.DSH_SESSION_ID || null;
+    const active = leaseRows(LEASE_FILE).filter((l) => slugs.includes(l.slug) && l.status === 'active');
+    // A TTL lease from this session (or a terminal start with no session) is ours to release. A lease held by
+    // another DSH session, or by a live wrapped process, still protects the environment.
+    const foreign = active.filter((l) => l.pid != null || (l.session && l.session !== session));
+    if (foreign.length && !force) {
+      console.error(`Refusing to stop: active lease on ${foreign.map((l) => `${l.slug} (${l.session || `pid ${l.pid}`})`).join(', ')}. Release it or use --force only after that work has ended.`);
+      process.exit(1);
+    }
     const list = present(target === 'all' ? allEnvs : envsOf(target));   // before stopViewer: it stops every viewer on the machine
     stopViewer();
     for (const e of list) { process.stdout.write(`${e}: `); ddev(envDir(e), ['stop']); }
+    for (const slug of slugs) releaseLease(LEASE_FILE, { slug, force: true });
     break; }
   case 'retire': {
     if (!target) { console.error('usage: retire <slug> --yes [--force]'); process.exit(2); }
     const blocked = protectionMessage(LEASE_FILE, [target], { force, action: 'retire' });
     if (blocked) { console.error(blocked); process.exit(1); }
     const v = vs.find((x) => x.slug === target); const list = present(envsOf(target));
-    const rel = reportsDir(v); const git = (a) => spawnSync('git', ['-C', labRoot, ...a], { encoding: 'utf8' });
-    const why = [];
-    const dirty = git(['status', '--porcelain', '--', rel]).stdout.trimEnd();
-    if (dirty) why.push(`${rel}/ has uncommitted changes:\n${dirty.split('\n').map((l) => '    ' + l).join('\n')}`);
-    const up = git(['rev-parse', '--abbrev-ref', '@{u}']);
-    if (up.status !== 0) why.push('this branch has no upstream, so it cannot tell whether the evidence is pushed');
-    else { const ahead = git(['log', '--oneline', '@{u}..HEAD', '--', rel]).stdout.trim(); if (ahead) why.push(`commits touching ${rel}/ are not pushed to ${up.stdout.trim()}:\n${ahead.split('\n').map((l) => '    ' + l).join('\n')}`); }
+    const rel = reportsDir(v);
+    const why = evidenceProblems({ labRoot, rel });
     if (!(v.before.patches || []).length && fs.existsSync(envDir(v.before.env))) {
       const t = spawnSync('git', ['-C', envDir(v.before.env), 'status', '--porcelain', '--untracked-files=no'], { encoding: 'utf8' }).stdout.trimEnd();
       if (t) why.push(`the baseline ${v.before.env} has tracked changes that the variant does not declare (rule 1); find out why before deleting it:\n${t.split('\n').map((l) => '    ' + l).join('\n')}`);
@@ -366,7 +568,7 @@ switch (cmd) {
       const dir = envDir(e);
       const del = ddev(dir, ['delete', '--omit-snapshot', '--yes']);
       if (del.status !== 0) failed.push(`${e}: ddev delete exited ${del.status}`);
-      const wt = spawnSync('git', ['-C', path.join(envsDir, 'core.git'), 'worktree', 'remove', '--force', dir], { stdio: 'inherit' });
+      const wt = spawnSync('git', [`--git-dir=${path.join(envsDir, 'core.git')}`, 'worktree', 'remove', '--force', dir], { stdio: 'inherit' });
       if (wt.status !== 0 || fs.existsSync(dir)) failed.push(`${e}: directory not removed${wt.status !== 0 ? ` (git worktree remove exited ${wt.status})` : ''}`);
     }
     if (failed.length) {
@@ -380,7 +582,7 @@ switch (cmd) {
     const blocked = protectionMessage(LEASE_FILE, [target], { force, action: 'delete' });
     if (blocked) { console.error(blocked); process.exit(1); }
     const list = present(envsOf(target)); if (!yes) { console.error(`This DELETES ${list.join(' and ')} (containers, database and worktree). Evidence in reports/ is kept. Re-run with --yes.`); process.exit(2); }
-    for (const e of list) { ddev(envDir(e), ['delete', '--omit-snapshot', '--yes']); spawnSync('git', ['-C', path.join(envsDir, 'core.git'), 'worktree', 'remove', '--force', envDir(e)], { stdio: 'inherit' }); }
+    for (const e of list) { ddev(envDir(e), ['delete', '--omit-snapshot', '--yes']); spawnSync('git', [`--git-dir=${path.join(envsDir, 'core.git')}`, 'worktree', 'remove', '--force', envDir(e)], { stdio: 'inherit' }); }
     break; }
-  default: console.error('usage: lab-env.mjs status | resources [--json] | chrome <slug> start|stop | disk | start <slug> [--browser] | browser [--reset] | stop <slug|all> | reset <slug> --yes | trim <slug|all> [--deep] | delete <slug> --yes | retire <slug> --yes [--force]'); process.exit(2);
+  default: console.error('usage: lab-env.mjs status | resources [--json] | deps [--json] | reconcile [--apply] [--grace=30] [--json] | release-deps <slug|all> [--yes] [--vendor] | chrome <slug> start|stop | disk | start <slug> [--browser] | browser [--reset] | stop <slug|all> | reset <slug> --yes | trim <slug|all> [--deep] | delete <slug> --yes | retire <slug> --yes [--force] | gc [--apply] [--json] [--max=N] [--idle-days=N]'); process.exit(2);
 }

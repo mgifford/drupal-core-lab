@@ -1,0 +1,2562 @@
+{
+  "issue": "3642299",
+  "title": "Radio groups in dynamic forms: scenario registry",
+  "updated": "2026-11-30",
+  "authoritative": true,
+  "note": "This file is the inventory. The Markdown documents are generated from it or point at it; do not maintain a second copy of the same facts. A scenario without a completed run is \"not tested\", never \"passed\".",
+  "fixture": {
+    "module": "lab_radios_3642299",
+    "patch": "reports/issues/3642299/branches/3642299-shared-fixture.patch",
+    "recipes": [
+      "repro_3642299",
+      "repro_3642299_native"
+    ],
+    "routePrefix": "/admin/config/development/lab-radios-3642299",
+    "installedBy": "repro_3642299 (installs the module on both sides)",
+    "permission": "administer site configuration",
+    "adminRoute": true
+  },
+  "contractValues": {
+    "supported": "Behaviour the Form API documents, so a break is a defect.",
+    "diagnostic": "Exists to record behaviour; no invariant is asserted.",
+    "uncertain": "The intended contract is not established; record and escalate rather than assert."
+  },
+  "coverageStates": [
+    "not run",
+    "automated only",
+    "manual only",
+    "automated and manual",
+    "blocked"
+  ],
+  "categoryOrder": [
+    "static",
+    "values",
+    "states",
+    "isolation",
+    "validation",
+    "custom-validity",
+    "ajax",
+    "semantics",
+    "errors",
+    "keyboard",
+    "presentation",
+    "multiple"
+  ],
+  "scenarios": [
+    {
+      "id": "STATIC-001",
+      "title": "Optional group with no default",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "optional_no_default",
+      "controls": [
+        "optional_no_default"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "No option is selected and no input carries required.",
+      "expected": "Nothing selected, no required attribute, no legend marker.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATIC-002",
+      "title": "Required group with no default",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "required_no_default",
+      "controls": [
+        "required_no_default"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "Both inputs carry required and the legend carries one marker.",
+      "expected": "Required on both inputs, one legend marker, none beside the options.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATIC-003",
+      "title": "Required group with a default",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "required_with_default",
+      "controls": [
+        "required_with_default"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "Blue stays selected and the group is valid.",
+      "expected": "Blue selected, required on both inputs, valid.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATIC-004",
+      "title": "Optional group with a default",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "optional_with_default",
+      "controls": [
+        "optional_with_default"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "Red stays selected and nothing becomes required.",
+      "expected": "Red selected, no required attribute.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "STATIC-005",
+      "title": "Single-option group",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "single_option",
+      "controls": [
+        "single_option"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "One input, one label, its own name.",
+      "expected": "One radio input with one associated label.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "STATIC-006",
+      "title": "Group with many options",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "many_options",
+      "controls": [
+        "many_options"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "Eight inputs share one name and are mutually exclusive.",
+      "expected": "Eight inputs, one name, one checked at most.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "STATIC-007",
+      "title": "Group with one disabled option",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "disabled_option",
+      "controls": [
+        "disabled_option"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Focus each option with Tab"
+      ],
+      "invariant": "The disabled option cannot receive focus and cannot be selected.",
+      "expected": "Blue disabled and unfocusable, Red still operable.",
+      "relatedIssue": null,
+      "wcag": [
+        "2.1.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATIC-008",
+      "title": "Group whose default option is disabled",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "disabled_default",
+      "controls": [
+        "disabled_default"
+      ],
+      "contract": "diagnostic",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "Record what the browser does with a disabled checked default; no invariant is asserted.",
+      "expected": "Blue disabled and possibly still checked; record validity and what a submit sends.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATIC-009",
+      "title": "Group whose options are all disabled",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "all_disabled",
+      "controls": [
+        "all_disabled"
+      ],
+      "contract": "diagnostic",
+      "interaction": [
+        "Load the page",
+        "Submit"
+      ],
+      "invariant": "Record whether the group can be operated and what validation says.",
+      "expected": "No option operable; the group is not satisfiable by keyboard.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "STATIC-010",
+      "title": "Visually hidden group title",
+      "category": "static",
+      "route": "/admin/config/development/lab-radios-3642299/static",
+      "formId": "lab_radios_3642299_static",
+      "fixture": "hidden_title",
+      "controls": [
+        "hidden_title"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Inspect the accessibility tree"
+      ],
+      "invariant": "The title still provides the accessible name of the group.",
+      "expected": "Legend present for assistive technology, visually hidden.",
+      "relatedIssue": null,
+      "wcag": [
+        "1.3.1",
+        "4.1.2"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALUES-001",
+      "title": "Numeric zero as a value",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "numeric_zero",
+      "controls": [
+        "numeric_zero"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Inspect each value attribute"
+      ],
+      "invariant": "The rendered value round-trips to the PHP key.",
+      "expected": "Both keys reach the markup unchanged.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "VALUES-002",
+      "title": "String zero and double zero",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "string_zero",
+      "controls": [
+        "string_zero"
+      ],
+      "contract": "diagnostic",
+      "interaction": [
+        "Load the page",
+        "Inspect each value attribute"
+      ],
+      "invariant": "Record which PHP keys survive as distinct rendered values.",
+      "expected": "At least one key is expected to collapse into another; record which.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALUES-003",
+      "title": "Positive and negative numbers",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "signed",
+      "controls": [
+        "signed"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Inspect each value attribute"
+      ],
+      "invariant": "Negative keys render with their sign.",
+      "expected": "Four distinct values including -2 and -1.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "VALUES-004",
+      "title": "Spaces and punctuation in values",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "spaces_and_punctuation",
+      "controls": [
+        "spaces_and_punctuation"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Inspect each value attribute"
+      ],
+      "invariant": "Values are escaped and preserved as data, not interpreted as markup.",
+      "expected": "Six values, no unescaped quotes or ampersands in the markup.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "VALUES-005",
+      "title": "Non-Latin values",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "non_latin",
+      "controls": [
+        "non_latin"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Inspect each value attribute"
+      ],
+      "invariant": "Non-Latin values survive rendering.",
+      "expected": "Three values render as UTF-8.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "VALUES-006",
+      "title": "Long value",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "long_value",
+      "controls": [
+        "long_value"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "A long value renders without truncation.",
+      "expected": "The full value is present in the attribute.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "VALUES-007",
+      "title": "_none as a genuine empty option",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "none_convention",
+      "controls": [
+        "none_convention",
+        "require_none_group"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Make the _none group required",
+        "Inspect required attributes and validity"
+      ],
+      "invariant": "A handler must not have to guess that _none means empty.",
+      "expected": "Record whether the empty option is treated specially and whether it stays reachable.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALUES-008",
+      "title": "_none used as a meaningful application value",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "none_meaningful",
+      "controls": [
+        "none_meaningful"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "A meaningful _none value must not be treated as an empty option.",
+      "expected": "Record whether the value is distinguishable from an empty option.",
+      "relatedIssue": "2951317",
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALUES-009",
+      "title": "Empty option with another value",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "other_empty",
+      "controls": [
+        "other_empty",
+        "require_empty_group",
+        "other_empty_dynamic"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Make the group with another empty value required",
+        "Inspect required attributes and validity"
+      ],
+      "invariant": "Behaviour must follow the documented contract once one exists; today record it.",
+      "expected": "Record the difference between this group and the _none group when both become required.",
+      "relatedIssue": "2951317",
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALUES-010",
+      "title": "Group with no empty option",
+      "category": "values",
+      "route": "/admin/config/development/lab-radios-3642299/values",
+      "formId": "lab_radios_3642299_values",
+      "fixture": "no_empty",
+      "controls": [
+        "no_empty"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "Nothing is hidden or marked required that is not required.",
+      "expected": "Both options visible, no required attribute.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-001",
+      "title": "Optional becomes required",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "dynamic",
+      "controls": [
+        "require_dynamic",
+        "dynamic"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Require the dynamic group"
+      ],
+      "invariant": "The group gains required and loses it again when unticked.",
+      "expected": "Required on both inputs when ticked; none when unticked; no selection change.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-002",
+      "title": "Initially required group relaxes",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "initially_required",
+      "controls": [
+        "optional_trigger",
+        "initially_required"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Relax the initially required group"
+      ],
+      "invariant": "Record whether a required state can be removed from an already required group.",
+      "expected": "Required cleared when ticked, restored when unticked.",
+      "relatedIssue": "2951317",
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-003",
+      "title": "AND condition on two triggers",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "and_group",
+      "controls": [
+        "and_a",
+        "and_b",
+        "and_group"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Condition A",
+        "Tick Condition B",
+        "Untick Condition A"
+      ],
+      "invariant": "Required only while both conditions hold.",
+      "expected": "Required only with A and B checked.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-004",
+      "title": "OR condition on two triggers",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "or_group",
+      "controls": [
+        "or_c",
+        "or_d",
+        "or_group"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Condition C",
+        "Untick C and tick D"
+      ],
+      "invariant": "Required while either condition holds.",
+      "expected": "Required with C or D checked.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-005",
+      "title": "Controlled by another radio group",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "radio_controlled",
+      "controls": [
+        "radio_trigger",
+        "radio_controlled"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Select Yes",
+        "Select Maybe"
+      ],
+      "invariant": "Required only when the controlling value is yes.",
+      "expected": "Required with Yes; not with No or Maybe.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-006",
+      "title": "Controlled by a select",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "select_controlled",
+      "controls": [
+        "select_trigger",
+        "select_controlled"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Choose Strict",
+        "Choose Quiet"
+      ],
+      "invariant": "Required only for the strict value.",
+      "expected": "Required with Strict; not with Quiet.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-007",
+      "title": "Repeated transitions",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "dynamic",
+      "controls": [
+        "require_dynamic",
+        "dynamic"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Toggle the trigger five times with a colour selected"
+      ],
+      "invariant": "Selected value and validity stay stable across repeated transitions.",
+      "expected": "Blue stays selected and valid after every toggle.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "STATES-008",
+      "title": "Unrelated static group on a states page",
+      "category": "states",
+      "route": "/admin/config/development/lab-radios-3642299/states",
+      "formId": "lab_radios_3642299_states",
+      "fixture": "unrelated_static",
+      "controls": [
+        "unrelated_static"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Toggle every trigger"
+      ],
+      "invariant": "An always-optional group never gains a required attribute.",
+      "expected": "No required attribute at any point.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ISOLATION-001",
+      "title": "Container-level required state",
+      "category": "isolation",
+      "route": "/admin/config/development/lab-radios-3642299/isolation",
+      "formId": "lab_radios_3642299_isolation",
+      "fixture": "group fieldset",
+      "controls": [
+        "require_container",
+        "group[first]",
+        "group[second]"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Load the page",
+        "Tick Require container"
+      ],
+      "invariant": "Record exactly which elements gain required, which legends gain a marker, and whether any selection or empty option changes.",
+      "expected": "The required group keeps its state; the optional choice, nested groups and every group outside the container are recorded before and after.",
+      "relatedIssue": "2951317",
+      "wcag": [
+        "1.3.1",
+        "3.3.2"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ISOLATION-002",
+      "title": "Optional group inside a required container",
+      "category": "isolation",
+      "route": "/admin/config/development/lab-radios-3642299/isolation",
+      "formId": "lab_radios_3642299_isolation",
+      "fixture": "group[second]",
+      "controls": [
+        "require_container",
+        "group[second]"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Require container",
+        "Untick it"
+      ],
+      "invariant": "Record whether an unrelated optional group becomes required and whether it returns.",
+      "expected": "Required count on group[second] must be recorded before, during and after.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ISOLATION-003",
+      "title": "Nested fieldset groups",
+      "category": "isolation",
+      "route": "/admin/config/development/lab-radios-3642299/isolation",
+      "formId": "lab_radios_3642299_isolation",
+      "fixture": "group[nested_fieldset]",
+      "controls": [
+        "require_container",
+        "group[nested_fieldset][nested]",
+        "group[nested_fieldset][nested_first]"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Require container"
+      ],
+      "invariant": "Record whether nested groups are reached by a container-level state.",
+      "expected": "Both nested groups recorded before and after.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ISOLATION-004",
+      "title": "Group inside a details element",
+      "category": "isolation",
+      "route": "/admin/config/development/lab-radios-3642299/isolation",
+      "formId": "lab_radios_3642299_isolation",
+      "fixture": "details_group[collapsed_radios]",
+      "controls": [
+        "require_container",
+        "details_group[collapsed_radios]"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Require container"
+      ],
+      "invariant": "A group in a collapsed details element is not changed by a state on a different container.",
+      "expected": "No required change, no marker change, no selection change.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ISOLATION-005",
+      "title": "Groups sharing a container with other controls",
+      "category": "isolation",
+      "route": "/admin/config/development/lab-radios-3642299/isolation",
+      "formId": "lab_radios_3642299_isolation",
+      "fixture": "mixed_container[mixed_radios]",
+      "controls": [
+        "require_container",
+        "mixed_container[mixed_radios]",
+        "mixed_container[text]"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Require container"
+      ],
+      "invariant": "A state on a different container leaves this group and its textfield alone.",
+      "expected": "No required change on the radios or the textfield.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ISOLATION-006",
+      "title": "Two independent conditional groups",
+      "category": "isolation",
+      "route": "/admin/config/development/lab-radios-3642299/isolation",
+      "formId": "lab_radios_3642299_isolation",
+      "fixture": "separate_group",
+      "controls": [
+        "require_container",
+        "separate_trigger",
+        "separate_group"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Require the separate group",
+        "Tick Require container",
+        "Untick both"
+      ],
+      "invariant": "Each trigger affects only its own group and leaves the other as it was.",
+      "expected": "separate_group follows its own trigger only; container groups follow theirs only.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALIDATION-001",
+      "title": "Required group submitted empty",
+      "category": "validation",
+      "route": "/admin/config/development/lab-radios-3642299/validation",
+      "formId": "lab_radios_3642299_validation",
+      "fixture": "required_static",
+      "controls": [
+        "required_static"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Submit with nothing selected"
+      ],
+      "invariant": "The server rejects the form and the message names the group.",
+      "expected": "Error beside the group and in the summary; browser depends on novalidate.",
+      "relatedIssue": null,
+      "wcag": [
+        "3.3.1",
+        "3.3.2"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALIDATION-002",
+      "title": "Required group with a valid value",
+      "category": "validation",
+      "route": "/admin/config/development/lab-radios-3642299/validation",
+      "formId": "lab_radios_3642299_validation",
+      "fixture": "required_with_value",
+      "controls": [
+        "required_with_value"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Submit with the default"
+      ],
+      "invariant": "The form is accepted.",
+      "expected": "Submission accepted; received values recorded.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALIDATION-003",
+      "title": "Optional group submitted empty",
+      "category": "validation",
+      "route": "/admin/config/development/lab-radios-3642299/validation",
+      "formId": "lab_radios_3642299_validation",
+      "fixture": "optional_empty",
+      "controls": [
+        "optional_empty"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Submit with nothing selected"
+      ],
+      "invariant": "The optional group does not block submission.",
+      "expected": "No error for this group.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALIDATION-004",
+      "title": "Fixture-rejected option",
+      "category": "validation",
+      "route": "/admin/config/development/lab-radios-3642299/validation",
+      "formId": "lab_radios_3642299_validation",
+      "fixture": "strict_choice",
+      "controls": [
+        "strict_choice"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Select the rejected option",
+        "Submit"
+      ],
+      "invariant": "The fixture-owned message appears beside the group.",
+      "expected": "One error, attached to the group, message quoted from the fixture.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "CUSTOM-VALIDITY-001",
+      "title": "Message set before any state change",
+      "category": "custom-validity",
+      "route": "/admin/config/development/lab-radios-3642299/custom-validity",
+      "formId": "lab_radios_3642299_custom_validity",
+      "fixture": "loaded_error",
+      "controls": [
+        "loaded_error"
+      ],
+      "contract": "diagnostic",
+      "interaction": [
+        "Load the page",
+        "Read each input validity"
+      ],
+      "invariant": "The fixture message is present on the blue input at load.",
+      "expected": "customError true on one input, message quoted.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "CUSTOM-VALIDITY-002",
+      "title": "Toggling required on another group",
+      "category": "custom-validity",
+      "route": "/admin/config/development/lab-radios-3642299/custom-validity",
+      "formId": "lab_radios_3642299_custom_validity",
+      "fixture": "toggled",
+      "controls": [
+        "require_toggled",
+        "toggled",
+        "loaded_error"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Require the toggled group",
+        "Untick it"
+      ],
+      "invariant": "A handler may not clear or replace a message it does not own.",
+      "expected": "loaded_error keeps its customError and message through every toggle.",
+      "relatedIssue": "2951317",
+      "wcag": [
+        "3.3.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "CUSTOM-VALIDITY-003",
+      "title": "First option disabled",
+      "category": "custom-validity",
+      "route": "/admin/config/development/lab-radios-3642299/custom-validity",
+      "formId": "lab_radios_3642299_custom_validity",
+      "fixture": "disabled_first",
+      "controls": [
+        "require_toggled",
+        "disabled_first"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Require the toggled group",
+        "Submit with None selected"
+      ],
+      "invariant": "Record where any custom validity message is placed when the first option is disabled.",
+      "expected": "The disabled option cannot carry an operable error; record what happens.",
+      "relatedIssue": "2951317",
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "CUSTOM-VALIDITY-004",
+      "title": "Repeated toggles do not accumulate",
+      "category": "custom-validity",
+      "route": "/admin/config/development/lab-radios-3642299/custom-validity",
+      "formId": "lab_radios_3642299_custom_validity",
+      "fixture": "toggled",
+      "controls": [
+        "require_toggled",
+        "toggled"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Toggle five times"
+      ],
+      "invariant": "No duplicate handlers and no accumulating messages.",
+      "expected": "Validity after the fifth toggle equals validity after the first.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "CUSTOM-VALIDITY-005",
+      "title": "Changing the selection",
+      "category": "custom-validity",
+      "route": "/admin/config/development/lab-radios-3642299/custom-validity",
+      "formId": "lab_radios_3642299_custom_validity",
+      "fixture": "toggled",
+      "controls": [
+        "require_toggled",
+        "toggled"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick the trigger",
+        "Select Red",
+        "Select Blue"
+      ],
+      "invariant": "A real selection clears a value-missing state and keeps it cleared.",
+      "expected": "valid true after either selection.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "AJAX-001",
+      "title": "Add an option to a group",
+      "category": "ajax",
+      "route": "/admin/config/development/lab-radios-3642299/ajax",
+      "formId": "lab_radios_3642299_ajax",
+      "fixture": "choice",
+      "controls": [
+        "add_option",
+        "choice"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Add a third option"
+      ],
+      "invariant": "The wrapper is replaced and the third option appears once.",
+      "expected": "Three options after one tick, two after unticking; no duplicate inputs.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "AJAX-002",
+      "title": "Required state inside a rebuilt container",
+      "category": "ajax",
+      "route": "/admin/config/development/lab-radios-3642299/ajax",
+      "formId": "lab_radios_3642299_ajax",
+      "fixture": "rebuilt",
+      "controls": [
+        "require_rebuilt",
+        "rebuilt",
+        "also_rebuilt"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Require the rebuilt group",
+        "Toggle it again twice"
+      ],
+      "invariant": "The conditional state applies to the rebuilt group and not to its neighbour, on every rebuild.",
+      "expected": "Required follows the trigger on each rebuild; also_rebuilt never changes.",
+      "relatedIssue": "2951317",
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "AJAX-003",
+      "title": "Replace the group after a selection",
+      "category": "ajax",
+      "route": "/admin/config/development/lab-radios-3642299/ajax",
+      "formId": "lab_radios_3642299_ajax",
+      "fixture": "choice",
+      "controls": [
+        "add_option",
+        "choice"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Select Red",
+        "Tick Add a third option"
+      ],
+      "invariant": "The selection survives the rebuild.",
+      "expected": "Red still selected after the rebuild.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "AJAX-004",
+      "title": "Change the controlling field",
+      "category": "ajax",
+      "route": "/admin/config/development/lab-radios-3642299/ajax",
+      "formId": "lab_radios_3642299_ajax",
+      "fixture": "mode_choice",
+      "controls": [
+        "mode",
+        "mode_choice"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Choose Extended"
+      ],
+      "invariant": "The rebuilt group gains an empty option; the previous selection is recorded.",
+      "expected": "Empty option present after the rebuild.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "AJAX-005",
+      "title": "Rebuild two independent groups",
+      "category": "ajax",
+      "route": "/admin/config/development/lab-radios-3642299/ajax",
+      "formId": "lab_radios_3642299_ajax",
+      "fixture": "independent_a",
+      "controls": [
+        "replace_all",
+        "independent_a",
+        "independent_b"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Select Red in A",
+        "Tick Rebuild both independent groups"
+      ],
+      "invariant": "Both groups are rebuilt, selections preserved, no JavaScript error.",
+      "expected": "Red still selected in A; no jsErrors recorded.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "SEMANTICS-001",
+      "title": "Required group with a description",
+      "category": "semantics",
+      "route": "/admin/config/development/lab-radios-3642299/semantics",
+      "formId": "lab_radios_3642299_semantics",
+      "fixture": "described_required",
+      "controls": [
+        "described_required"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Read the accessibility tree"
+      ],
+      "invariant": "The group exposes a name, a required state and its description.",
+      "expected": "Legend text as the name; description associated.",
+      "relatedIssue": null,
+      "wcag": [
+        "1.3.1",
+        "4.1.2"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "SEMANTICS-002",
+      "title": "Visually hidden title",
+      "category": "semantics",
+      "route": "/admin/config/development/lab-radios-3642299/semantics",
+      "formId": "lab_radios_3642299_semantics",
+      "fixture": "hidden_title",
+      "controls": [
+        "hidden_title"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page",
+        "Read the accessibility tree"
+      ],
+      "invariant": "The group keeps an accessible name.",
+      "expected": "Name present and equal to the title text.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "SEMANTICS-003",
+      "title": "Per-option descriptions",
+      "category": "semantics",
+      "route": "/admin/config/development/lab-radios-3642299/semantics",
+      "formId": "lab_radios_3642299_semantics",
+      "fixture": "per_option",
+      "controls": [
+        "per_option[with]",
+        "per_option[without]"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "The option description is associated with that option only.",
+      "expected": "One option has a description, the other does not.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "SEMANTICS-004",
+      "title": "Long description and group with no title",
+      "category": "semantics",
+      "route": "/admin/config/development/lab-radios-3642299/semantics",
+      "formId": "lab_radios_3642299_semantics",
+      "fixture": "long_description",
+      "controls": [
+        "long_description",
+        "no_title"
+      ],
+      "contract": "diagnostic",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "Record what a group with no title exposes as its name.",
+      "expected": "no_title group records whatever name it gets; nothing is asserted.",
+      "relatedIssue": null,
+      "wcag": [
+        "3.3.2"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ERRORS-001",
+      "title": "Two required groups submitted empty",
+      "category": "errors",
+      "route": "/admin/config/development/lab-radios-3642299/errors",
+      "formId": "lab_radios_3642299_errors",
+      "fixture": "required_one",
+      "controls": [
+        "required_one",
+        "required_two"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Submit"
+      ],
+      "invariant": "Both groups are identified, in the summary and beside each group.",
+      "expected": "Two inline errors, two summary links.",
+      "relatedIssue": null,
+      "wcag": [
+        "3.3.1",
+        "3.3.3"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ERRORS-002",
+      "title": "Error inside a collapsed details element",
+      "category": "errors",
+      "route": "/admin/config/development/lab-radios-3642299/errors",
+      "formId": "lab_radios_3642299_errors",
+      "fixture": "details_required[inside]",
+      "controls": [
+        "details_required[inside]"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Submit"
+      ],
+      "invariant": "The error is reachable and the element is opened or focusable.",
+      "expected": "Record whether the details opens; the summary link must reach the group.",
+      "relatedIssue": null,
+      "wcag": [
+        "3.3.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ERRORS-003",
+      "title": "Required group in a conditionally hidden region",
+      "category": "errors",
+      "route": "/admin/config/development/lab-radios-3642299/errors",
+      "formId": "lab_radios_3642299_errors",
+      "fixture": "hidden_required",
+      "controls": [
+        "show_hidden",
+        "hidden_required"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Submit with the region hidden"
+      ],
+      "invariant": "The server still requires the group while #states hides it.",
+      "expected": "Record the error, whether the region is revealed and where focus lands.",
+      "relatedIssue": null,
+      "wcag": [
+        "3.3.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ERRORS-004",
+      "title": "Client-only required state accepted by the server",
+      "category": "errors",
+      "route": "/admin/config/development/lab-radios-3642299/errors",
+      "formId": "lab_radios_3642299_errors",
+      "fixture": "conditional_required",
+      "controls": [
+        "show_hidden",
+        "conditional_required"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Show the conditionally hidden region",
+        "Submit without a value"
+      ],
+      "invariant": "The server accepts; only the browser enforces the state.",
+      "expected": "Submission accepted; recorded as the documented #states limit.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "ERRORS-005",
+      "title": "Recovery after correcting one error",
+      "category": "errors",
+      "route": "/admin/config/development/lab-radios-3642299/errors",
+      "formId": "lab_radios_3642299_errors",
+      "fixture": "required_one",
+      "controls": [
+        "required_one",
+        "required_two"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Submit empty",
+        "Select an option in the first group",
+        "Submit again"
+      ],
+      "invariant": "The corrected group loses its error and the other keeps it.",
+      "expected": "One error remains, attached to required_two.",
+      "relatedIssue": null,
+      "wcag": [
+        "3.3.3"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "KEYBOARD-001",
+      "title": "Tab into and between groups",
+      "category": "keyboard",
+      "route": "/admin/config/development/lab-radios-3642299/keyboard",
+      "formId": "lab_radios_3642299_keyboard",
+      "fixture": "first_group",
+      "controls": [
+        "first_group",
+        "third_group"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tab to the first group",
+        "Tab to the next control"
+      ],
+      "invariant": "One tab stop per group; the checked option receives focus.",
+      "expected": "activeElement is a radio of the group, not every option.",
+      "relatedIssue": null,
+      "wcag": [
+        "2.1.1",
+        "2.4.3"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "KEYBOARD-002",
+      "title": "Arrow keys change the selection",
+      "category": "keyboard",
+      "route": "/admin/config/development/lab-radios-3642299/keyboard",
+      "formId": "lab_radios_3642299_keyboard",
+      "fixture": "first_group",
+      "controls": [
+        "first_group"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Focus the group",
+        "Press ArrowDown, ArrowRight, ArrowUp"
+      ],
+      "invariant": "Native radio navigation changes the selection and keeps focus in the group.",
+      "expected": "Selection follows the arrows; focus stays on an option.",
+      "relatedIssue": null,
+      "wcag": [
+        "2.1.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "KEYBOARD-003",
+      "title": "Arrow keys skip a disabled option",
+      "category": "keyboard",
+      "route": "/admin/config/development/lab-radios-3642299/keyboard",
+      "formId": "lab_radios_3642299_keyboard",
+      "fixture": "disabled_middle",
+      "controls": [
+        "disabled_middle"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Focus the first option",
+        "Press ArrowDown twice"
+      ],
+      "invariant": "The disabled middle option is skipped.",
+      "expected": "Selection moves from First to Third.",
+      "relatedIssue": null,
+      "wcag": [
+        "2.1.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "KEYBOARD-004",
+      "title": "Focus when the focused group is hidden",
+      "category": "keyboard",
+      "route": "/admin/config/development/lab-radios-3642299/keyboard",
+      "formId": "lab_radios_3642299_keyboard",
+      "fixture": "vanish",
+      "controls": [
+        "hide_group",
+        "vanish"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Focus an option in the group",
+        "Tick Hide the group that holds focus"
+      ],
+      "invariant": "Record where focus goes when the focused element is removed by a state.",
+      "expected": "activeElement recorded after the state change; body is the honest answer if nothing else takes it.",
+      "relatedIssue": null,
+      "wcag": [
+        "2.4.3"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "KEYBOARD-005",
+      "title": "Keyboard after a required-state change",
+      "category": "keyboard",
+      "route": "/admin/config/development/lab-radios-3642299/keyboard",
+      "formId": "lab_radios_3642299_keyboard",
+      "fixture": "last_group",
+      "controls": [
+        "require_after_state",
+        "last_group"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Tick Require the last group using the keyboard",
+        "Tab to the group and press ArrowDown"
+      ],
+      "invariant": "The group stays operable by keyboard after the state change.",
+      "expected": "Selection changes with arrows; no focus loss.",
+      "relatedIssue": null,
+      "wcag": [
+        "2.1.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "PRESENTATION-001",
+      "title": "Required marker in forced colours",
+      "category": "presentation",
+      "route": "/admin/config/development/lab-radios-3642299/presentation",
+      "formId": "lab_radios_3642299_presentation",
+      "fixture": "required_long",
+      "controls": [
+        "required_long"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load in forced-colours mode"
+      ],
+      "invariant": "The required marker stays visible and distinguishable from the label.",
+      "expected": "Marker rendered with system colours, still legible.",
+      "relatedIssue": null,
+      "wcag": [
+        "1.4.1",
+        "1.4.11"
+      ],
+      "browsers": [
+        "chromium",
+        "firefox"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "required",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "PRESENTATION-002",
+      "title": "Checked option that is also disabled",
+      "category": "presentation",
+      "route": "/admin/config/development/lab-radios-3642299/presentation",
+      "formId": "lab_radios_3642299_presentation",
+      "fixture": "checked_and_disabled",
+      "controls": [
+        "checked_and_disabled"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load the page"
+      ],
+      "invariant": "The checked and disabled state is distinguishable from checked and enabled.",
+      "expected": "Record the computed colours; nothing asserted until a person looks.",
+      "relatedIssue": null,
+      "wcag": [
+        "1.4.1",
+        "1.4.11"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "required",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "PRESENTATION-003",
+      "title": "Eight options at 320 CSS px",
+      "category": "presentation",
+      "route": "/admin/config/development/lab-radios-3642299/presentation",
+      "formId": "lab_radios_3642299_presentation",
+      "fixture": "dense",
+      "controls": [
+        "dense"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load at 320 CSS px"
+      ],
+      "invariant": "Labels wrap without clipping or horizontal scrolling.",
+      "expected": "No horizontal scroll at 320 px.",
+      "relatedIssue": null,
+      "wcag": [
+        "1.4.10"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "required",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "PRESENTATION-004",
+      "title": "Required marker at 320 CSS px",
+      "category": "presentation",
+      "route": "/admin/config/development/lab-radios-3642299/presentation",
+      "formId": "lab_radios_3642299_presentation",
+      "fixture": "required_long",
+      "controls": [
+        "required_long"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Load at 320 CSS px"
+      ],
+      "invariant": "The marker and label stay together or remain unambiguous.",
+      "expected": "Marker not separated from the label text.",
+      "relatedIssue": null,
+      "wcag": [
+        "1.4.10"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "required",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "MULTIPLE-001",
+      "title": "Two forms, same input names",
+      "category": "multiple",
+      "route": "/admin/config/development/lab-radios-3642299/multiple-forms",
+      "formId": "lab_radios_3642299_multiple_one",
+      "fixture": "two forms",
+      "controls": [
+        "choice"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Select an option in each form"
+      ],
+      "invariant": "Selections do not cross forms.",
+      "expected": "Each form reports its own selection.",
+      "relatedIssue": null,
+      "wcag": [
+        "1.3.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "MULTIPLE-002",
+      "title": "Required state does not cross the form boundary",
+      "category": "multiple",
+      "route": "/admin/config/development/lab-radios-3642299/multiple-forms",
+      "formId": "lab_radios_3642299_multiple_one",
+      "fixture": "two forms",
+      "controls": [
+        "require_choice",
+        "choice"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Tick Require the choice in the first form"
+      ],
+      "invariant": "The second form stays optional.",
+      "expected": "Required changes only in the form whose trigger was ticked.",
+      "relatedIssue": "2951317",
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "MULTIPLE-003",
+      "title": "Submitting one form",
+      "category": "multiple",
+      "route": "/admin/config/development/lab-radios-3642299/multiple-forms",
+      "formId": "lab_radios_3642299_multiple_one",
+      "fixture": "two forms",
+      "controls": [
+        "choice"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Submit the first form"
+      ],
+      "invariant": "Only the submitted form is processed.",
+      "expected": "One accepted message; the second form keeps its location and values.",
+      "relatedIssue": null,
+      "wcag": [],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "not automated yet",
+      "manual": "optional",
+      "coverage": {
+        "automated": "not run",
+        "manual": "not run"
+      }
+    },
+    {
+      "id": "VALIDATION-005",
+      "title": "Native validation blocks a required text field (control)",
+      "category": "validation",
+      "route": "/admin/config/system/site-information",
+      "formId": "system_site_information_settings",
+      "fixture": "Core site information form, used as a control: it has required text fields and is not part of the fixture",
+      "controls": [
+        "site_name",
+        "site_frontpage"
+      ],
+      "contract": "supported",
+      "interaction": [
+        "Clear the site name and front page fields",
+        "Submit"
+      ],
+      "invariant": "With native HTML5 validation on, the browser blocks the submit before any POST.",
+      "expected": "postCount 0 and the field reports valueMissing.",
+      "relatedIssue": null,
+      "wcag": [
+        "3.3.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    },
+    {
+      "id": "VALIDATION-006",
+      "title": "Native validation does not block a required radio group",
+      "category": "validation",
+      "route": "/admin/config/development/lab-radios-3642299/validation",
+      "formId": "lab_radios_3642299_validation",
+      "fixture": "required_static radios group with #required",
+      "controls": [
+        "required_static"
+      ],
+      "contract": "uncertain",
+      "interaction": [
+        "Submit with nothing selected"
+      ],
+      "invariant": "With native HTML5 validation on, a required radio group should block the submit.",
+      "expected": "postCount 0; recorded against the radio group required count.",
+      "relatedIssue": "2951317",
+      "wcag": [
+        "3.3.1"
+      ],
+      "browsers": [
+        "chromium"
+      ],
+      "themes": [
+        "default_admin"
+      ],
+      "automated": "evaluate-3642299.mjs",
+      "manual": "optional",
+      "coverage": {
+        "automated": "automated only",
+        "manual": "not run",
+        "run": "playwright/2026-11-30T01-39-07-939Z-chromium-light-1280x900",
+        "when": "2026-11-30T01:39:12.603Z",
+        "nativeRun": "playwright/2026-11-30T01-32-08-824Z-chromium-light-1280x900"
+      }
+    }
+  ]
+}

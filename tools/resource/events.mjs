@@ -8,7 +8,7 @@ import { validateAgainst } from '../observability/schema.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 export const SCHEMA_PATH = path.join(here, 'events.schema.json');
-export const SCHEMA_VERSION = '1.0.0';
+export const SCHEMA_VERSION = '1.2.0';
 const schema = JSON.parse(fs.readFileSync(SCHEMA_PATH, 'utf8'));
 
 export const ACTIVITIES = [
@@ -42,6 +42,7 @@ export function blankMeasurements() {
     io: { read_ops: null, write_ops: null, read_bytes: null, write_bytes: null, measurement: 'unavailable' },
     network: { rx_bytes: null, tx_bytes: null, measurement: 'unavailable' },
     github: { workflow: null, job: null, event: null, runner: null, attempt: null, potentially_superseded: null, billable_minutes: null, queue_seconds: null },
+    host: { disk_free_bytes: null, disk_total_bytes: null, memory_free_percent: null, swap_used_bytes: null, swap_total_bytes: null, swap_used_percent: null, docker_lab_used_bytes: null, docker_mem_total_bytes: null, docker_used_percent: null, lab_pairs: null, lab_containers: null, lab_projects: null, level: 'unknown', measurement: 'unavailable' },
   };
 }
 
@@ -172,6 +173,14 @@ export function publicEvent(event) {
       workflow: m.github.workflow, job: m.github.job, event: m.github.event, runner: m.github.runner,
       attempt: num(m.github.attempt), potentially_superseded: m.github.potentially_superseded,
     },
+    host: m.host ? {
+      disk_free_bytes: num(m.host.disk_free_bytes), disk_total_bytes: num(m.host.disk_total_bytes),
+      memory_free_percent: num(m.host.memory_free_percent),
+      swap_used_bytes: num(m.host.swap_used_bytes), swap_total_bytes: num(m.host.swap_total_bytes), swap_used_percent: num(m.host.swap_used_percent),
+      docker_lab_used_bytes: num(m.host.docker_lab_used_bytes), docker_mem_total_bytes: num(m.host.docker_mem_total_bytes), docker_used_percent: num(m.host.docker_used_percent),
+      lab_pairs: num(m.host.lab_pairs), lab_containers: num(m.host.lab_containers), lab_projects: num(m.host.lab_projects),
+      level: m.host.level || 'unknown', measurement: m.host.measurement || 'unavailable',
+    } : null,
     classification: e.classification ? {
       version: e.classification.version, method: e.classification.method, method_version: e.classification.method_version ?? null,
       provenance: e.classification.provenance, confidence: e.classification.confidence, subcategory: e.classification.subcategory ?? null,
@@ -188,6 +197,22 @@ export function publicEvent(event) {
       completeness: e.provenance.completeness, limitations: (e.provenance.limitations || []).slice(0, 6),
     } : null,
     reconciliation: e.reconciliation ? { ...e.reconciliation } : null,
+    energy: e.measurements.energy ? {
+      status: e.measurements.energy.status, basis: e.measurements.energy.basis,
+      method_version: e.measurements.energy.method_version ?? null,
+      boundary: e.measurements.energy.boundary ?? null,
+      intensity_column: e.measurements.energy.intensity_column ?? null,
+      vadj_central_wh: num(e.measurements.energy.vadj_central_wh),
+      central_wh: num(e.measurements.energy.central_wh),
+      workload_low_wh: num(e.measurements.energy.workload_low_wh), workload_high_wh: num(e.measurements.energy.workload_high_wh),
+      configuration_low_wh: num(e.measurements.energy.configuration_low_wh), configuration_high_wh: num(e.measurements.energy.configuration_high_wh),
+      energy_wh_per_usd: num(e.measurements.energy.energy_wh_per_usd),
+      use_case: e.measurements.energy.use_case ?? null, workload: e.measurements.energy.workload ?? null,
+      dataset: e.measurements.energy.dataset ? { version: e.measurements.energy.dataset.version ?? null, release: e.measurements.energy.dataset.release ?? null, checksum: e.measurements.energy.dataset.checksum ?? null, licence: e.measurements.energy.dataset.licence ?? null } : null,
+      model_mapping: e.measurements.energy.model_mapping ? { input_model: e.measurements.energy.model_mapping.input_model ?? null, dataset_model: e.measurements.energy.model_mapping.dataset_model ?? null, match_type: e.measurements.energy.model_mapping.match_type ?? null, review_status: e.measurements.energy.model_mapping.review_status ?? null, confidence: num(e.measurements.energy.model_mapping.confidence) } : null,
+      coverage: e.measurements.energy.coverage ? { status: e.measurements.energy.coverage.status ?? null, missing_categories: (e.measurements.energy.coverage.missing_categories || []).slice(0, 8) } : null,
+      unavailable_code: e.measurements.energy.unavailable_code ?? null,
+    } : null,
     source: { adapter: e.source.adapter, confidence: e.source.confidence },
     allocations: (m.allocations || []).map((a) => ({ activity: a.activity, tokens: num(a.tokens), cpu_seconds: num(a.cpu_seconds), method: a.method })),
   };
@@ -202,5 +227,5 @@ export const totalTokens = (t) => {
 
 export const publicFields = Object.freeze([
   'id', 'date', 'event_type', 'issue', 'variant', 'activity', 'tool', 'model', 'provider', 'outcome', 'validation',
-  'duration_seconds', 'quality', 'classification', 'provenance', 'reconciliation', 'tokens', 'cost', 'tools', 'exploration', 'cpu', 'memory', 'github', 'source', 'allocations',
+  'duration_seconds', 'quality', 'classification', 'provenance', 'reconciliation', 'tokens', 'cost', 'tools', 'exploration', 'cpu', 'memory', 'mutagen', 'energy', 'github', 'host', 'source', 'allocations',
 ]);

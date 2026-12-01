@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A standalone demonstration of the persistent Edit summary disclosure proposed for Drupal's Text With Summary field.">
+<title>Edit summary disclosure: #3155130 demonstration</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3155130 &middot; Text With Summary proposal</p>
+  <h1>&ldquo;Edit summary&rdquo; should be one persistent disclosure</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html" aria-current="page">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The summary field is a disclosure: a control reveals a second textarea. The current widget builds the control inside the Body label and replaces it on use, so focus is lost, the name changes and the control has no expanded state. The proposal is one persistent button outside the labels, immediately before the summary, with <code>aria-expanded</code> and a stable name.</p>
+
+  <p>The field type now lives in the contributed <a href="https://www.drupal.org/project/text_with_summary">Text With Summary</a> project. This demonstration is a simplified model: it reproduces the markup and the interaction, not the module&rsquo;s jQuery or Drupal&rsquo;s form API.</p>
+
+  <ul class="cards">
+    <li>
+      <h2><a href="before.html">Before</a></h2>
+      <p>The control inside the Body label, removed and replaced on activation. Focus falls to the page body.</p>
+    </li>
+    <li>
+      <h2><a href="after.html">After</a></h2>
+      <p>One persistent button before the summary, outside the labels, with <code>aria-expanded</code>, <code>aria-controls</code> and focus that stays.</p>
+    </li>
+  </ul>
+
+  <h2 id="code">What changes in the DOM</h2>
+  <p>Before, after the JavaScript has appended the control:</p>
+  <pre><code>&lt;div class="summary-wrapper"&gt;
+  &lt;label for="summary"&gt;Summary&lt;/label&gt;
+  &lt;textarea id="summary"&gt;&lt;/textarea&gt;
+&lt;/div&gt;
+&lt;<mark>label</mark> for="body"&gt;Body
+  &lt;<mark>span class="field-edit-link"</mark>&gt; (&lt;<mark>button</mark>&gt;Edit summary&lt;/button&gt;)&lt;/span&gt;
+&lt;/label&gt;
+&lt;textarea id="body"&gt;&lt;/textarea&gt;</code></pre>
+
+  <p>After, with the moved and added parts highlighted:</p>
+  <pre><code>&lt;<mark>button type="button" aria-expanded="false" aria-controls="summary"</mark>&gt;
+  Edit summary&lt;<mark>&lt;span class="visually-hidden"&gt; for Body&lt;/span&gt;</mark>
+&lt;/button&gt;
+&lt;div class="summary-wrapper" id="summary"&gt;
+  &lt;label for="summary-field"&gt;Summary&lt;<mark>&lt;span class="visually-hidden"&gt; for Body&lt;/span&gt;</mark>&lt;/label&gt;
+  &lt;textarea id="summary-field"&gt;&lt;/textarea&gt;
+&lt;/div&gt;
+&lt;label for="body"&gt;Body&lt;/label&gt;
+&lt;textarea id="body"&gt;&lt;/textarea&gt;</code></pre>
+
+  <p>The visible text stays &ldquo;Edit summary&rdquo; / &ldquo;Hide summary&rdquo; in parentheses. The field and item context is visually hidden. The button is before the content it controls, and it is never inside a label.</p>
+
+  <h2 id="names">Accessible names</h2>
+  <pre class="tree"><code>Before                          After
+textbox "Body (Edit summary)"   button "Edit summary for Body" [expanded=false]
+textbox "Summary"               textbox "Body"
+                                textbox "Summary for Body"</code></pre>
+  <p>Before, the button&rsquo;s text becomes part of the Body textarea&rsquo;s name, and the Summary textarea has no field context. After, the button and the summaries carry the field and item context, and the Body name no longer changes when the disclosure is used.</p>
+
+  <h2 id="testing">What to check</h2>
+  <ol>
+    <li>Open <a href="before.html">Before</a>. Tab to the disclosure and press <kbd>Enter</kbd> or <kbd>Space</kbd>. The control is replaced, focus leaves it, and the new control sits inside the Summary label.</li>
+    <li>In the accessibility inspector, watch the Body textarea&rsquo;s name include &ldquo;Edit summary&rdquo; and change after activation.</li>
+    <li>Open <a href="after.html">After</a>. Do the same. Focus stays on the same button, <code>aria-expanded</code> flips, and the names stay stable.</li>
+    <li>The button is a native <code>button</code>, so Enter and Space both work without a key handler.</li>
+  </ol>
+
+  <h2 id="limits">What this demonstration is not</h2>
+  <ul>
+    <li>It is not the Text With Summary module. It does not use Drupal, <code>Drupal.theme.textEditSummaryButton()</code> or the module&rsquo;s tests.</li>
+    <li>It does not show multi-value rows, AJAX reordering or the always-visible required summary; the <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3155130/SUMMARY.md">lab evidence</a> covers those.</li>
+    <li>No real screen reader was used. This is a structural explanation, not a conformance claim.</li>
+  </ul>
+
+  <h2 id="evidence">Source and evidence</h2>
+  <ul class="links">
+    <li><a href="https://www.drupal.org/project/drupal/issues/3155130">Drupal core issue #3155130</a></li>
+    <li><a href="https://www.drupal.org/project/text_with_summary">Text With Summary project</a></li>
+    <li><a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3155130/SUMMARY.md">Lab summary</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3155130/BRANCHES.md">patches</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3155130/EVIDENCE.md">evidence</a></li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for issue <a href="https://www.drupal.org/project/drupal/issues/3155130">#3155130</a>. Part of the <a href="https://mgifford.github.io/drupal-core-lab/">Drupal core lab</a>.</p>
+</footer>
+</body>
+</html>

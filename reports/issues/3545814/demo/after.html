@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After: named filter value controls</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3545814 &middot; merge request !13201</p>
+  <h1>After: the value controls are named</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html" aria-current="page">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The same form with the fix: the value field, content type select and Tags select get labels. The labels are visually hidden, so the layout is unchanged.</p>
+
+  <label class="reveal"><input type="checkbox" id="reveal-labels"> Show the labels that are visually hidden</label>
+
+  <form class="filters" action="#" method="get">
+    <fieldset>
+      <legend>ID (exposed operator)</legend>
+      <div class="field">
+        <label for="operator-after">Operator</label>
+        <select id="operator-after" name="nid_open[op]">
+          <option>Is equal to</option>
+          <option>Is not equal to</option>
+          <option>Contains</option>
+          <option>Starts with</option>
+        </select>
+      </div>
+      <div class="field">
+        <label class="visually-hidden" for="value-after">Value</label>
+        <input type="text" id="value-after" name="nid_open[value]" value="">
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Content type</legend>
+      <div class="field">
+        <label class="visually-hidden" for="type-after">Content types</label>
+        <select id="type-after" name="type">
+          <option value="All">All</option>
+          <option value="article">Article</option>
+          <option value="page">Page</option>
+        </select>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Tags</legend>
+      <div class="field">
+        <label class="visually-hidden" for="tags-after">Select terms from vocabulary Tags</label>
+        <select id="tags-after" name="tags">
+          <option value="All">All</option>
+          <option value="accessibility">Accessibility</option>
+          <option value="drupal">Drupal</option>
+        </select>
+      </div>
+    </fieldset>
+    <button class="apply" type="submit">Apply</button>
+  </form>
+
+  <h2>What to check</h2>
+  <ul>
+    <li>The value field is announced as &ldquo;Value&rdquo;, the content type select as &ldquo;Content types&rdquo;, and the Tags select as &ldquo;Select terms from vocabulary Tags&rdquo;.</li>
+    <li>The labels are visually hidden, so the fieldset does not grow and the visible form is identical to <a href="before.html">Before</a>. Use the checkbox above to reveal them; it adds an outline but does not change the accessible names.</li>
+    <li>The Operator select keeps its name, the fieldset legends are unchanged, and the fixed-operator filter is not part of this demonstration.</li>
+    <li>Keyboard order is unchanged: the labels are not focusable and add no stops.</li>
+  </ul>
+
+  <p>Back to <a href="index.html">the overview</a>, or compare with <a href="before.html">Before</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for core issue <a href="https://www.drupal.org/project/drupal/issues/3545814">#3545814</a> and merge request <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/13201">!13201</a>. It is not a Drupal installation. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3545814">the lab report</a>.</p>
+</footer>
+</body>
+</html>

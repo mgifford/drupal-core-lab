@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A standalone demonstration of the named system messages landmark proposed in Drupal core issue #2942404 and merge request !17968.">
+<title>System messages landmark: #2942404 demonstration</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #2942404 &middot; merge request !17968</p>
+  <h1>System messages landmark</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html" aria-current="page">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+    <li><a href="native.html">Native section</a></li>
+    <li><a href="interactive.html">JavaScript messages</a></li>
+    <li><a href="mixed.html">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html">Announcement experiment</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The proposed change makes system messages easier to locate and revisit by adding one named landmark. Existing message roles and announcement mechanisms are retained.</p>
+
+  <h2 id="scope">Three different things</h2>
+  <table class="states">
+    <caption>What the merge request changes, and what it leaves alone</caption>
+    <thead>
+      <tr><th scope="col">Concept</th><th scope="col">What it does</th><th scope="col">In !17968</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Landmark navigation</th>
+        <td>Lets a person jump to a named area with the landmarks rotor or shortcut.</td>
+        <td><strong>Added:</strong> one <code>region</code> named &ldquo;System messages&rdquo;.</td>
+      </tr>
+      <tr>
+        <th scope="row">Live-region semantics</th>
+        <td>Tells assistive technology that a message appeared. <code>role="status"</code> is polite; <code>role="alert"</code> is assertive.</td>
+        <td><strong>Unchanged:</strong> status, warning and error keep their roles.</td>
+      </tr>
+      <tr>
+        <th scope="row">Explicit announcements</th>
+        <td><code>Drupal.announce()</code> writes a message to a separate live region. Drupal uses it for JavaScript messages.</td>
+        <td><strong>Unchanged:</strong> the existing calls stay; the landmark does not call it.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Messages were already reachable through reading order and the visually hidden headings. The landmark adds a more direct route; it does not make the messages newly audible, and it does not replace headings.</p>
+
+  <h2 id="examples">Examples</h2>
+  <ul class="cards">
+    <li><h3><a href="before.html">Before</a></h3><p>Current markup: three live message groups in an unnamed container.</p></li>
+    <li><h3><a href="after.html">After</a></h3><p>The same messages inside <code>role="region"</code> + <code>aria-label="System messages"</code>, as in the merge request.</p></li>
+    <li><h3><a href="native.html">Native section</a></h3><p>A named <code>section</code> with equivalent landmark semantics. An alternative implementation, not what !17968 proposes.</p></li>
+    <li><h3><a href="interactive.html">JavaScript messages</a></h3><p>One persistent container whose landmark attributes are added and removed as messages come and go.</p></li>
+    <li><h3><a href="mixed.html">Server and JavaScript</a></h3><p>Server-rendered messages keep their landmark when JavaScript messages are cleared; a custom name is not overwritten.</p></li>
+    <li><h3><a href="announcement-experiment.html">Announcement experiment</a></h3><p>Not part of !17968: a single polite &ldquo;messages are available&rdquo; announcement, triggered by a button.</p></li>
+  </ul>
+
+  <h2 id="visual">The messages look the same</h2>
+  <div class="compare">
+    <div>
+      <h3>Before: unnamed container</h3>
+      <div class="messages messages--status">
+        <p class="kind">Status</p>
+        <p class="text">Your changes have been saved.</p>
+      </div>
+    </div>
+    <div>
+      <h3>After: region &ldquo;System messages&rdquo;</h3>
+      <div class="messages messages--status">
+        <p class="kind">Status</p>
+        <p class="text">Your changes have been saved.</p>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Visual replicas with no live roles. The real examples are the <a href="before.html">Before</a> and <a href="after.html">After</a> pages.</p>
+
+  <h2 id="code">The only HTML change</h2>
+  <p>Before, from <code>core/modules/system/templates/status-messages.html.twig</code>:</p>
+  <pre><code>&lt;div data-drupal-messages&gt;
+  &lt;div role="status" aria-label="Status message"&gt;&hellip;&lt;/div&gt;
+  &lt;div role="alert" aria-label="Warning message"&gt;&hellip;&lt;/div&gt;
+  &lt;div role="alert" aria-label="Error message"&gt;&hellip;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+  <p>After, with the added attributes highlighted:</p>
+  <pre><code>&lt;div data-drupal-messages <mark>role="region" aria-label="System messages"</mark>&gt;
+  &lt;div role="status" aria-label="Status message"&gt;&hellip;&lt;/div&gt;
+  &lt;div role="alert" aria-label="Warning message"&gt;&hellip;&lt;/div&gt;
+  &lt;div role="alert" aria-label="Error message"&gt;&hellip;&lt;/div&gt;
+&lt;/div&gt;</code></pre>
+
+  <p>The native alternative, which is <strong>not</strong> the proposed implementation:</p>
+  <pre><code>&lt;<mark>section aria-label="System messages"</mark>&gt;
+  &lt;div role="status" aria-label="Status message"&gt;&hellip;&lt;/div&gt;
+  &lt;div role="alert" aria-label="Warning message"&gt;&hellip;&lt;/div&gt;
+  &lt;div role="alert" aria-label="Error message"&gt;&hellip;&lt;/div&gt;
+&lt;/section&gt;</code></pre>
+
+  <p>No <code>aria-live</code>, no new role on the message groups, no heading change and no JavaScript are added for server-rendered messages.</p>
+
+  <h2 id="tree">Accessibility trees</h2>
+  <div class="compare">
+    <div>
+      <h3>Before</h3>
+      <pre class="tree"><code>main
+├─ status "Status message"
+├─ alert "Warning message"
+└─ alert "Error message"</code></pre>
+    </div>
+    <div>
+      <h3>After</h3>
+      <pre class="tree"><code>main
+└─ region "System messages"
+   ├─ status "Status message"
+   ├─ alert "Warning message"
+   └─ alert "Error message"</code></pre>
+    </div>
+  </div>
+
+  <h2 id="landmarks">Landmark navigation</h2>
+  <p>Before, the landmarks list has the page landmarks (banner, navigation, main, content information) but no message area. After, it also has &ldquo;System messages&rdquo;. Choosing it moves to the region. The heading order and reading order do not change, so a person who navigates by heading or by reading can still do that.</p>
+
+  <h2 id="announcements">Announcements: what changes, and what does not</h2>
+  <ul>
+    <li><strong>Server-rendered messages</strong> are already in the HTML when the page loads. Browsers and screen readers do not consistently announce live regions that are already populated on load; behaviour varies. The merge request does not change that.</li>
+    <li><strong>A live region inserted with JavaScript already populated</strong> is also not guaranteed to be announced; support varies. The outer named region is not a live region, so it adds no announcement of its own.</li>
+    <li><strong>Message roles are preserved.</strong> Status stays <code>role="status"</code>; warning and error stay <code>role="alert"</code>. The merge request also keeps the existing <code>Drupal.announce()</code> calls for JavaScript messages.</li>
+    <li><strong>The containment fix can affect announcements.</strong> The merge request stops a JavaScript message from being inserted inside an existing <code>alert</code> or <code>status</code> group. That can change what some browser and assistive-technology combinations announce. In the Lab&rsquo;s recorded VoiceOver run, the unsolicited announcement after activation was the same combined three-message string Before and After. See <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SCREENREADER.md">SCREENREADER.md</a>.</li>
+    <li><strong>This demonstration does not implement <code>Drupal.announce()</code>.</strong> It shows the markup and the landmark lifecycle only. It does not simulate speech, and it does not claim that the same announcement happens in every screen reader.</li>
+  </ul>
+
+  <h2 id="testing">Test it with a screen reader</h2>
+  <h3>VoiceOver on macOS</h3>
+  <ol>
+    <li>Open <a href="before.html">Before</a>, press <kbd>VO</kbd>+<kbd>U</kbd> and choose <strong>Landmarks</strong>. There is no &ldquo;System messages&rdquo; entry. The messages are still in reading order and under their headings.</li>
+    <li>Open <a href="after.html">After</a> and repeat. &ldquo;System messages&rdquo; is listed; choosing it moves to the region.</li>
+    <li>Open <a href="mixed.html">Server and JavaScript</a> and clear the JavaScript messages. The server messages and the landmark remain.</li>
+    <li>VoiceOver may or may not announce the messages when a page opens. That is the existing live-region behaviour, not something the landmark adds.</li>
+  </ol>
+  <h3>NVDA on Windows</h3>
+  <ol>
+    <li>Open <a href="before.html">Before</a> and press <kbd>D</kbd> (next landmark) or <kbd>NVDA</kbd>+<kbd>F7</kbd> &rarr; Landmarks. No &ldquo;System messages&rdquo; landmark.</li>
+    <li>Open <a href="after.html">After</a> and press <kbd>D</kbd>. &ldquo;System messages&rdquo; is announced as a region; <kbd>Shift</kbd>+<kbd>D</kbd> moves back.</li>
+    <li>Open <a href="interactive.html">JavaScript messages</a>, add a message and use <kbd>D</kbd>. Remove the last message; the landmark is gone.</li>
+  </ol>
+  <p>These are instructions, not automated results. The Lab recorded scripted VoiceOver evidence, not a person using the rotor: see <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SCREENREADER.md">SCREENREADER.md</a>.</p>
+
+  <h2 id="limits">What this demonstration is not</h2>
+  <ul>
+    <li>It is not Drupal. It does not load Drupal, <code>Drupal.Message</code>, a theme or the merge request&rsquo;s code.</li>
+    <li>The CSS is a stand-in for Drupal&rsquo;s message styling. The visible type label (&ldquo;Status&rdquo;, &ldquo;Warning&rdquo;, &ldquo;Error&rdquo;) is added so type is not conveyed by colour alone; core uses a visually hidden heading and theme styling.</li>
+    <li>It does not show dismissal, AJAX responses, BigPipe or multiple default containers. The <a href="mixed.html">mixed page</a> covers the server/JavaScript ownership distinction in a simplified form.</li>
+    <li>It is not a conformance claim and it does not replace a person&rsquo;s screen-reader pass. The <a href="announcement-experiment.html">announcement experiment</a> is a proposal, not part of the merge request.</li>
+  </ul>
+
+  <h2 id="evidence">Source and evidence</h2>
+  <ul class="links">
+    <li><a href="https://www.drupal.org/project/drupal/issues/2942404">Drupal core issue #2942404</a></li>
+    <li><a href="https://git.drupalcode.org/project/drupal/-/merge_requests/17968">Merge request !17968</a></li>
+    <li><a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SUMMARY.md">Lab summary</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/EVIDENCE.md">evidence</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/EXPLAINER.md">design explainer</a></li>
+    <li><a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SCREENREADER.md">VoiceOver evidence and its limits</a></li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>. It is not a Drupal installation and does not run Drupal code. Part of the <a href="https://mgifford.github.io/drupal-core-lab/">Drupal core lab</a>.</p>
+</footer>
+</body>
+</html>

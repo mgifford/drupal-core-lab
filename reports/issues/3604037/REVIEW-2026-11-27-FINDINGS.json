@@ -1,0 +1,354 @@
+{
+  "issue": "3604037",
+  "review": {
+    "url": "https://www.drupal.org/files/issues/2026-11-27/2026-11-27-12-30-summary.md",
+    "date": "2026-11-27",
+    "reviewed_revision": "18339ce7ded3f27c42f69a895090da06f82334ac",
+    "reviewed_tree": "2909b874376103458c0821041ed5499df37d9019",
+    "diffed_against": "1196ce0d2ef2c48aa0a6b77d7433f74fa9a00833"
+  },
+  "candidate": {
+    "commit": "39cde2b11cb7b662b9effe19cff9869608963ee5",
+    "tree": "abd8943c92f84bd1373cdd50048e281c24e2dde7",
+    "interdiff": "reports/issues/3604037/branches/3604037-nov27-review-vs-mr17947-18339ce7.interdiff.patch",
+    "interdiff_sha256": "54279c8a603162a9f9ce472c77fa28c5f60155f7e307ebe947a5203f0eb6f67e",
+    "standalone_patch": "reports/issues/3604037/branches/3604037-nov27-standalone-vs-1196ce0d.patch",
+    "standalone_patch_sha256": "e39ad04046a82247bac13309f08f747bd0e432f9eb7e26440f464d819bd5f1a3"
+  },
+  "findings": [
+    {
+      "id": "R27-01",
+      "source": "review, Blockers 1",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The Umami node-add stylesheet baseline was reverted; pipeline 1068160 measured 931549 against an expected 926958 (tolerance +/-2000).",
+      "required_correction": "Update StylesheetBytes to the measured value and keep the tolerance.",
+      "implementation_files": [
+        "core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml"
+      ],
+      "test": "core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTest.php",
+      "before_observation": "StylesheetBytes 926958; allowed 924958-928958.",
+      "after_observation": "StylesheetBytes 931549, the value measured in pipeline 1068160. The corrected tree's generated CSS is 238 bytes smaller, so it stays inside the tolerance.",
+      "status": "corrected-unmeasured",
+      "remaining_uncertainty": "Not measured on the corrected tree: the Umami performance test needs a site, APCu and a browser. Re-confirm in CI with PERF_TEST_UPDATE=1."
+    },
+    {
+      "id": "R27-02",
+      "source": "review, Blockers 2",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The approved UX change from 76350c2fb34 was reverted: the active vertical tab border went back to the general border colour.",
+      "required_correction": "Restore the approved changes in the four Default Admin CSS files.",
+      "implementation_files": [
+        "core/themes/default_admin/css/_variables/variables-components.pcss.css",
+        "core/themes/default_admin/css/_variables/variables-components.css",
+        "core/themes/default_admin/css/components/vertical-tabs.pcss.css",
+        "core/themes/default_admin/css/components/vertical-tabs.css"
+      ],
+      "test": "registered variant check 'The active tab border uses the input border colour'",
+      "before_observation": "--vertical-tabs-border-color: var(--admin-color-border); both dark-mode rules used var(--admin-color-border).",
+      "after_observation": "--vertical-tabs-border-color: var(--admin-color-border-input); both dark-mode rules use var(--vertical-tabs-border-color). Generated CSS rebuilt. In the browser the active tab border measures #8e929c in light mode and #999 in dark mode, against #d4d4d8 and #43454a on the reviewed MR.",
+      "status": "corrected-verified-in-browser",
+      "remaining_uncertainty": "None for the colour wiring. The change intentionally affects active tabs without errors."
+    },
+    {
+      "id": "R27-03",
+      "source": "review, Blockers 3",
+      "reviewed_revision": "18339ce7de",
+      "concern": "Details::preRenderDetails() replaced an absent, empty or '0' title with a translatable 'Details' fallback.",
+      "required_correction": "Remove the fallback and its unused import; keep error class and count; leave the title alone.",
+      "implementation_files": [
+        "core/lib/Drupal/Core/Render/Element/Details.php"
+      ],
+      "test": "core/tests/Drupal/Tests/Core/Render/Element/DetailsTest.php; core/tests/Drupal/KernelTests/Core/Render/Element/DetailsIndicatorTemplateTest.php",
+      "before_observation": "DetailsTest 8 tests / 24 assertions / 3 failures; kernel test 7 tests / 7 failures (untitled details renders a 'Details' summary).",
+      "after_observation": "DetailsTest 8 tests / 24 assertions pass; kernel test 7 tests / 41 assertions pass.",
+      "status": "corrected-verified",
+      "remaining_uncertainty": "An untitled details element still has no accessible name (recorded as R27-X-02)."
+    },
+    {
+      "id": "R27-04",
+      "source": "review, Should fix 4",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The separating space sat outside the visually hidden indicator span, so vertical-tabs.js produced 'Second group element(contains error)'.",
+      "required_correction": "Move the space inside the indicator span, keep the string translatable, test Default Admin and Stark.",
+      "implementation_files": [
+        "core/themes/default_admin/templates/form/details.html.twig",
+        "core/themes/default_admin/templates/navigation/details--vertical-tabs.html.twig",
+        "core/modules/system/templates/details.html.twig"
+      ],
+      "test": "DetailsIndicatorTemplateTest::testIndicatorSpaceIsInsideTheSpan; functional JavaScript assertions in both FormGroupingElementsTest classes",
+      "before_observation": "Indicator text '(contains error)'; kernel assertions fail on all tested themes.",
+      "after_observation": "Indicator text ' (contains error)'; the rendered tab name is 'Second group element (contains error)' on Default Admin and Stark, against 'Second group element(contains error)' on the reviewed MR.",
+      "status": "corrected-verified-in-browser",
+      "remaining_uncertainty": "Read from the DOM after JavaScript, not from a real screen reader."
+    },
+    {
+      "id": "R27-05",
+      "source": "review, Should fix 5",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The retained ::after rule styles a pseudo-element that is never generated.",
+      "required_correction": "Remove the rule from the authored PostCSS and regenerate the CSS.",
+      "implementation_files": [
+        "core/themes/default_admin/css/components/details.pcss.css",
+        "core/themes/default_admin/css/components/details.css"
+      ],
+      "test": "CSS build --check",
+      "before_observation": "Rule present in both files.",
+      "after_observation": "Rule absent from both files; whole-core CSS --check passes.",
+      "status": "corrected-verified-but-no-rendered-effect",
+      "remaining_uncertainty": "Computed-style confirmation needs a browser."
+    },
+    {
+      "id": "R27-06",
+      "source": "review, Should fix 6",
+      "reviewed_revision": "18339ce7de",
+      "concern": "child_error_count was calculated twice, from the rendered HTML attribute.",
+      "required_correction": "Calculate it once in FormPreprocess from #children_errors and remove the Default Admin duplicate.",
+      "implementation_files": [
+        "core/lib/Drupal/Core/Form/FormPreprocess.php",
+        "core/themes/default_admin/src/Hook/PreprocessHooks.php"
+      ],
+      "test": "DetailsIndicatorTemplateTest (Stark has no Default Admin preprocessing)",
+      "before_observation": "Two assignments, both reading #attributes['data-child-error-count'].",
+      "after_observation": "One assignment: count($element['#children_errors'] ?? []); the theme keeps only its own variables.",
+      "status": "corrected-verified",
+      "remaining_uncertainty": "None for the data path."
+    },
+    {
+      "id": "R27-07",
+      "source": "review, Should fix 7",
+      "reviewed_revision": "18339ce7de",
+      "concern": "data-child-error-count=3 for one invalid date; the value was described as the number of invalid children.",
+      "required_correction": "Document it as the number of descendant elements flagged with an error, or recount; no unrelated deduplication.",
+      "implementation_files": [
+        "core/lib/Drupal/Core/Render/Element/Details.php",
+        "core/lib/Drupal/Core/Form/FormPreprocess.php"
+      ],
+      "test": "DetailsTest::testChildErrorCountCountsDescendantElements",
+      "before_observation": "Counting behaviour unchanged; documentation inaccurate.",
+      "after_observation": "Counting behaviour unchanged; code comments, test and drafts describe descendant elements flagged with an error.",
+      "status": "documented",
+      "remaining_uncertainty": "Changing the count semantics would be a separate issue."
+    },
+    {
+      "id": "R27-NIT-01",
+      "source": "review, Nits",
+      "reviewed_revision": "18339ce7de",
+      "concern": "testVerticalTabWithoutChildErrorIndicator exists in two test classes and costs two site installs.",
+      "required_correction": "Remove one only if the code paths are identical.",
+      "implementation_files": [],
+      "test": "core/tests/Drupal/FunctionalJavascriptTests/Core/Form/FormGroupingElementsTest.php; core/themes/default_admin/tests/src/FunctionalJavascript/FormGroupingElementsTest.php",
+      "before_observation": "Two tests.",
+      "after_observation": "Two tests retained: each covers a different Drupal.theme.verticalTab implementation with its own ?. guard.",
+      "status": "retained-justified",
+      "remaining_uncertainty": "None."
+    },
+    {
+      "id": "R27-NIT-02",
+      "source": "review, Nits",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The JSDoc for Drupal.theme.verticalTab marks childErrorIndicator as required.",
+      "required_correction": "Mark it optional, consistently with Drupal.verticalTab.",
+      "implementation_files": [
+        "core/misc/vertical-tabs.js"
+      ],
+      "test": "eslint",
+      "before_observation": "@param {jQuery} settings.childErrorIndicator",
+      "after_observation": "@param {jQuery} [settings.childErrorIndicator]",
+      "status": "corrected-verified",
+      "remaining_uncertainty": "None."
+    },
+    {
+      "id": "R27-NIT-03",
+      "source": "review, Nits",
+      "reviewed_revision": "18339ce7de",
+      "concern": "Icon padding is applied to accordion and vertical-tab summaries with or without an error.",
+      "required_correction": "Investigate; do not change approved alignment merely because the space exists.",
+      "implementation_files": [
+        "core/themes/default_admin/css/components/details.pcss.css"
+      ],
+      "test": "none",
+      "before_observation": "padding-inline-end reserves space on every form-wrapper accordion summary.",
+      "after_observation": "Unchanged.",
+      "status": "retained-needs-visual-pass",
+      "remaining_uncertainty": "Whether removing it changes wrapping or alignment, and whether the icon or required mark needs the space."
+    },
+    {
+      "id": "R27-NIT-04",
+      "source": "review, Nits",
+      "reviewed_revision": "18339ce7de",
+      "concern": ".details.error is styled twice in details.pcss.css.",
+      "required_correction": "Consolidate only if cascade, specificity and rendering can be preserved.",
+      "implementation_files": [
+        "core/themes/default_admin/css/components/details.pcss.css",
+        "core/themes/default_admin/css/components/details.css"
+      ],
+      "test": "CSS build --check",
+      "before_observation": "Two .details.error blocks; the earlier is fully overridden.",
+      "after_observation": "One block; the remaining rule sets border-color and border-inline-start.",
+      "status": "corrected-by-cascade-proof",
+      "remaining_uncertainty": "No browser to confirm computed styles."
+    },
+    {
+      "id": "R27-NIT-05",
+      "source": "review, Nits",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The proposed resolution says '(child error)'; code and UI changes say '(contains error)'.",
+      "required_correction": "Use one term consistently.",
+      "implementation_files": [
+        "reports/issues/3604037/CHANGE-RECORD-DRAFT.md",
+        "reports/issues/3604037/MR-DESCRIPTION-DRAFT.md"
+      ],
+      "test": "none",
+      "before_observation": "Mixed wording.",
+      "after_observation": "'(contains error)' used in every draft.",
+      "status": "corrected-in-drafts",
+      "remaining_uncertainty": "The upstream issue summary is not edited without authorization."
+    },
+    {
+      "id": "R27-CR-01",
+      "source": "review, Change record",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The change record sample uses settings.childErrorIndicator.length.",
+      "required_correction": "Show the optional-chaining form.",
+      "implementation_files": [
+        "reports/issues/3604037/CHANGE-RECORD-DRAFT.md"
+      ],
+      "test": "none",
+      "before_observation": "Required-property sample.",
+      "after_observation": "Sample uses ?.length and explains the absent case.",
+      "status": "corrected-in-draft",
+      "remaining_uncertainty": "Not published."
+    },
+    {
+      "id": "R27-CR-02",
+      "source": "review, Change record",
+      "reviewed_revision": "18339ce7de",
+      "concern": "The change record omits the child_error_count template variable.",
+      "required_correction": "Document it.",
+      "implementation_files": [
+        "reports/issues/3604037/CHANGE-RECORD-DRAFT.md"
+      ],
+      "test": "none",
+      "before_observation": "Variable undocumented.",
+      "after_observation": "Variable, source and meaning documented.",
+      "status": "corrected-in-draft",
+      "remaining_uncertainty": "Not published."
+    },
+    {
+      "id": "R27-CR-03",
+      "source": "review, Change record",
+      "reviewed_revision": "18339ce7de",
+      "concern": "Themes overriding details.html.twig must print the indicator; Umami and Starterkit did not.",
+      "required_correction": "Update core templates and document the requirement.",
+      "implementation_files": [
+        "core/profiles/demo_umami/themes/umami/templates/classy/form/details.html.twig",
+        "core/themes/starterkit_theme/templates/form/details.html.twig",
+        "reports/issues/3604037/CHANGE-RECORD-DRAFT.md"
+      ],
+      "test": "DetailsIndicatorTemplateTest (Starterkit only)",
+      "before_observation": "Neither template rendered the indicator.",
+      "after_observation": "Both render it with the space inside the span; Starterkit covered by a kernel test.",
+      "status": "corrected-partially-verified",
+      "remaining_uncertainty": "Umami's template cannot be activated in a kernel test (profile theme); needs a functional test with the demo_umami profile or a manual check."
+    },
+    {
+      "id": "R27-X-01",
+      "source": "found during this work",
+      "reviewed_revision": "18339ce7de",
+      "concern": "Core main already has two dead summary::after rules (vertical tabs item and accordion item), from commit 448cc516b3.",
+      "required_correction": "None in this MR.",
+      "implementation_files": [],
+      "test": "none",
+      "before_observation": "Present in main before the MR.",
+      "after_observation": "Unchanged.",
+      "status": "out-of-scope-recorded",
+      "remaining_uncertainty": "Needs its own follow-up."
+    },
+    {
+      "id": "R27-X-02",
+      "source": "found during this work",
+      "reviewed_revision": "18339ce7de",
+      "concern": "An untitled details element renders no summary and has no accessible name.",
+      "required_correction": "None in this MR.",
+      "implementation_files": [],
+      "test": "DetailsIndicatorTemplateTest::testUntitledDetailsGetsNoFallbackTitle (asserts no fallback, not a name)",
+      "before_observation": "Pre-existing.",
+      "after_observation": "Unchanged.",
+      "status": "out-of-scope-recorded",
+      "remaining_uncertainty": "A separate issue should decide how to name an untitled group."
+    },
+    {
+      "id": "R27-X-03",
+      "source": "found during this work",
+      "reviewed_revision": "18339ce7de",
+      "concern": "A title of '0' renders no summary because Twig treats the string as empty.",
+      "required_correction": "None in this MR.",
+      "implementation_files": [],
+      "test": "DetailsTest (title preserved), DetailsIndicatorTemplateTest (no fallback)",
+      "before_observation": "Pre-existing.",
+      "after_observation": "Unchanged; the fallback no longer replaces the title.",
+      "status": "out-of-scope-recorded",
+      "remaining_uncertainty": "None for this MR."
+    },
+    {
+      "id": "R27-X-04",
+      "source": "November 17 Lab evaluation, unresolved attribution",
+      "reviewed_revision": "18339ce7de",
+      "concern": "Six light-mode hover text contrast measurements near 4.17:1.",
+      "required_correction": "Attribute across unmodified core, !17078, !17947 and the correction; fix if introduced here.",
+      "implementation_files": [],
+      "test": "none",
+      "before_observation": "Measured 4.17:1 on the November 17 run; attribution unresolved.",
+      "after_observation": "Measured: the six 4.17:1 hover rows reproduce on both sides (#015efe on #d9e7ff). An unmarked summary control measures 4.79:1 (#1256e7 on #d9e7ff), also on both sides. The failing colour is --admin-color-primary, which this change never sets.",
+      "status": "attributed-measured",
+      "remaining_uncertainty": "Which Default Admin rule selects #015efe for a marked summary is not fully isolated; the control did not confirm the source-order explanation. Dark-mode rest contrast is 3.30:1 on both sides (#3625458)."
+    }
+  ],
+  "verification": {
+    "date": "2026-11-29",
+    "document": "reports/issues/3604037/VERIFICATION-2026-11-29.md",
+    "variant": "3604037-review-fixes",
+    "core_commit": "1196ce0d2ef2c48aa0a6b77d7433f74fa9a00833",
+    "browser_runs": [
+      "reports/issues/3604037/playwright/2026-11-29T11-54-53-802Z-evaluate",
+      "reports/issues/3604037/playwright/2026-11-29T12-34-19-642Z-evaluate"
+    ],
+    "hover_contrast_run": "reports/issues/3604037/hover-contrast/2026-11-29T14-10-58-418Z",
+    "measurement_errors": 0,
+    "tab_border_before": {
+      "light": "#d4d4d8",
+      "dark": "#43454a"
+    },
+    "tab_border_after": {
+      "light": "#8e929c",
+      "dark": "#999"
+    },
+    "tab_name_before": "Second group element(contains error)",
+    "tab_name_after": "Second group element (contains error)",
+    "functional_tests_passed_after": [
+      "FormGroupingElementsTest::testVerticalTabValidationVisibility (10 assertions)",
+      "FormGroupingElementsTest::testVerticalTabErrorGroupsAreIndependent (10 assertions)",
+      "FormGroupingElementsTest::testDetailsContainsRequiredTextfield + AjaxForm (32 assertions)",
+      "default_admin FormGroupingElementsTest::testVerticalTabsIndicateTabChildErrors (11 assertions)",
+      "NodeEditFormTest (4 tests, 112 assertions)",
+      "ElementsVerticalTabsTest (3 tests, 23 assertions)"
+    ],
+    "functional_tests_failing_on_reviewed_mr": [
+      "FormGroupingElementsTest::testVerticalTabValidationVisibility (missing space)",
+      "default_admin FormGroupingElementsTest::testVerticalTabsIndicateTabChildErrors"
+    ],
+    "hover_contrast": {
+      "error_summary": 4.17,
+      "plain_summary": 4.79,
+      "identical_before_and_after": true
+    },
+    "not_verified": [
+      "real screen readers",
+      "real Windows High Contrast",
+      "Umami MultipleRequestsPerformanceTest",
+      "480 px and 320 px layouts",
+      "Farsi right-to-left browser run",
+      "complete FormGroupingElementsTest in one pass"
+    ]
+  }
+}

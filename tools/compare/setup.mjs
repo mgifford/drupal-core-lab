@@ -9,6 +9,7 @@
 //   (a variant with "testExtensions": true gets `ddev drupal test:extensions-enable` before its recipe, so it can install test modules)
 //   node tools/compare/setup.mjs [slug] --with-lighthouse   also install Lighthouse (optional background audits in the viewer; Node 22.19+)
 //   node tools/compare/setup.mjs [slug] --skip-pin-check    do not run scripts/check-pins.mjs first (exit 5 when a pinned chromium or add-on release no longer resolves)
+//   node tools/compare/setup.mjs [slug] --ignore-resources  start even when the disk/memory preflight says block (exit 6); owner-approved exceptions only
 //   node tools/compare/setup.mjs [slug] --checkout-only     only the git worktrees with their patches: no DDEV, no site (enough for scripts/lint.mjs --host);
 //                                                           a later run without the flag carries on from there
 //   node tools/compare/setup.mjs [slug] --core-url=<url>    fetch core from another remote (e.g. https://github.com/drupal/drupal.git when
@@ -31,6 +32,9 @@ import { identity, blockMessage, headOf, recipeStatus } from './env-state.mjs';
 import { ensureContrib } from './contrib-state.mjs';
 import { noChangeProblem } from './change-under-test.mjs';
 import { isStaleAptCache, ADDON, ADDON_VERSION } from './ddev-build-failure.mjs';
+import { measure, assessResources, formatPreflight } from './preflight.mjs';
+import { acquireGitLock, releaseGitLock } from './git-lock.mjs';
+import { readLabConfig } from './lab-config.mjs';
 
 const args = process.argv.slice(2);
 const dry = args.includes('--dry-run');
@@ -49,6 +53,17 @@ const REINSTALL = args.includes('--reinstall');   // wipe each site's database a
 // An After with nothing to test would equal Before and every check would say "no difference": stop before building one (exit 4, like a patch mismatch).
 { const none = noChangeProblem(v); if (none) { console.error(`BLOCKED: ${none}.`); process.exit(4); } }
 const bare = path.join(labRoot, 'envs/core.git');
+
+// Refuse to start when the host is below the resource floor. A warning is printed but does not stop; the agent
+// instructions say to ask before building on a warning. The same assessment runs in doctor and lab-run.
+if (!dry && !CHECK && !CHECKOUT_ONLY) {
+  const pf = assessResources(measure({ root: labRoot }));
+  if (pf.level !== 'pass') console.error(formatPreflight(pf));
+  if (pf.level === 'block' && !args.includes('--ignore-resources')) {
+    console.error('Refusing to build: free disk or memory is below the block threshold. Free regenerable space or stop an unused pair. --ignore-resources is only for an owner-approved exception.');
+    process.exit(6);
+  }
+}
 
 function run(cmd, argv, opts = {}) {
   console.log(`$ ${[cmd, ...argv].join(' ')}${opts.cwd ? `   (in ${path.relative(labRoot, opts.cwd) || '.'})` : ''}`);
@@ -114,27 +129,60 @@ if (!dry) {
 
 step(`Drupal core: ${core.commit ? `pinned commit ${core.commit.slice(0, 12)}` : `branch ${core.ref} (latest)`}${coreFrom ? ` from the local checkout ${coreFrom}` : ` from ${core.url}`}`);
 fs.mkdirSync(path.join(labRoot, 'envs'), { recursive: true });
-if (!have(bare)) { run('git', ['init', '--bare', bare]); run('git', ['-C', bare, 'remote', 'add', 'origin', core.url]); }
-else if (coreUrl && !dry) run('git', ['-C', bare, 'remote', 'set-url', 'origin', core.url]);
-const hasRef = () => !dry && spawnSync('git', ['-C', bare, 'rev-parse', '--verify', '-q', `${coreRef}^{commit}`], { stdio: 'ignore' }).status === 0;
+if (!have(bare)) { run('git', ['init', '--bare', bare]); run('git', [`--git-dir=${bare}`, 'remote', 'add', 'origin', core.url]); }
+else if (coreUrl && !dry) run('git', [`--git-dir=${bare}`, 'remote', 'set-url', 'origin', core.url]);
+const hasRef = () => !dry && spawnSync('git', [`--git-dir=${bare}`, 'rev-parse', '--verify', '-q', `${coreRef}^{commit}`], { stdio: 'ignore' }).status === 0;
 // A pinned commit is fetched once. A branch is fetched again whenever an environment still has to be created,
 // so a new environment starts from current core while existing ones are left alone.
 const needEnv = [v.before, v.after].some((x) => !have(envDir(x.env)));
+// A hard cap on envs/ stops the backlog that grew to 30 environments (13 GB) by 2026-12-01. Building over it is refused; the
+// fix is `lab-env gc` (dry run, then --apply), not a silent new checkout. --allow-over-cap is the deliberate override.
+const envRetention = readLabConfig(labRoot).config.environments || {};
+const envCap = Number(envRetention.max);
+const environmentCount = () => {
+  const root = path.join(labRoot, 'envs');
+  if (!fs.existsSync(root)) return 0;
+  return fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name !== 'core.git' && !e.name.startsWith('.')).length;
+};
+const missingSides = [v.before, v.after].filter((x) => !have(envDir(x.env))).length;
+if (!dry && !CHECK && missingSides > 0 && envCap > 0 && environmentCount() + missingSides > envCap && !args.includes('--allow-over-cap')) {
+  console.error(`Refusing to build ${v.slug}: ${environmentCount()} lab environment(s) exist and this build would add ${missingSides}; the cap is environments.max = ${envCap} in lab.config.yml.\nReclaim first: node scripts/lab-env.mjs gc   (dry run; --apply retires idle, evidence-safe environments)\nOr override for this build: node tools/compare/setup.mjs ${v.slug} --allow-over-cap`);
+  process.exit(2);
+}
 const fetchSpec = `${core.commit ? core.commit : `+refs/heads/${core.ref}`}:${coreRef}`;
-if (core.commit ? !hasRef() : (CHECK || needEnv || !hasRef())) {
+if (!dry && (core.commit ? !hasRef() : (CHECK || needEnv || !hasRef()))) {
   // --core-from seeds the commit from a checkout already on disk (a Coder issue-picker workspace, or a mirror) so no network
   // clone is needed; a non-tip commit can be fetched from a local path directly. It falls back to the origin remote, and
   // --core-url=<mirror> is the other way to survive filtered egress (see tools/compare/cloud/README.md).
-  let done = false;
-  if (coreFrom && !dry) {
-    const src = path.resolve(coreFrom);
+  // A Git fetch changes shared objects and shallow boundaries. Although setup already holds envs/.setup.lock for this
+  // checkout, another clone can share envs/core.git; take the repository-scoped lock for the fetch only, then release it
+  // before the long DDEV/Composer work.
+  let src = null;
+  if (coreFrom) {
+    src = path.resolve(coreFrom);
     if (!have(path.join(src, 'HEAD')) && !have(path.join(src, '.git'))) { console.error(`--core-from=${coreFrom} is not a git checkout (no HEAD or .git directory).`); process.exit(1); }
-    done = spawnSync('git', ['-C', bare, 'fetch', '--depth', '1', src, fetchSpec], { stdio: 'inherit' }).status === 0;
-    if (!done) console.log(`\n--core-from: could not fetch ${core.commit || core.ref} from ${src}; trying ${core.url}. Pass --core-url=<mirror> if the network is filtered.`);
   }
-  if (!done) run('git', ['-C', bare, 'fetch', '--depth', '1', 'origin', fetchSpec]);
+  const gitLock = acquireGitLock({ repo: { dir: bare, commonDir: bare }, operation: `setup fetch core ${core.commit || core.ref}`, session: process.env.DSH_SESSION_ID || 'unknown' });
+  if (!gitLock.ok) {
+    const o = gitLock.owner;
+    console.error(`Shared Git repository is busy: ${gitLock.reason}.` + (o ? `\n  ${o.operation} (${o.session}, pid ${o.pid}) has held it since ${new Date(o.started).toISOString()}.` : '') + '\nNo fetch was run; wait for that operation to finish, then run setup again.');
+    process.exit(2);
+  }
+  let done = false, failed = null;
+  try {
+    if (src) {
+      done = spawnSync('git', [`--git-dir=${bare}`, 'fetch', '--depth', '1', src, fetchSpec], { stdio: 'inherit' }).status === 0;
+      if (!done) console.log(`\n--core-from: could not fetch ${core.commit || core.ref} from ${src}; trying ${core.url}. Pass --core-url=<mirror> if the network is filtered.`);
+    }
+    if (!done) {
+      console.log(`$ git --git-dir=${bare} fetch --depth 1 origin ${fetchSpec}`);
+      const r = spawnSync('git', [`--git-dir=${bare}`, 'fetch', '--depth', '1', 'origin', fetchSpec], { stdio: 'inherit' });
+      if (r.status !== 0) failed = r.status || 1;
+    }
+  } finally { releaseGitLock({ repo: { dir: bare, commonDir: bare }, pid: gitLock.owner.pid }); }
+  if (failed != null) { console.error(`\nFailed: core fetch in ${bare}`); process.exit(failed); }
 }
-if (!dry) console.log('core is at: ' + out('git', ['-C', bare, 'log', '-1', '--format=%H %cs %s', coreRef]));
+if (!dry) console.log('core is at: ' + out('git', [`--git-dir=${bare}`, 'log', '-1', '--format=%H %cs %s', coreRef]));
 
 if (CHECK) {
   // Do both patch stacks still apply to this core? Each side starts from its
@@ -144,7 +192,7 @@ if (CHECK) {
   let failed = false; const rows = [];
   for (const side of ['before', 'after']) {
     const wt = path.join(tmp, side);
-    run('git', ['-C', bare, 'worktree', 'add', '-q', '--detach', wt, coreRef]);
+    run('git', [`--git-dir=${bare}`, 'worktree', 'add', '-q', '--detach', wt, coreRef]);
     let sideFailed = false;
     const patches = v[side].patches || [];
     if (!patches.length) rows.push(`| ${side} | _(pristine core)_ | no patches |`);
@@ -158,7 +206,7 @@ if (CHECK) {
         rows.push(`| ${side} | \`${p}\` | **does not apply**: ${inCore ? 'it applies in reverse, so this core already has its changes (fixed upstream?)' : String(r.stderr).split('\n').slice(0, 2).join(' ').slice(0, 160)} |`);
       }
     }
-    spawnSync('git', ['-C', bare, 'worktree', 'remove', '--force', wt]);
+    spawnSync('git', [`--git-dir=${bare}`, 'worktree', 'remove', '--force', wt]);
   }
   fs.rmSync(tmp, { recursive: true, force: true });
   console.log(`\n| Side | Patch (in order) | Result on core ${core.commit ? core.commit.slice(0, 12) : core.ref} |\n|---|---|---|\n${rows.join('\n')}`);
@@ -181,7 +229,7 @@ const addCheckout = (side, spec) => {
   const dir = envDir(spec.env); if (have(dir)) return;
   const other = envDir((side === 'before' ? v.after : v.before).env), otherHead = headOf(other), base = !core.commit && otherHead ? otherHead : coreRef;
   if (base !== coreRef) console.log(`${spec.env}: created at ${base.slice(0, 12)}, the commit of ${path.basename(other)}, so that Before and After stand on one base (to move both to newer core: node scripts/lab-env.mjs delete ${v.slug} --yes, then run setup again)`);
-  run('git', ['-C', bare, 'worktree', 'add', '--detach', dir, base]);
+  run('git', [`--git-dir=${bare}`, 'worktree', 'add', '--detach', dir, base]);
 };
 for (const [side, spec] of sides) addCheckout(side, spec);
 if (!dry) { const id = identity(v, { labRoot, envDir, checks: ['base', 'pin'] }); if (id.problems.length) { console.error(blockMessage(id)); process.exit(4); } }
@@ -254,6 +302,9 @@ for (const [side, spec] of sides) {
   if (installed) console.log('already installed; applying the recipe again (safe)');
   else run('ddev', ['drupal', 'install', 'standard', '--password=admin', '--site-name=Drupal core test site'], { cwd: dir });
   if (v.testExtensions) run('ddev', ['drupal', 'test:extensions-enable'], { cwd: dir });   // lets the recipe install test modules such as form_test
+  // Enabling the setting is not enough: extension discovery has already been cached by the install, so a recipe that installs
+  // a module under core/*/tests/modules/ still fails with "is not a known module". Rebuild the cache before applying it.
+  if (v.testExtensions) run('ddev', ['exec', 'php', 'core/scripts/dr', 'cache:rebuild'], { cwd: dir });
   if (v.recipe) run('bash', [path.join(labRoot, 'scripts/lab-site.sh'), 'apply', spec.env, v.recipe]);
   else console.log('no recipe set for this variant: the site is a plain Standard install');
   for (const code of v.languages || []) run('bash', [path.join(labRoot, 'scripts/lab-site.sh'), 'language', spec.env, code]);   // e.g. fa: right-to-left, browse /fa/...

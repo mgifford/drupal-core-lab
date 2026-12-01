@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>After: one native caret on a dark select</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3636987 &middot; patch from 2026-11-20</p>
+  <h1>After: one native caret</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html" aria-current="page">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The patch adds <code>.dark-mode .form-element--type-select</code> to the forced-colours rule list. The dark-mode chevron is turned off, so only the browser&rsquo;s native caret remains.</p>
+
+  <div class="stage select--fixed">
+    <label for="content-type-after">Content type</label>
+    <select id="content-type-after" name="type">
+      <option>All</option>
+      <option>Article</option>
+      <option>Basic page</option>
+    </select>
+  </div>
+
+  <p>Look at the right end of the select. There should be one caret, painted by the browser, and no Drupal SVG.</p>
+
+  <h2>What this page is</h2>
+  <ul>
+    <li>The same simulated forced-colours dark stage as <a href="before.html">Before</a>, with <code>background-image: none</code> and the narrower end padding that the forced-colours rule uses.</li>
+    <li>The select keeps its name, its options and its native keyboard behaviour. The change is one CSS selector, not a new control.</li>
+    <li>Light mode, the focus colour and the disabled state are unchanged by the patch; the lab checked them and found one caret already.</li>
+  </ul>
+
+  <p>Back to <a href="index.html">the overview</a>, or compare with <a href="before.html">Before</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for core issue <a href="https://www.drupal.org/project/drupal/issues/3636987">#3636987</a>. It is not a Drupal installation. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3636987">the lab report</a>.</p>
+</footer>
+</body>
+</html>

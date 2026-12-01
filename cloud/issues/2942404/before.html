@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before: system messages with no landmark</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #2942404 &middot; merge request !17968</p>
+  <h1>Before: system messages with no landmark</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html" aria-current="page">Before</a></li>
+    <li><a href="after.html">After</a></li>
+    <li><a href="native.html">Native section</a></li>
+    <li><a href="interactive.html">JavaScript messages</a></li>
+    <li><a href="mixed.html">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html">Announcement experiment</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">This is the markup before the change: three message groups, each with its own live role, inside an unnamed <code>div</code>. The messages are still reachable by reading order and by their visually hidden headings; there is no named landmark that jumps straight to them.</p>
+
+  <div data-drupal-messages>
+    <div class="messages messages--status" role="status" aria-label="Status message">
+      <h2 class="visually-hidden">Status message</h2>
+      <p class="kind" aria-hidden="true">Status</p>
+      <p class="text">Your changes have been saved.</p>
+    </div>
+    <div class="messages messages--warning" role="alert" aria-label="Warning message">
+      <h2 class="visually-hidden">Warning message</h2>
+      <p class="kind" aria-hidden="true">Warning</p>
+      <p class="text">Cron has not run recently. Some maintenance tasks may be delayed.</p>
+    </div>
+    <div class="messages messages--error" role="alert" aria-label="Error message">
+      <h2 class="visually-hidden">Error message</h2>
+      <p class="kind" aria-hidden="true">Error</p>
+      <p class="text">The username field is required.</p>
+    </div>
+  </div>
+
+  <h2>What to notice</h2>
+  <ul>
+    <li>The outer <code>div</code> has no role and no accessible name, so it is not a landmark.</li>
+    <li>The messages keep their own roles: <code>status</code> for the confirmation, <code>alert</code> for the warning and the error.</li>
+    <li>The visible type label is part of this demonstration. Core conveys the type with a visually hidden heading and theme styling; the label here also helps people who cannot rely on colour.</li>
+    <li>Whether the messages are announced when this page opens depends on the browser and screen reader. Server-rendered live regions are not consistently announced on load, and this page does not simulate announcements.</li>
+    <li>A screen reader can still find the messages by heading or by reading on. The <a href="after.html">After</a> page adds a landmark route, not a replacement for those.</li>
+  </ul>
+
+  <p>Next: <a href="after.html">the same messages inside a named region</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>. It is not a Drupal installation and does not run Drupal code. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/2942404">the lab report</a>.</p>
+</footer>
+</body>
+</html>
