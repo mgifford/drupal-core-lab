@@ -1,6 +1,6 @@
 {
   "nid": "3083103",
-  "since": "2026-10-18",
+  "since": "2026-11-30",
   "title": "Programmatically associate error messages with inputs",
   "url": "https://www.drupal.org/project/drupal/issues/3083103",
   "status": "Needs work",
@@ -17,15 +17,9 @@
     "Needs steps to reproduce",
     "Needs rebase"
   ],
-  "changed": "2026-08-06",
-  "comments": 84,
+  "changed": "2026-11-26",
+  "comments": 85,
   "latest": [
-    {
-      "n": 82,
-      "by": "smustgrave",
-      "on": "2026-05-06",
-      "text": "I still think the fix should be in the inline_form_error module, especially since the test coverage is located there. Shouldn't add test coverage for a module we aren't fixing :) Also by putting there we could do away with the service and t"
-    },
     {
       "n": 83,
       "by": "System Message",
@@ -37,6 +31,12 @@
       "by": "mgifford",
       "on": "2026-08-06",
       "text": "A patch and a comparison to consider."
+    },
+    {
+      "n": 85,
+      "by": "martijn snapper",
+      "on": "2026-11-26",
+      "text": "The patch from #84 causes an infinite recursion: any form that uses groups (#group, e.g. field_group tabs or details in a vertical tabs element) hangs the request as soon as a validation error occurs. The PHP worker spins at 100% CPU until "
     }
   ],
   "mr": {
@@ -44,7 +44,7 @@
     "state": "opened",
     "branch": "3083103-improve-error-accessibility",
     "sha": "ed60e948",
-    "updated": "2026-05-07",
+    "updated": "2026-11-26",
     "draft": false
   },
   "otherMrs": [
@@ -53,7 +53,7 @@
       "state": "opened",
       "branch": "3083103-programmatically-associate-error-11",
       "sha": "32d4ece4",
-      "updated": "2026-04-15",
+      "updated": "2026-11-26",
       "draft": false
     },
     {
@@ -64,5 +64,6 @@
       "updated": "2026-03-24",
       "draft": false
     }
-  ]
+  ],
+  "schemaVersion": 1
 }
