@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A standalone demonstration of the error-to-control associations proposed in Drupal core issue #3083103.">
+<title>Associating form errors with controls: #3083103</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3083103 &middot; proposed error association</p>
+  <h1>Associating form errors with controls</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html" aria-current="page">Overview</a></li>
+    <li><a href="no-association.html">No association</a></li>
+    <li><a href="describedby.html">aria-describedby</a></li>
+    <li><a href="errormessage.html">aria-errormessage</a></li>
+    <li><a href="composite.html">Group error</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">Drupal renders validation error text but does not always programmatically associate it with the control that failed. The proposal gives the rendered error a stable ID and points the control at it with <code>aria-describedby</code>, preserving help text. The same form is shown four ways.</p>
+
+  <ul class="cards">
+    <li>
+      <h2><a href="no-association.html">No association</a></h2>
+      <p>Current behaviour: the error is visible, but the control does not describe it. Help text, when present, is the only description.</p>
+    </li>
+    <li>
+      <h2><a href="describedby.html">aria-describedby</a></h2>
+      <p>The proposed direction: the control describes the error and the help text; the group fieldset describes its group error.</p>
+    </li>
+    <li>
+      <h2><a href="errormessage.html">aria-errormessage</a></h2>
+      <p>The alternative, with its support gaps and the composite-role exception. Included for comparison, not proposed.</p>
+    </li>
+    <li>
+      <h2><a href="composite.html">Group error</a></h2>
+      <p>Radio and checkbox groups: one error on the fieldset, no repeated association on every option.</p>
+    </li>
+  </ul>
+
+  <h2 id="code">The association in HTML</h2>
+  <p>No association: the error has an ID, but the control does not reference it.</p>
+  <pre><code>&lt;input type="text" id="edit-name" aria-invalid="true"&gt;
+&lt;p class="error-message" id="edit-name--error-message"&gt;Name field is required.&lt;/p&gt;</code></pre>
+
+  <p>The proposed association, with the help text preserved:</p>
+  <pre><code>&lt;input type="text" id="edit-name" aria-invalid="true"
+  <mark>aria-describedby="edit-name--error-message edit-name--description"</mark>&gt;
+&lt;p class="description" id="edit-name--description"&gt;We use this name on your profile.&lt;/p&gt;
+&lt;p class="error-message" id="edit-name--error-message"&gt;Name field is required.&lt;/p&gt;</code></pre>
+
+  <p>A group uses the fieldset, not the options:</p>
+  <pre><code>&lt;fieldset <mark>aria-describedby="edit-colour--error-message edit-colour--description"</mark>&gt;
+  &lt;legend&gt;Favourite colour&lt;/legend&gt;
+  &lt;p class="description" id="edit-colour--description"&gt;Choose one.&lt;/p&gt;
+  &lt;label&gt;&lt;input type="radio" name="colour" value="red"&gt; Red&lt;/label&gt;
+  &hellip;
+  &lt;p class="error-message" id="edit-colour--error-message"&gt;Favourite colour field is required.&lt;/p&gt;
+&lt;/fieldset&gt;</code></pre>
+
+  <h2 id="names">What the association adds</h2>
+  <pre class="tree"><code>No association
+  textbox "Name"
+  description: "We use this name on your profile."     (help only)
+
+aria-describedby
+  textbox "Name"
+  description: "Name field is required. We use this name on your profile."
+
+Group error
+  group "Favourite colour"
+  description: "Favourite colour field is required. Choose one."</code></pre>
+  <p>The error is first in the description so it is heard before the help. Existing description tokens are kept.</p>
+
+  <h2 id="testing">Test it with a screen reader</h2>
+  <h3>VoiceOver on macOS</h3>
+  <ol>
+    <li>Open <a href="no-association.html">No association</a> and Tab to each field. You hear the label and, for Name, the help text; the visible error is not part of the description.</li>
+    <li>Open <a href="describedby.html">aria-describedby</a> and Tab again. Name should now speak the error and then the help; the radio group should speak the group error and help.</li>
+    <li>Compare with <a href="errormessage.html">aria-errormessage</a>. Depending on the screen reader, the error may only be available in browse mode; the help text remains the focus description.</li>
+  </ol>
+  <h3>NVDA on Windows</h3>
+  <ol>
+    <li>Open <a href="no-association.html">No association</a> and Tab to the fields. The error text is not in the description.</li>
+    <li>Open <a href="describedby.html">aria-describedby</a> and Tab. The error and help should be announced with the field; <kbd>NVDA</kbd>+<kbd>Tab</kbd> or reading on reaches the visible error text too.</li>
+    <li>Open <a href="composite.html">Group error</a> and Tab into the radio group. The group error and help should be announced; the individual options do not repeat them.</li>
+  </ol>
+  <p>This page does not simulate speech. Automated checks and DOM assertions do not prove what a screen reader announces; the Lab's real VoiceOver evidence for the message landmark is on a different issue.</p>
+
+  <h2 id="limits">What this demonstration is not</h2>
+  <ul>
+    <li>It is not Drupal. It does not load Drupal, the Form API or a theme. The visible design is a stand-in, not <code>default_admin</code> or Stark.</li>
+    <li>It does not submit, validate or rebuild the form; the errors are static. It does not show AJAX, BigPipe, managed files or tables.</li>
+    <li>It is not a conformance claim. The 2026-12-01 Lab candidate uses <code>aria-describedby</code> only; <a href="errormessage.html">aria-errormessage</a> is shown as an alternative because it is still proposed elsewhere.</li>
+    <li>The production implementation and its tests are in the Lab report, not in this page.</li>
+  </ul>
+
+  <h2 id="evidence">Source and evidence</h2>
+  <ul class="links">
+    <li><a href="https://www.drupal.org/project/drupal/issues/3083103">Drupal core issue #3083103</a></li>
+    <li>Merge requests: <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/15692">!15692</a> &middot; <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/7080">!7080</a> &middot; <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/1063">!1063</a></li>
+    <li><a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3083103">Lab report</a>, including the recursion experiment, the candidate patches and the test matrix.</li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for <a href="https://www.drupal.org/project/drupal/issues/3083103">Drupal core issue #3083103</a>. It is not a Drupal installation and does not submit anywhere. Part of the <a href="https://mgifford.github.io/drupal-core-lab/">Drupal core lab</a>.</p>
+</footer>
+</body>
+</html>
