@@ -34,6 +34,7 @@ import { noChangeProblem } from './change-under-test.mjs';
 import { isStaleAptCache, ADDON, ADDON_VERSION } from './ddev-build-failure.mjs';
 import { measure, assessResources, formatPreflight } from './preflight.mjs';
 import { acquireGitLock, releaseGitLock } from './git-lock.mjs';
+import { readLabConfig } from './lab-config.mjs';
 
 const args = process.argv.slice(2);
 const dry = args.includes('--dry-run');
@@ -134,6 +135,20 @@ const hasRef = () => !dry && spawnSync('git', [`--git-dir=${bare}`, 'rev-parse',
 // A pinned commit is fetched once. A branch is fetched again whenever an environment still has to be created,
 // so a new environment starts from current core while existing ones are left alone.
 const needEnv = [v.before, v.after].some((x) => !have(envDir(x.env)));
+// A hard cap on envs/ stops the backlog that grew to 30 environments (13 GB) by 2026-12-01. Building over it is refused; the
+// fix is `lab-env gc` (dry run, then --apply), not a silent new checkout. --allow-over-cap is the deliberate override.
+const envRetention = readLabConfig(labRoot).config.environments || {};
+const envCap = Number(envRetention.max);
+const environmentCount = () => {
+  const root = path.join(labRoot, 'envs');
+  if (!fs.existsSync(root)) return 0;
+  return fs.readdirSync(root, { withFileTypes: true }).filter((e) => e.isDirectory() && e.name !== 'core.git' && !e.name.startsWith('.')).length;
+};
+const missingSides = [v.before, v.after].filter((x) => !have(envDir(x.env))).length;
+if (!dry && !CHECK && missingSides > 0 && envCap > 0 && environmentCount() + missingSides > envCap && !args.includes('--allow-over-cap')) {
+  console.error(`Refusing to build ${v.slug}: ${environmentCount()} lab environment(s) exist and this build would add ${missingSides}; the cap is environments.max = ${envCap} in lab.config.yml.\nReclaim first: node scripts/lab-env.mjs gc   (dry run; --apply retires idle, evidence-safe environments)\nOr override for this build: node tools/compare/setup.mjs ${v.slug} --allow-over-cap`);
+  process.exit(2);
+}
 const fetchSpec = `${core.commit ? core.commit : `+refs/heads/${core.ref}`}:${coreRef}`;
 if (!dry && (core.commit ? !hasRef() : (CHECK || needEnv || !hasRef()))) {
   // --core-from seeds the commit from a checkout already on disk (a Coder issue-picker workspace, or a mirror) so no network
