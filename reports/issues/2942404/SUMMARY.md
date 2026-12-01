@@ -6,6 +6,11 @@ Issue: https://www.drupal.org/project/drupal/issues/2942404
 Variant: `2942404-final` (issue-scoped; extends `2942404-consolidated`).
 Prepared: 2026-11-26.
 
+**Standalone demonstration, no Drupal or DDEV needed:** <https://mgifford.github.io/drupal-core-lab/issues/2942404/>
+(source [demo/](demo/)). It shows the Before, After and native-section markup side by side, the JavaScript landmark
+lifecycle, the expected accessibility tree and the announcement policy. The demo is an explanation, not evidence; the
+runs below are the evidence.
+
 ## The remaining barrier
 
 The original `role="contentinfo"` wrapper is no longer on current main. Each message group is a
@@ -216,6 +221,7 @@ gap, not a conflation with the pinned MR variant.
 
 ## Files
 
+- [demo/](demo/): standalone HTML demonstration, published at <https://mgifford.github.io/drupal-core-lab/issues/2942404/>.
 - [EVIDENCE.md](EVIDENCE.md): run records, commands and results.
 - [CI-FIXES.md](CI-FIXES.md): BigPipe fixture, JS payload and performance-budget follow-up.
 - [REFLECTION.md](REFLECTION.md): what this session learned about the review, measurements and shared lab.

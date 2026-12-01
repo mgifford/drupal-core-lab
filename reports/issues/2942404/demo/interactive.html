@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Messages added by JavaScript: landmark lifecycle</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #2942404 &middot; merge request !17968</p>
+  <h1>Messages added by JavaScript</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+    <li><a href="native.html">Native section</a></li>
+    <li><a href="interactive.html" aria-current="page">JavaScript messages</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">A simplified model of the proposed lifecycle: JavaScript adds the &ldquo;System messages&rdquo; landmark when the first message appears and removes it when the last message goes.</p>
+
+  <p>Use the buttons with a keyboard or a pointer. This page is a <strong>stand-in for Drupal&rsquo;s message API</strong>, not the implementation in the merge request. The lifecycle and the attributes match; the code does not.</p>
+
+  <fieldset class="controls">
+    <legend>Demonstration controls</legend>
+    <div class="buttons">
+      <button type="button" id="add-status">Add a status message</button>
+      <button type="button" id="add-warning">Add a warning message</button>
+      <button type="button" id="add-error">Add an error message</button>
+      <button type="button" id="remove-last">Remove the last message</button>
+      <button type="button" id="clear-all">Clear all messages</button>
+    </div>
+  </fieldset>
+
+  <p id="lifecycle-state" class="state">No messages. No &ldquo;System messages&rdquo; landmark.</p>
+
+  <div id="message-area" class="messages-area" aria-describedby="lifecycle-state"></div>
+
+  <h2>What to check</h2>
+  <ul>
+    <li>Before the first message: no landmark exists. The landmarks list has no &ldquo;System messages&rdquo;.</li>
+    <li>Add one message: exactly one named region appears, and the message is inside it.</li>
+    <li>Add more: the region count stays at one; the extra messages go inside the same region.</li>
+    <li>Remove messages one by one: the region stays until the last one is gone, then it is removed.</li>
+    <li>Keyboard focus stays on the button you pressed. It is never moved into the messages.</li>
+    <li>Each message keeps its own live role: <code>status</code> for the confirmation, <code>alert</code> for the warning and the error.</li>
+    <li>The region is not a live region, so its appearance does not add an announcement. The new message itself is announced by its own role, as it is today.</li>
+  </ul>
+
+  <h2>How this differs from the merge request</h2>
+  <ul>
+    <li>The real change is in <code>core/misc/message.js</code>. It adds the landmark only to the default <code>[data-drupal-messages]</code> container, never to a wrapper a caller supplies.</li>
+    <li>It records the role and name it assigned in a <code>WeakMap</code> and removes them only if they are still the values Drupal set. If another script changes the role, changes the name or adds <code>aria-labelledby</code>, Drupal leaves the landmark alone.</li>
+    <li>Server-rendered messages get the landmark from the Twig template, not from JavaScript. <code>Drupal.Message</code> does not remove a landmark it did not add.</li>
+    <li>It detects a message by <code>[data-drupal-message-id]</code> or a non-empty <code>.messages</code> group, and treats an empty group as no message.</li>
+    <li>It does not move focus and it does not call <code>Drupal.announce()</code> for the landmark. Warning and error messages keep the existing announce behaviour in <code>Drupal.Message.add()</code>.</li>
+  </ul>
+
+  <p>Read the difference in code on the <a href="index.html#code">overview page</a>, or the full rationale in the <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/EXPLAINER.md">lab explainer</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>, following merge request <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/17968">!17968</a>. It is not a Drupal installation and does not run Drupal code. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/2942404">the lab report</a>.</p>
+</footer>
+</body>
+</html>
