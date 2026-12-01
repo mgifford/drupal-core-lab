@@ -124,6 +124,12 @@ for (const [name, a] of [['documentation links (check-docs.mjs)', ['scripts/chec
   const r = runStatic('node', a); record(name, r.status === 0 ? 'ok' : 'FAIL', first(r));
 }
 { const r = runStatic('node', ['scripts/skill-evals.mjs', 'validate']); record('skill evals valid and grounded (skill-evals.mjs validate)', r.status === 0 ? 'ok' : 'FAIL', r.status === 0 ? first(r) : (r.stdout || '').split('\n').filter((l) => /^FAIL|^ {6}/.test(l)).slice(0, 6).join(' | ')); }
+// 4c. AGENTS.md is loaded into every agent session, so each byte is paid on every call. It grew from 7 KB (2026-10-15) to 22.5 KB
+// (2026-12-01) before this check; detail goes into docs/ with a one-line pointer (docs/AGENT-RULES.md shows how).
+{
+  const n = fs.statSync(path.join(labRoot, 'AGENTS.md')).size, max = 14000;
+  record(`AGENTS.md stays short (at most ${max} bytes)`, n > max ? 'FAIL' : 'ok', n > max ? `${n} bytes: move detail into docs/ and leave a one-line rule or pointer` : `${n} bytes`);
+}
 for (const t of ['REPRODUCE.md', 'EVIDENCE.md', 'ISSUE-COMMENT-DRAFT.md']) if (!fs.existsSync(path.join(labRoot, 'reports/_templates', t))) record(`template ${t}`, 'FAIL', 'missing');
 
 // 4b. the static checks above stayed hermetic: no live tool ran, no remote was reached

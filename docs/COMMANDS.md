@@ -1,7 +1,28 @@
 # Commands: the lab's scripts and their usage
 
 Moved out of `AGENTS.md` on 2026-10-15 so that file, which every session loads, stays short (AI-usage option C: scope the starting context). The text is unchanged except where noted.
-The short index is in `AGENTS.md`.
+The one-line index below moved here from `AGENTS.md` on 2026-12-01, for the same reason; the text is unchanged.
+
+## Index
+All are `node <path> ...` from the repository root; `<slug>` is a variant in `tools/compare/variants.json`.
+
+    tools/a11y-mcp/cli.mjs verify|session|engines|list|check|report|compare  |  tools/playwright/scenario-run.mjs <scenario> <slug> [--check]  |  tools/a11y-mcp/verify-live.mjs --slug=<slug>   (dynamic accessibility checkpoints on the state a person reached: docs/DYNAMIC-A11Y-CHECKPOINTS.md)
+    scripts/doctor.mjs [slug] [--network] [--for=<task>]  |  scripts/deps.mjs check [--for=<task>] | link  (packages per task; a worktree reuses the primary's)  |  scripts/lab-env.mjs status|start|stop|reset|delete|trim|disk|retire <slug>
+    tools/compare/setup.mjs <slug> [--check-patches | --refresh-patches | --checkout-only | --reinstall | --core-from=<path>]
+    tools/compare/serve.mjs <slug>  |  tools/compare/diff.mjs <slug>  |  tools/playwright/walkthrough.mjs <slug>  |  tools/playwright/tree-diff.mjs <nid|slug>  (accessibility tree, ARIA, speech: docs/ACCESSIBILITY-TREE-DIFF.md)
+    scripts/css-build.mjs <slug> [--check | --build [--corrective]] [--side=after] [--dry-run] [--json] [--stylelint]    .pcss.css to .css with core's own build:css (docs/COMMANDS.md)  |  scripts/lint.mjs <slug> [--contrib]  |  scripts/coverage.mjs <nid>  |  scripts/check-draft.mjs <nid>  |  scripts/findings.mjs add|from-run|set|list  |  scripts/run-mark.mjs <run>
+    scripts/code-map.mjs <env|folder> <symbol|file>    ONE call for locate + read: definition, body, what it calls, who uses it, its tests (or a file outline). Use it instead of a grep, sed, cat chain.
+    scripts/try-tests.mjs <slug> <tests...> [--existing ...] [--patch-out f] [--mr-ref ref]    proposed PHPUnit tests, ONE call: both sides, remove, PHPCS+PHPStan, patch checked against the MR (sites running)
+    scripts/feedback.mjs add|resolve|list <nid>    feedback tied to the run and patch revision it was about, and to the run that answered it (FEEDBACK.md)
+    scripts/bug-feature.mjs draft|prompt|check|export <nid>    the bug summary as Gherkin (Given/When/Then) in BUG.feature: drafted from the variant, rewritten by a model or person, checked (docs/BUG-FEATURE.md)
+    scripts/new-issue.mjs <nid> --branch <b> [--refresh]  |  scripts/capture-patch.mjs <slug> [--name <n>]  (edits in After become a patch, no MR needed)  |  scripts/issue-from-url.mjs <url>  |  scripts/issue-pack.mjs validate|import <pack>  |  scripts/issue-status.mjs <nid>|--all [--write]  |  scripts/index-issues.mjs  |  scripts/issue-archive.mjs <nid> [--dry-run]  (tracking and archiving: docs/ISSUE-LIFECYCLE.md)  |  scripts/make-bundle.mjs <slug>
+    scripts/lab-config.mjs [key]  |  scripts/patch-change.mjs check|record|list  (a changed patch file leaves a record)
+    scripts/prepare-push.mjs <nid> [--local <ref>] [--patch <f>] [--fetch]    READ-ONLY before a push to an issue fork: published already? changed by someone else? ancestry, shallow boundaries, minimum fetch  |  scripts/patch-validate.mjs <patch> --base <rev> [--interdiff <f> --prior-tip <rev>]   parse, base, applies (temporary index), files, resulting-source whitespace, rule 17
+    scripts/issue-pack.mjs edit <pack> <edit.json> | sync-issue <pack> | validate <pack> --repair --targeted   fix the fields the validator named, not the whole pack
+    scripts/issue-intake.mjs fetch|brief|show <nid> ... | handoff write|check|show   compact issue brief and named handoffs (reports/issues/<nid>/intake/, handoffs/); `issue-pack.mjs prepare --compact` uses the brief
+    scripts/skill-evals.mjs list|validate|run <skill>  (evals for .agents/skills: docs/SKILL-EVALS.md)  |  scripts/selftest.mjs  |  scripts/build-cloud.mjs  |  scripts/cloud-bootstrap.mjs <slug>  |  scripts/test-mr.mjs <nid|slug> [--diff=<file>] [--dry-run]   (one command: update, build, start; Coder or local)
+
+## Usage by area
 
 
 Dynamic accessibility checkpoints (the state reached through interaction, not only the page load —
