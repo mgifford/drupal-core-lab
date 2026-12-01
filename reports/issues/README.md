@@ -48,7 +48,7 @@ Nothing for the lab to do until the issue moves.
 | [2942404](2942404/SUMMARY.md) | System messages should be accessible | Needs work, updated 2026-05-27 | !6112 opened at `7dc95633` | `7dc95633` ([how](2942404/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3046089](3046089/SUMMARY.md) | Accessibility of Main toolbar items and internal editing | Active, updated 2026-10-14 | none found | no BRANCHES.md ([how](3046089/REPRODUCE.md)) | Active; no MR found |
 | [3083103](3083103/SUMMARY.md) | Programmatically associate error messages with inputs | Needs work, updated 2026-08-06 | !15692 opened at `ed60e948` | `ed60e948` ([how](3083103/REPRODUCE.md)) | Needs work: waiting on the MR |
-| [3155130](3155130/SUMMARY.md) | "Edit summary" toggle on text fields has many accessibility issues | Needs work, updated 2026-03-10 | none found | no MR commit recorded ([how](3155130/REPRODUCE.md)) | Needs work: waiting on the MR |
+| [3155130](3155130/SUMMARY.md) | "Edit summary" toggle on text fields has many accessibility issues | Needs work, updated 2026-12-01 | none found | no MR commit recorded ([how](3155130/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3243173](3243173/SUMMARY.md) | Form focus / screen reader issues related to server side form validation | Active, updated 2026-10-23 | none found | no MR commit recorded ([how](3243173/REPRODUCE.md)) | Active; no MR found |
 | [3273054](3273054/SUMMARY.md) | Checkboxes of text formats in the filter section on the permissions page have… | Active, updated 2023-05-26 | none found | no MR commit recorded ([how](3273054/REPRODUCE.md)) | Active; no MR found |
 | [3415961](3415961/SUMMARY.md) | [drupalMedia] Using the Insert Media button causes the window to scroll to the… | Needs work, updated 2026-10-14 | !12348 opened at `2dfd37b4` | `2dfd37b4` ([how](3415961/REPRODUCE.md)) | Needs work: waiting on the MR |
@@ -66,14 +66,19 @@ Nothing for the lab to do until the issue moves.
 | [3637163](3637163/SUMMARY.md) | The custom accent color field is in lack of a form validation check | Active, updated 2026-11-19 | none found | no MR commit recorded ([how](3637163/REPRODUCE.md)) | Active; no MR found |
 | [867830](867830/SUMMARY.md) | "Unpublished" style of rendered entities is not accessible (and looks bad) | Active, updated 2026-11-24 | none found | `0fcbb553` ([how](867830/REPRODUCE.md)) | Active; no MR found |
 
-## Not checked yet (3)
+## Not checked yet (8)
 
 No `status.json` yet: the next weekly check fills these in, or `node scripts/issue-status.mjs <nid> --write` for one.
 
 | Issue | What | Lab tested |
 |---|---|---|
+| [2158943](2158943/) | (see folder) | no BRANCHES.md |
 | [3466040](3466040/SUMMARY.md) | Reproduce #3466040 / MR !9088 | `aed1df5e` ([how](3466040/REPRODUCE.md)) |
 | [3545814](3545814/SUMMARY.md) | Exposed filters with exposed operators are missing accessible names | `d7e538c3` ([how](3545814/REPRODUCE.md)) |
+| [3566687](3566687/SUMMARY.md) | automatic table header scope (MR !14474) | `3f333cb1` ([how](3566687/REPRODUCE.md)) |
+| [3636990](3636990/) | (see folder) | no BRANCHES.md |
+| [3637246](3637246/) | (see folder) | no BRANCHES.md |
+| [3640810](3640810/) | (see folder) | no BRANCHES.md |
 | [3642299](3642299/SUMMARY.md) | radio groups in dynamic forms | no MR commit recorded ([how](3642299/REPRODUCE.md)) |
 
 ## Archived (0)

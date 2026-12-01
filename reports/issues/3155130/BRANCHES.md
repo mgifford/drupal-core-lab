@@ -38,3 +38,16 @@ The implementation patch is the change under test and the only patch a maintaine
 - No new Form API container, no `#parents` change, no summary `name` change. The name is still `field_body[0][summary]`; see the persistence test.
 - No change to `Drupal.theme.textEditSummaryButton()` and no new CSS, icon, chevron or card.
 - No change to required-summary or "always show the summary" behaviour: those widgets still do not get a disclosure; the library is attached only to add hidden field/item context to the summary's existing label.
+
+## Merge request preparation (2026-12-01)
+
+`text_with_summary` `2.0.x` is still at `89c4282cf25259564ce7fa41b9dd70f7fe7f496d` (2026-10-13), so the patches did
+not need a rebase. On 2026-12-01 both were checked against that commit with `git apply --cached --check` in
+`envs/.contrib/text_with_summary.git` and apply cleanly. Their SHA-256 hashes are unchanged.
+
+No merge request exists: the project has one MR (`!1`, merged 2026-09-01, unrelated), and core has none that mentions
+the issue. The lab's stored GitLab token has no access to the project (`project_access` and `group_access` are null),
+so the push has to go to an issue fork created from a new issue in the `text_with_summary` queue.
+
+[MR-DESCRIPTION.md](MR-DESCRIPTION.md) has the issue text, the two-commit push commands and the MR title and
+description. Nothing was filed or pushed.

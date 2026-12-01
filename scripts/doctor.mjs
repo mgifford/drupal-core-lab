@@ -12,6 +12,7 @@ import { labRoot, variants, envDir } from '../tools/compare/lib.mjs';
 import { hostsFor, checkHosts } from '../tools/compare/hosts.mjs';
 import { TASKS, checkTask, describeRow, primaryCheckout } from '../tools/compare/deps.mjs';
 import { measure, assessResources } from '../tools/compare/preflight.mjs';
+import { readLabConfig } from '../tools/compare/lab-config.mjs';
 
 
 // A publication check is not a machine preflight: it needs the network. It is explicit and delegates to the existing
@@ -69,6 +70,14 @@ if (needs.includes('ddev')) {
 // Shared core clone
 const bare = path.join(labRoot, 'envs/core.git');
 add(fs.existsSync(bare) ? 'PASS' : 'WARN', 'Shared core clone (envs/core.git)', fs.existsSync(bare) ? 'present' : 'not yet created', 'Created by: node tools/compare/setup.mjs <slug>');
+// Lab environment retention: warn over the cap; setup.mjs refuses to build over it.
+{
+  const envRoot = path.join(labRoot, 'envs');
+  const count = fs.existsSync(envRoot) ? fs.readdirSync(envRoot, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && e.name !== 'core.git' && !e.name.startsWith('.')).length : 0;
+  const retention = readLabConfig(labRoot).config.environments;
+  if (retention && retention.max > 0) add(count > retention.max ? 'WARN' : 'PASS', 'Lab environments', `${count} of at most ${retention.max}`, 'node scripts/lab-env.mjs gc   (dry run; --apply retires idle, evidence-safe environments)');
+}
 // JavaScript packages, resolved the way the lab loads them (tools/compare/deps.mjs). With --for, that task's are required; without it,
 // each kind of work is reported and nothing here fails (optional until that work is done).
 const secondary = primaryCheckout(labRoot), linkHint = secondary && secondary !== labRoot ? `; in this worktree, reuse ${secondary}'s: node scripts/deps.mjs link` : '';

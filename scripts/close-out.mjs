@@ -1,11 +1,12 @@
 // Close an issue's work before the next one starts: nothing uncommitted, no orphaned evidence. Pushes nothing.
-//   node scripts/close-out.mjs <nid> [--commit] [--message "<subject>"] [--no-refresh] [--keep-running]
+//   node scripts/close-out.mjs <nid> [--commit] [--message "<subject>"] [--no-refresh] [--keep-running] [--gc]
 // 1. unless --no-refresh: regenerates COVERAGE.md (scripts/coverage.mjs) and the issue list (scripts/index-issues.mjs)
 // 2. lists every uncommitted or untracked path (git status, each file) and sorts it into "this issue" (its report folder, recipes,
 //    evaluator, variants.json, the generated issue list and cloud/) or "other" (not touched here: decide what it is)
 // 3. flags incomplete evidence runs: a reports/issues/<nid>/playwright/<run> folder with no results.json, no infrastructure-error.json
 //    and no ABORTED.md (a note saying why it stopped; the folder is kept as history, never deleted by this script)
-// 4. stops the issue's own environments (not a shared baseline another running variant uses); --keep-running skips this
+// 4. stops the issue's own environments (not a shared baseline another running variant uses); --keep-running skips this;
+//    --gc then runs `lab-env.mjs gc --apply`, which retires only idle, evidence-safe environments
 // --commit stages only the "this issue" paths and commits them locally (AI-assisted trailer included). Exit 0 only when the working
 // tree is clean afterwards, no run is incomplete and nothing is "other". A push still needs the owner's approval (AGENTS.md rule 4).
 import fs from 'node:fs';
@@ -19,7 +20,7 @@ const args = process.argv.slice(2);
 const keepRunning = args.includes('--keep-running');
 const LEASE_FILE = leaseFileFor(labRoot);
 const nid = args.find((a, i) => /^\d{5,8}$/.test(a) && args[i - 1] !== '--message');
-if (!nid) { console.error('usage: node scripts/close-out.mjs <nid> [--commit] [--message "<subject>"] [--no-refresh] [--keep-running]'); process.exit(2); }
+if (!nid) { console.error('usage: node scripts/close-out.mjs <nid> [--commit] [--message "<subject>"] [--no-refresh] [--keep-running] [--gc]'); process.exit(2); }
 const mi = args.indexOf('--message'), message = mi >= 0 && args[mi + 1] ? args[mi + 1] : `Close out #${nid}: retain evidence and record the final state`;
 const run = (cmd, a, o = {}) => spawnSync(cmd, a, { cwd: labRoot, encoding: 'utf8', ...o });
 const git = (a) => run('git', a);
@@ -85,10 +86,18 @@ if (running.length && !keepRunning) {
 } else if (running.length) {
   console.log(`\nStill running (kept with --keep-running): ${running.join(', ')}. Stop them: ${running.map((s) => `node scripts/lab-env.mjs stop ${s}`).join(' ; ')}`);
 }
+if (!keepRunning) {
+  console.log('\nEnvironments are stopped, not deleted. Reclaim disk when re-checking is unlikely: node scripts/lab-env.mjs gc   (dry run; --apply retires idle, evidence-safe environments). Close out with --gc to run it now.');
+}
 
 const budget = run('node', ['scripts/evidence-budget.mjs', nid]);
 if (budget.stdout) console.log(`\nEvidence budget (warn-only; nothing is deleted):\n${budget.stdout.trim()}`);
 
 const ok = !list.length && !incomplete.length && !stopFailed;
+// Only retire environments after a clean close-out, never while evidence is uncommitted or a run is incomplete.
+if (ok && !keepRunning && args.includes('--gc')) {
+  const g = run('node', ['scripts/lab-env.mjs', 'gc', '--apply']);
+  console.log((g.stdout || g.stderr || '').trim());
+}
 console.log(ok ? `\n#${nid} is closed out: working tree clean, no incomplete runs. Nothing is pushed; ask the owner before pushing.` : `\n#${nid} is NOT closed out.`);
 process.exit(ok ? 0 : 1);
