@@ -157,21 +157,26 @@ export function planRetention({ environments = [], pairs = [], max = DEFAULTS.ma
     .sort((a, b) => (a.lastActivityMs ?? 0) - (b.lastActivityMs ?? 0) || a.env.localeCompare(b.env));
 
   const chosen = new Set();
-  for (const row of candidates) if (ageDays(row) > idle) chosen.add(row.env);
-  // Idle retirement is per pair as well: if one side of a pair is chosen, take the other.
-  let grew = true;
-  while (grew) {
-    grew = false;
-    for (const env of [...chosen]) for (const partner of partners.get(env) || []) {
-      const row = rows.get(partner);
-      if (row && !row.protect.length && !chosen.has(partner)) { chosen.add(partner); grew = true; }
+  // Pairs are retired together: if one side of a pair is chosen, take the other too. Used after both selection steps, so an
+  // over-cap eviction cannot leave a half pair behind.
+  const expandPairs = () => {
+    let grew = true;
+    while (grew) {
+      grew = false;
+      for (const env of [...chosen]) for (const partner of partners.get(env) || []) {
+        const row = rows.get(partner);
+        if (row && !row.protect.length && !chosen.has(partner)) { chosen.add(partner); grew = true; }
+      }
     }
-  }
+  };
+  for (const row of candidates) if (ageDays(row) > idle) chosen.add(row.env);
+  expandPairs();
   // Over the cap: retire the oldest remaining safe environments until the count fits, even when they are recent.
   for (const row of candidates) {
     if (!capOn || rows.size - chosen.size <= cap) break;
     chosen.add(row.env);
   }
+  expandPairs();
 
   const total = rows.size;
   const projected = total - chosen.size;

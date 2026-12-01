@@ -77,6 +77,16 @@ test('pairs move together: a protected side keeps the other, and a retired side 
   assert.deepEqual(retired.retire.map((r) => r.env).sort(), ['after-b', 'before-b']);
 });
 
+test('an over-cap eviction never leaves half a pair: the partner is retired too', () => {
+  const environments = [
+    env('a-before', { lastActivityMs: daysAgo(3) }), env('a-after', { lastActivityMs: daysAgo(4) }),
+    env('b', { lastActivityMs: daysAgo(2) }), env('c', { lastActivityMs: daysAgo(1) }),
+  ];
+  const plan = planRetention({ environments, pairs: [['a-before', 'a-after']], max: 3, idleDays: 14, now: NOW });
+  assert.deepEqual(plan.retire.map((r) => r.env).sort(), ['a-after', 'a-before'], 'the evicted side takes its partner, never a half pair');
+  assert.equal(plan.projected, 2);
+});
+
 test('blocked when protected environments alone exceed the cap; max 0 disables the cap, idle retirement still applies', () => {
   const blocked = planRetention({ environments: [env('a', { running: true }), env('b', { lease: 'active' })], max: 1, idleDays: 14, now: NOW });
   assert.equal(blocked.blocked, true);
