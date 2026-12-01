@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before: two chevrons on a dark select</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3636987 &middot; patch from 2026-11-20</p>
+  <h1>Before: two chevrons</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html" aria-current="page">Before</a></li>
+    <li><a href="after.html">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">Drupal&rsquo;s dark-mode select draws its own white chevron. In forced colours, <code>appearance: revert</code> also brings back the browser&rsquo;s native caret. Both are drawn at the right end.</p>
+
+  <div class="stage select--bug">
+    <label for="content-type-before">Content type</label>
+    <select id="content-type-before" name="type">
+      <option>All</option>
+      <option>Article</option>
+      <option>Basic page</option>
+    </select>
+  </div>
+
+  <p>Look at the right end of the select. In a browser that paints the native caret, you should see two chevrons: Drupal&rsquo;s SVG and the browser&rsquo;s own.</p>
+
+  <h2>What this page is</h2>
+  <ul>
+    <li>A <strong>simulation</strong> of the computed styles in the forced-colours dark state, not a real forced-colours mode. The stage is painted black and the select keeps the dark-mode chevron and the native appearance.</li>
+    <li>The chevron is the exact data URI from <code>form--select.pcss.css</code>; the position and size match it.</li>
+    <li>If your browser suppresses the custom background in forced-colours mode, the simulation may show only one caret. Turn forced colours off to see the simulated conflict, or read the code on the overview page.</li>
+    <li>This is a visual defect. There is no screen-reader difference; the select keeps its name and options.</li>
+  </ul>
+
+  <p>Next: <a href="after.html">the same select after the patch</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for core issue <a href="https://www.drupal.org/project/drupal/issues/3636987">#3636987</a>. It is not a Drupal installation. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3636987">the lab report</a>.</p>
+</footer>
+</body>
+</html>

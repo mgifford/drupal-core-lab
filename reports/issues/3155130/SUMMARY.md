@@ -7,6 +7,9 @@ nothing has been posted to drupal.org or GitLab. The implementation lives in the
 The MR is prepared but not opened: [MR-DESCRIPTION.md](MR-DESCRIPTION.md) has the project-issue text, the two-commit push
 commands and the MR description. Both patches still apply to `2.0.x` at `89c4282` (re-checked 2026-12-01).
 
+**Standalone demonstration, no Drupal or DDEV needed:** <https://mgifford.github.io/drupal-core-lab/issues/3155130/>
+(source [demo/](demo/)). It shows the old control inside the label and the persistent disclosure.
+
 Issue: https://www.drupal.org/project/drupal/issues/3155130
 Project: https://www.drupal.org/project/text_with_summary
 Historical core evaluation: [EVIDENCE-2026-11-06-historical.md](EVIDENCE-2026-11-06-historical.md)

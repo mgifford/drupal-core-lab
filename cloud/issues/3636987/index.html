@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A standalone demonstration of the duplicate select caret in Drupal Default Admin forced-colours dark mode.">
+<title>Duplicate select caret: #3636987 demonstration</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3636987 &middot; patch from 2026-11-20</p>
+  <h1>One select, two chevrons</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html" aria-current="page">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">In forced-colours mode with the dark colour scheme, every Default Admin select draws Drupal&rsquo;s white SVG chevron and also gets the browser&rsquo;s native caret back. Two chevrons appear at the right end. The patch makes the forced-colours rule win.</p>
+
+  <ul class="cards">
+    <li>
+      <h2><a href="before.html">Before</a></h2>
+      <p>The dark-mode chevron plus the native caret, in a simulated forced-colours dark stage.</p>
+    </li>
+    <li>
+      <h2><a href="after.html">After</a></h2>
+      <p>The same stage with <code>background-image: none</code>: one native caret.</p>
+    </li>
+  </ul>
+
+  <h2 id="cause">Why it happens</h2>
+  <p>Two rules set the select&rsquo;s background image. The forced-colours rule targets <code>.form-element--type-select</code> (specificity 0-1-0) and sets <code>background-image: none</code>. The dark-mode rule targets <code>.dark-mode .form-element--type-select</code> (0-2-0) and sets the SVG. The more specific dark-mode rule wins, so the SVG stays. The forced-colours rule also sets <code>appearance: revert</code>, which brings back the native caret. Both are drawn.</p>
+
+  <p>Before, from <code>form--select.pcss.css</code>:</p>
+  <pre><code>@media (forced-colors: active) {
+  .form-element--type-select,
+  .form-element--type-select:focus,
+  .form-element--type-select[disabled] {
+    background-image: none;
+    appearance: revert;
+  }
+}
+
+.dark-mode .form-element--type-select {
+  background-image: url("data:image/svg+xml,&hellip;"); /* 0-2-0 */
+}</code></pre>
+
+  <p>After, with the added selector highlighted:</p>
+  <pre><code>@media (forced-colors: active) {
+  .form-element--type-select,
+  .form-element--type-select:focus,
+  .form-element--type-select[disabled],
+  <mark>.dark-mode .form-element--type-select</mark> {
+    background-image: none;
+    appearance: revert;
+  }
+}</code></pre>
+
+  <p>No <code>!important</code>, no SVG edit and no control redesign. The patch changes the source and the compiled CSS.</p>
+
+  <h2 id="testing">What to check</h2>
+  <ol>
+    <li>Open <a href="before.html">Before</a>. Look at the right end of the select: Drupal&rsquo;s chevron and, in browsers that paint it, the native caret.</li>
+    <li>Open <a href="after.html">After</a>. One native caret; no Drupal SVG.</li>
+    <li>In a real Drupal site, turn on forced colours and the dark colour scheme. The lab reproduced it on <code>/admin/content</code> and <code>/admin/structure/block</code>; see the evidence.</li>
+    <li>This is a visual defect. The select&rsquo;s name, options and keyboard behaviour are the same before and after.</li>
+  </ol>
+
+  <h2 id="limits">What this demonstration is not</h2>
+  <ul>
+    <li>The stage is a <strong>simulation</strong> of the computed styles, not the operating system&rsquo;s forced-colours mode. It paints the dark state manually so the double caret is visible without changing system settings.</li>
+    <li>The native caret is painted by the browser and cannot be counted from script. The lab evidence is the computed <code>background-image</code> plus screenshots, not a programmatic caret count.</li>
+    <li>It does not cover the extra-small region selects, RTL, focus or disabled states; the lab report does.</li>
+  </ul>
+
+  <h2 id="evidence">Source and evidence</h2>
+  <ul class="links">
+    <li><a href="https://www.drupal.org/project/drupal/issues/3636987">Drupal core issue #3636987</a></li>
+    <li><a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3636987/SUMMARY.md">Lab summary</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3636987/EVIDENCE.md">evidence</a> &middot; <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/3636987/screenshots/forced-dark-content-caret-5x.png">5&times; screenshot of the real caret</a></li>
+  </ul>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for issue <a href="https://www.drupal.org/project/drupal/issues/3636987">#3636987</a>. Part of the <a href="https://mgifford.github.io/drupal-core-lab/">Drupal core lab</a>.</p>
+</footer>
+</body>
+</html>
