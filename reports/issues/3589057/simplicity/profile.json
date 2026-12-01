@@ -1,0 +1,306 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T13:22:12.396Z",
+  "generator": {
+    "name": "scripts/simplicity.mjs",
+    "version": "0.3.0",
+    "deterministic": true
+  },
+  "subject": {
+    "issue": {
+      "nid": "3589057",
+      "title": "setErrorByName uses wrong path to link",
+      "url": "https://www.drupal.org/project/drupal/issues/3589057",
+      "component": "inline_form_errors.module",
+      "status": null,
+      "tags": [],
+      "category": null
+    },
+    "slug": "3589057-patch",
+    "variant": null,
+    "core": {
+      "base": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+      "head": null,
+      "ref": null
+    },
+    "patches": [
+      {
+        "path": "reports/issues/3589057/branches/3589057-mr16017.patch",
+        "sha256": "de564d965757f16c307e2211385d1783a2bc6a8a48ae93b9500570dfedc2d547",
+        "files": 2
+      }
+    ],
+    "reproduce": [
+      "node scripts/simplicity.mjs profile --patch=reports/issues/3589057/branches/3589057-mr16017.patch --issue=3589057 --base-commit=0387fb948f786bc344a5cc54aa0d98b8f552e378 --write"
+    ],
+    "base_available": false,
+    "components": [
+      "modules/inline_form_errors"
+    ]
+  },
+  "baseline": {
+    "tested": null,
+    "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "source": "core 0387fb948f78"
+  },
+  "candidate": {
+    "tested": null,
+    "commit": null,
+    "source": "patch applied in memory"
+  },
+  "metrics": {
+    "lines": {
+      "production": {
+        "added": 40,
+        "removed": 4,
+        "files": 1,
+        "byType": {
+          "php": {
+            "added": 40,
+            "removed": 4,
+            "files": 1
+          }
+        }
+      },
+      "tests": {
+        "added": 67,
+        "removed": 0,
+        "files": 1
+      },
+      "docs": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "config": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "assets": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "generated": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      }
+    },
+    "files": {
+      "production": 1,
+      "tests": 1,
+      "config": 0,
+      "assets": 0,
+      "docs": 0,
+      "changed": 2
+    },
+    "symbols": {
+      "functions_added": 1,
+      "methods_added": 0,
+      "classes_added": 0,
+      "interfaces_added": 0,
+      "traits_added": 0,
+      "enums_added": 0,
+      "public_methods_added": 0,
+      "hooks_added": 0,
+      "services_added": 0,
+      "routes_added": 0,
+      "libraries_added": 0,
+      "js_behaviours_added": 0,
+      "behaviours_added": 0,
+      "properties_added": 0,
+      "render_properties_added": 0,
+      "template_variables_added": 0,
+      "twig_macros_added": 0,
+      "symbols_removed": 3
+    },
+    "complexity": {
+      "added": [
+        {
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "name": "getErrorElementId",
+          "className": null,
+          "kind": "function",
+          "type": "php",
+          "lines": 18,
+          "cyclomatic": 5,
+          "cognitive": 5,
+          "nesting": 1,
+          "publicApi": true
+        }
+      ],
+      "changed": [],
+      "totals": {
+        "addedCyclomatic": 5,
+        "addedCognitive": 5,
+        "changedCyclomaticDelta": 0,
+        "changedCognitiveDelta": 0,
+        "maxNesting": 1
+      },
+      "approximate": true
+    },
+    "dependencies": {
+      "composer": [],
+      "npm": [],
+      "libraries": [],
+      "module_dependencies": [],
+      "imports": [
+        "Drupal\\Component\\Utility\\NestedArray"
+      ]
+    },
+    "contracts": {
+      "render_properties": [],
+      "template_variables": [],
+      "twig_macros": []
+    },
+    "state": {
+      "properties": [],
+      "mechanisms": [],
+      "architecture": [],
+      "removed_properties": [
+        {
+          "name": "messenger",
+          "visibility": "protected",
+          "static": false,
+          "className": "FormErrorHandler",
+          "line": 27,
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php"
+        }
+      ]
+    },
+    "traversal": {
+      "recursive_functions": [],
+      "dom_queries": {
+        "total": 0,
+        "repeated_selectors": [],
+        "samples": []
+      }
+    },
+    "duplication": {
+      "internal": [],
+      "existing_symbols": [],
+      "repeated_selectors": []
+    },
+    "assets": {
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "known": false,
+      "deltaBytes": null,
+      "percent": null,
+      "files": [],
+      "file_count": 0
+    },
+    "resource": {
+      "measured": false,
+      "reason": "no reports/issues/<nid>/resources/ measurement found; reuse scripts/measure-resources.mjs"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "change": "function getErrorElementId",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "symbol": "getErrorElementId",
+      "className": null,
+      "lines": 18,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": true,
+      "status": "added"
+    }
+  ],
+  "abstractions": [],
+  "reuse": [
+    {
+      "mechanism": "call getValue()",
+      "existing": "core/lib/Drupal/Component/Utility/NestedArray.php:69 public static function &getValue(array &$array, array $parents, &$key_exists = NULL) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call isVisibleElement()",
+      "existing": "core/lib/Drupal/Core/Render/Element.php:155 public static function isVisibleElement($element) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    }
+  ],
+  "alternatives": [],
+  "subtractive": {
+    "baseline_tests": [],
+    "candidates": [],
+    "attempts": []
+  },
+  "review": {
+    "status": "not-run",
+    "reviewer": null,
+    "at": null,
+    "findings": [],
+    "simplest_alternative": null,
+    "verdict": null
+  },
+  "gates": {
+    "summary": {
+      "total": 1,
+      "info": 0,
+      "warning": 1,
+      "review_required": true,
+      "not_a_verdict": true
+    },
+    "items": [
+      {
+        "id": "requirements-unmapped",
+        "severity": "warning",
+        "title": "No production change is mapped to a requirement yet",
+        "detail": "1 significant production change(s) have no stated purpose. Complete the requirements table before accepting the implementation.",
+        "trigger": "every significant production change has mapped=false",
+        "review_required": true,
+        "not_a_verdict": true
+      }
+    ]
+  },
+  "evidence": {
+    "tests": [],
+    "lint": [],
+    "resources": [],
+    "links": []
+  },
+  "unknowns": [
+    "Some hunks did not replay exactly; line counts come from the patch, not from a full file.",
+    "Complexity is an approximation from masked source: not a PHPStan, PHPCS or SonarQube result.",
+    "Requirements mapping, alternatives and review decisions are filled by a reviewer, not inferred here."
+  ],
+  "limitations": [
+    "No score is calculated: metrics are compared, not combined.",
+    "A passing gate is not approval; a warning is not rejection.",
+    "No code is removed, no branch is pushed and no upstream review is posted by this tool."
+  ],
+  "problems": [
+    {
+      "path": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "reason": "hunk @@ -86,16 does not match the base at or near line 86",
+      "patch": "reports/issues/3589057/branches/3589057-mr16017.patch"
+    }
+  ],
+  "files": [
+    {
+      "path": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "role": "production",
+      "type": "php",
+      "added": 40,
+      "removed": 4
+    },
+    {
+      "path": "core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 67,
+      "removed": 0
+    }
+  ]
+}

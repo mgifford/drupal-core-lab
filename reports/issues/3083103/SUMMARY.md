@@ -1,5 +1,8 @@
 # #3083103: Programmatically associate error messages with inputs
 
+**Simplicity review (DRAFT, AI-assisted):** [SIMPLICITY.md](SIMPLICITY.md) — deterministic complexity profile and gates; [independent review](simplicity/review-agent.json); [review packet](simplicity/review-packet.md). Nothing was posted or pushed.
+
+
 **DRAFT — runtime comparison built and measured 2026-11-26; not reviewed by a person; no real NVDA/VoiceOver
 pass.** Nothing was posted to Drupal.org or GitLab. The four original patches are unchanged.
 

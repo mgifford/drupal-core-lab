@@ -1,0 +1,1024 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T13:22:09.182Z",
+  "generator": {
+    "name": "scripts/simplicity.mjs",
+    "version": "0.3.0",
+    "deterministic": true
+  },
+  "subject": {
+    "issue": {
+      "nid": "2942404",
+      "title": "System messages should be accessible",
+      "url": "https://www.drupal.org/project/drupal/issues/2942404",
+      "component": "markup",
+      "status": "Needs work",
+      "tags": [
+        "Accessibility",
+        "aria",
+        "Global2020",
+        "Bug Smash Initiative",
+        "Needs issue summary update",
+        "wcag131"
+      ],
+      "category": "Bug report"
+    },
+    "slug": "2942404-patch",
+    "variant": null,
+    "core": {
+      "base": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+      "head": null,
+      "ref": null
+    },
+    "patches": [
+      {
+        "path": "reports/issues/2942404/branches/2942404-consolidated-full-v2.patch",
+        "sha256": "a5cb02b0aa6012f385715ad8df68a565c1e3f02d36eea5c8d988e05ce69f58f9",
+        "files": 14
+      }
+    ],
+    "reproduce": [
+      "node scripts/simplicity.mjs profile --patch=reports/issues/2942404/branches/2942404-consolidated-full-v2.patch --issue=2942404 --base-commit=0387fb948f786bc344a5cc54aa0d98b8f552e378 --write"
+    ],
+    "base_available": true,
+    "components": [
+      "core/misc",
+      "modules/system",
+      "profiles/demo_umami",
+      "themes/default_admin",
+      "themes/starterkit_theme"
+    ]
+  },
+  "baseline": {
+    "tested": null,
+    "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "source": "core 0387fb948f78"
+  },
+  "candidate": {
+    "tested": null,
+    "commit": null,
+    "source": "patch applied in memory"
+  },
+  "metrics": {
+    "lines": {
+      "production": {
+        "added": 184,
+        "removed": 10,
+        "files": 5,
+        "byType": {
+          "js": {
+            "added": 160,
+            "removed": 6,
+            "files": 1
+          },
+          "twig": {
+            "added": 24,
+            "removed": 4,
+            "files": 4
+          }
+        }
+      },
+      "tests": {
+        "added": 231,
+        "removed": 6,
+        "files": 9
+      },
+      "docs": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "config": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "assets": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "generated": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      }
+    },
+    "files": {
+      "production": 5,
+      "tests": 9,
+      "config": 0,
+      "assets": 0,
+      "docs": 0,
+      "changed": 14
+    },
+    "symbols": {
+      "functions_added": 3,
+      "methods_added": 0,
+      "classes_added": 0,
+      "interfaces_added": 0,
+      "traits_added": 0,
+      "enums_added": 0,
+      "public_methods_added": 0,
+      "hooks_added": 0,
+      "services_added": 0,
+      "routes_added": 0,
+      "libraries_added": 0,
+      "js_behaviours_added": 0,
+      "behaviours_added": 0,
+      "properties_added": 0,
+      "render_properties_added": 0,
+      "template_variables_added": 0,
+      "twig_macros_added": 0,
+      "symbols_removed": 0
+    },
+    "complexity": {
+      "added": [
+        {
+          "file": "core/misc/message.js",
+          "name": "addLandmark",
+          "className": null,
+          "kind": "arrow",
+          "type": "js",
+          "lines": 26,
+          "cyclomatic": 4,
+          "cognitive": 3,
+          "nesting": 0,
+          "publicApi": false
+        },
+        {
+          "file": "core/misc/message.js",
+          "name": "removeLandmark",
+          "className": null,
+          "kind": "arrow",
+          "type": "js",
+          "lines": 27,
+          "cyclomatic": 5,
+          "cognitive": 4,
+          "nesting": 0,
+          "publicApi": false
+        },
+        {
+          "file": "core/misc/message.js",
+          "name": "updateLandmark",
+          "className": null,
+          "kind": "arrow",
+          "type": "js",
+          "lines": 22,
+          "cyclomatic": 4,
+          "cognitive": 4,
+          "nesting": 0,
+          "publicApi": false
+        }
+      ],
+      "changed": [
+        {
+          "file": "core/misc/message.js",
+          "name": "constructor",
+          "className": null,
+          "kind": "method",
+          "type": "js",
+          "lines": 10,
+          "cyclomatic": 2,
+          "cognitive": 2,
+          "nesting": 0,
+          "baseline": {
+            "cyclomatic": 2,
+            "cognitive": 2,
+            "nesting": 0,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "else",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 3
+          }
+        },
+        {
+          "file": "core/misc/message.js",
+          "name": "add",
+          "className": null,
+          "kind": "method",
+          "type": "js",
+          "lines": 34,
+          "cyclomatic": 5,
+          "cognitive": 4,
+          "nesting": 0,
+          "baseline": {
+            "cyclomatic": 5,
+            "cognitive": 4,
+            "nesting": 0,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 1
+          }
+        },
+        {
+          "file": "core/misc/message.js",
+          "name": "remove",
+          "className": null,
+          "kind": "method",
+          "type": "js",
+          "lines": 5,
+          "cyclomatic": 1,
+          "cognitive": 0,
+          "nesting": 0,
+          "baseline": {
+            "cyclomatic": 1,
+            "cognitive": 0,
+            "nesting": 0,
+            "decisions": []
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 2
+          }
+        },
+        {
+          "file": "core/misc/message.js",
+          "name": "clear",
+          "className": null,
+          "kind": "method",
+          "type": "js",
+          "lines": 8,
+          "cyclomatic": 1,
+          "cognitive": 0,
+          "nesting": 0,
+          "baseline": {
+            "cyclomatic": 1,
+            "cognitive": 0,
+            "nesting": 0,
+            "decisions": []
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 1
+          }
+        }
+      ],
+      "totals": {
+        "addedCyclomatic": 13,
+        "addedCognitive": 11,
+        "changedCyclomaticDelta": 0,
+        "changedCognitiveDelta": 0,
+        "maxNesting": 0
+      },
+      "approximate": true
+    },
+    "dependencies": {
+      "composer": [],
+      "npm": [],
+      "libraries": [],
+      "module_dependencies": [],
+      "imports": []
+    },
+    "contracts": {
+      "render_properties": [],
+      "template_variables": [],
+      "twig_macros": []
+    },
+    "state": {
+      "properties": [],
+      "mechanisms": [
+        {
+          "kind": "dom-query",
+          "selector": "[data-drupal-message-id]",
+          "match": ".querySelectorAll('[data-drupal-message-id]'",
+          "symbol": "clear",
+          "file": "core/misc/message.js"
+        },
+        {
+          "kind": "dom-query",
+          "selector": "[data-drupal-message-id], .messages",
+          "match": ".querySelectorAll('[data-drupal-message-id], .messages'",
+          "symbol": null,
+          "file": "core/misc/message.js",
+          "source": "added-lines"
+        },
+        {
+          "kind": "weakmap",
+          "match": "WeakMap",
+          "symbol": null,
+          "file": "core/misc/message.js",
+          "source": "added-lines"
+        },
+        {
+          "kind": "weakset",
+          "match": "WeakSet",
+          "symbol": null,
+          "file": "core/misc/message.js",
+          "source": "added-lines"
+        }
+      ],
+      "architecture": [
+        {
+          "kind": "weakmap",
+          "match": "WeakMap",
+          "symbol": null,
+          "file": "core/misc/message.js",
+          "source": "added-lines"
+        },
+        {
+          "kind": "weakset",
+          "match": "WeakSet",
+          "symbol": null,
+          "file": "core/misc/message.js",
+          "source": "added-lines"
+        }
+      ],
+      "removed_properties": []
+    },
+    "traversal": {
+      "recursive_functions": [],
+      "dom_queries": {
+        "total": 2,
+        "repeated_selectors": [],
+        "samples": [
+          {
+            "kind": "dom-query",
+            "selector": "[data-drupal-message-id]",
+            "match": ".querySelectorAll('[data-drupal-message-id]'",
+            "symbol": "clear",
+            "file": "core/misc/message.js"
+          },
+          {
+            "kind": "dom-query",
+            "selector": "[data-drupal-message-id], .messages",
+            "match": ".querySelectorAll('[data-drupal-message-id], .messages'",
+            "symbol": null,
+            "file": "core/misc/message.js",
+            "source": "added-lines"
+          }
+        ]
+      }
+    },
+    "duplication": {
+      "internal": [],
+      "existing_symbols": [],
+      "repeated_selectors": []
+    },
+    "assets": {
+      "beforeBytes": 8424,
+      "afterBytes": 13293,
+      "known": true,
+      "deltaBytes": 4869,
+      "percent": 57.8,
+      "files": [
+        {
+          "path": "core/misc/message.js",
+          "type": "js",
+          "beforeBytes": 8424,
+          "afterBytes": 13293,
+          "deltaBytes": 4869,
+          "optimized": {
+            "state": "not-measured",
+            "reason": "aggregation depends on site configuration"
+          }
+        }
+      ],
+      "file_count": 1
+    },
+    "resource": {
+      "measured": false,
+      "reason": "no resources/*.json; the issue has a prose RESOURCE.md (linked below)"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "change": "arrow addLandmark",
+      "file": "core/misc/message.js",
+      "symbol": "addLandmark",
+      "className": null,
+      "lines": 26,
+      "category": "speculative-functionality",
+      "purpose": "Add a landmark to a JavaScript-created default message container",
+      "evidence": "Only new tests; issue proposes Twig markup (review-packet.md:47,68)",
+      "necessary": false,
+      "mapped": true,
+      "notes": "Essential only if the lab's additional JS-container goal is accepted; EXPLAINER.md:38.",
+      "publicApi": false,
+      "status": "added"
+    },
+    {
+      "id": "R02",
+      "change": "arrow removeLandmark",
+      "file": "core/misc/message.js",
+      "symbol": "removeLandmark",
+      "className": null,
+      "lines": 27,
+      "category": "speculative-functionality",
+      "purpose": "Remove the landmark when a JS-owned container empties",
+      "evidence": "Only JsMessageTest::testLandmarkLifecycle (new)",
+      "necessary": false,
+      "mapped": true,
+      "notes": "Empty-container removal is not in the issue; drives the ownership/detection complexity.",
+      "publicApi": false,
+      "status": "added"
+    },
+    {
+      "id": "R03",
+      "change": "arrow updateLandmark",
+      "file": "core/misc/message.js",
+      "symbol": "updateLandmark",
+      "className": null,
+      "lines": 22,
+      "category": "speculative-functionality",
+      "purpose": "Dispatch landmark updates from add/remove/clear",
+      "evidence": "Only new lifecycle tests",
+      "necessary": false,
+      "mapped": true,
+      "notes": "Required by R01/R02 only.",
+      "publicApi": false,
+      "status": "added"
+    },
+    {
+      "id": "R04",
+      "change": "markup core/modules/system/templates/status-messages.html.twig",
+      "file": "core/modules/system/templates/status-messages.html.twig",
+      "symbol": "status-messages.html.twig",
+      "className": null,
+      "lines": 7,
+      "category": "essential-functionality",
+      "purpose": "One region named System messages around the system-template groups",
+      "evidence": "MessageLandmarkTest::testConsolidatedLandmark patch:587-591; BigPipeMessagesTest patch:252-253",
+      "necessary": true,
+      "mapped": true,
+      "notes": "Directly implements the issue's AFTER structure.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R05",
+      "change": "markup core/profiles/demo_umami/themes/umami/templates/components/messages/status-messages.html.twig",
+      "file": "core/profiles/demo_umami/themes/umami/templates/components/messages/status-messages.html.twig",
+      "symbol": "status-messages.html.twig",
+      "className": null,
+      "lines": 7,
+      "category": "essential-functionality",
+      "purpose": "Same region for the Umami profile theme",
+      "evidence": "Supported shipped theme; no automated test renders Umami messages",
+      "necessary": true,
+      "mapped": true,
+      "notes": "Test gap; the recorded Twig-only Variant C omits this file.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R06",
+      "change": "markup core/themes/default_admin/templates/misc/status-messages.html.twig",
+      "file": "core/themes/default_admin/templates/misc/status-messages.html.twig",
+      "symbol": "status-messages.html.twig",
+      "className": null,
+      "lines": 7,
+      "category": "essential-functionality",
+      "purpose": "Same region for Default Admin",
+      "evidence": "playwright/2026-11-26T03-33-47-385Z-chromium-light-1280x900/SUMMARY.md (8 scenarios)",
+      "necessary": true,
+      "mapped": true,
+      "notes": "Browser evidence only; no PHPUnit for this theme.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R07",
+      "change": "markup core/themes/starterkit_theme/templates/misc/status-messages.html.twig",
+      "file": "core/themes/starterkit_theme/templates/misc/status-messages.html.twig",
+      "symbol": "status-messages.html.twig",
+      "className": null,
+      "lines": 7,
+      "category": "essential-functionality",
+      "purpose": "Same region for starterkit_theme",
+      "evidence": "Shipped base theme; no direct test",
+      "necessary": true,
+      "mapped": true,
+      "notes": "Test gap; same pattern as system template.",
+      "publicApi": false,
+      "status": "changed"
+    }
+  ],
+  "abstractions": [
+    {
+      "kind": "js-function",
+      "name": "addLandmark",
+      "file": "core/misc/message.js",
+      "lines": 26,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "js-function",
+      "name": "removeLandmark",
+      "file": "core/misc/message.js",
+      "lines": 27,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "js-function",
+      "name": "updateLandmark",
+      "file": "core/misc/message.js",
+      "lines": 22,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "weakmap",
+      "name": "WeakMap",
+      "file": "core/misc/message.js",
+      "lines": 0,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "weakset",
+      "name": "WeakSet",
+      "file": "core/misc/message.js",
+      "lines": 0,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    }
+  ],
+  "reuse": [
+    {
+      "mechanism": "defaultWrapper()",
+      "existing": "Drupal.Message.defaultWrapper",
+      "evidence": "core/misc/message.js:39-64, reused by patch:160-176",
+      "confirmed": true
+    },
+    {
+      "mechanism": "messageInternalWrapper()",
+      "existing": "Drupal.Message.messageInternalWrapper",
+      "evidence": "core/misc/message.js:224-229, extended by patch:218-222 with a BC default",
+      "confirmed": true
+    },
+    {
+      "mechanism": "data-drupal-messages container contract",
+      "existing": "core status-messages templates and defaultWrapper selector",
+      "evidence": "base Twig files:29/30/27/23; message.js:42-44",
+      "confirmed": true
+    },
+    {
+      "mechanism": "Drupal.theme.message live roles and Drupal.announce",
+      "existing": "message.js theme function and announce()",
+      "evidence": "core/misc/message.js:199-213,232-259",
+      "confirmed": true
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "A1",
+      "description": "Solve with an existing Core API instead of new JS state",
+      "mechanism": "existing-api",
+      "credible": false,
+      "why": "No Core API adds a conditional named landmark; Drupal.Message/Drupal.theme.message/Drupal.announce are the only relevant APIs and are already reused.",
+      "evidence": "core/misc/message.js:23-230"
+    },
+    {
+      "id": "A2",
+      "description": "Add the region only in the Twig templates (Variant C), including Umami and the BigPipe fixture",
+      "mechanism": "markup",
+      "credible": true,
+      "why": "Meets the issue's AFTER structure for server-rendered messages in 18 production lines and no JS; fails only the lab's additional JS-created-container goal. The recorded Variant C is incomplete (omits Umami and the BigPipe fixture).",
+      "evidence": "2942404-consolidated-region.patch; base Twig files system:29, default_admin:30, starterkit:27, umami:23"
+    },
+    {
+      "id": "A3",
+      "description": "Write the landmark from add() on the container the instance already holds",
+      "mechanism": "existing-function",
+      "credible": true,
+      "why": "add() has the container; no helper set or module-level state is required if removal is not attempted.",
+      "evidence": "2942404-consolidated-full-v2.patch:184"
+    },
+    {
+      "id": "A4",
+      "description": "Reuse the Twig render lifecycle and defaultWrapper() as the creation point",
+      "mechanism": "lifecycle",
+      "credible": true,
+      "why": "Server containers are rendered by Twig; JS containers are created in defaultWrapper(). No observer or new behaviour is needed.",
+      "evidence": "core/misc/message.js:39-64"
+    },
+    {
+      "id": "A5",
+      "description": "Replace the WeakSet with an instance property",
+      "mechanism": "state-removal",
+      "credible": true,
+      "why": "Only the constructor writes it and only updateLandmark() reads it; no test distinguishes.",
+      "evidence": "patch:28,126-138,149"
+    },
+    {
+      "id": "A6",
+      "description": "Replace the WeakMap with an element property or the constant",
+      "mechanism": "state-removal",
+      "credible": true,
+      "why": "The ownership fact is already in data-drupal-message-landmark; the stored label matters only for testLandmarkNameChange.",
+      "evidence": "patch:14,35,103-116,212-216"
+    },
+    {
+      "id": "A7",
+      "description": "Use [data-drupal-message-id] as the only message check",
+      "mechanism": "traversal-removal",
+      "credible": true,
+      "why": "Every JS message carries the id; server groups on a region-bearing container have no JS ownership record, so removeLandmark() is already a no-op there. testMessageDetection passes with id-only.",
+      "evidence": "patch:46-66,460-479"
+    },
+    {
+      "id": "A8",
+      "description": "Drop the redundant :scope wrapper query and the add()-path hasMessages() traversal",
+      "mechanism": "traversal-removal",
+      "credible": true,
+      "why": "firstElementChild covers every core template's .messages__wrapper; add() just appended a message.",
+      "evidence": "patch:166-171,184; base default_admin:30-31 and umami:23-24"
+    },
+    {
+      "id": "A9",
+      "description": "Reduce scope to the Twig region and defer the JS-created-container case",
+      "mechanism": "scope-reduction",
+      "credible": true,
+      "why": "The issue's proposed resolution is Twig-only; the JS gap is introduced by the lab's explainer, not the issue.",
+      "evidence": "review-packet.md:47,68; EXPLAINER.md:13-19; 2942404-11.patch"
+    }
+  ],
+  "subtractive": {
+    "baseline_tests": [
+      "core/tests/Drupal/FunctionalJavascriptTests/Core/MessageLandmarkTest.php",
+      "core/tests/Drupal/FunctionalJavascriptTests/Core/JsMessageTest.php",
+      "core/tests/Drupal/FunctionalJavascriptTests/Ajax/MessageCommandTest.php",
+      "core/modules/big_pipe/tests/src/FunctionalJavascript/BigPipeMessagesTest.php",
+      "core/modules/big_pipe/tests/src/Functional/BigPipeTest.php"
+    ],
+    "candidates": [
+      "R01",
+      "R02",
+      "R03",
+      "WeakSet",
+      "WeakMap",
+      "isMessage/.messages detection",
+      ":scope wrapper query",
+      "R05-R08"
+    ],
+    "attempts": [
+      {
+        "candidate": "R01-R03 + WeakSet/WeakMap",
+        "change": "Remove the JS lifecycle, both collections, the test-theme hunk and the new lifecycle tests; keep the Twig region and server assertions",
+        "tests": "the five suites above",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: JsMessageTest lifecycle methods and MessageCommandTest region additions fail; MessageLandmarkTest server assertions, BigPipeMessagesTest and BigPipeTest pass. Not a weakening of issue coverage if the JS goal is deferred."
+      },
+      {
+        "candidate": "WeakSet",
+        "change": "Replace defaultInstances with an instance property",
+        "tests": "JsMessageTest, MessageLandmarkTest, MessageCommandTest, BigPipeMessagesTest",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: no test fails; the WeakSet is bookkeeping, not lifecycle state."
+      },
+      {
+        "candidate": "WeakMap",
+        "change": "Store the assigned label on the element (or compare the constant) and drop the module-level map",
+        "tests": "JsMessageTest, MessageLandmarkTest",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: only testLandmarkNameChange fails; that test is the sole evidence for the WeakMap."
+      },
+      {
+        "candidate": "isMessage/.messages detection",
+        "change": "Use container.querySelector('[data-drupal-message-id]')",
+        "tests": "JsMessageTest, MessageLandmarkTest",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: no test fails, including testMessageDetection; the .messages branch is only needed for a no-region server container that no core test constructs."
+      },
+      {
+        "candidate": ":scope wrapper query",
+        "change": "Delete the :scope > .messages__wrapper branch and rely on firstElementChild",
+        "tests": "the five suites",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: no test fails; every core .messages__wrapper is the first child."
+      },
+      {
+        "candidate": "R05-R08",
+        "change": "Remove the Twig region",
+        "tests": "MessageLandmarkTest, BigPipeMessagesTest, BigPipeTest",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: server-region assertions and the BigPipe fixture fail; this is the demonstrated requirement and must stay."
+      }
+    ]
+  },
+  "review": {
+    "status": "done",
+    "reviewer": "independent reviewer (subagent review-2942404; AI-assisted, read-only)",
+    "at": "2026-12-01",
+    "findings": [
+      {
+        "title": "JS landmark lifecycle is not required by the demonstrated issue",
+        "severity": "warning",
+        "evidence": "review-packet.md:39-76; 2942404-11.patch has no message.js hunk; EXPLAINER.md:13-19",
+        "status": "open"
+      },
+      {
+        "title": "defaultInstances WeakSet is redundant with an instance property",
+        "severity": "warning",
+        "evidence": "2942404-consolidated-full-v2.patch:28,126-138,149; docs/simplicity/04-subtractive-testing.md:120-122",
+        "status": "open"
+      },
+      {
+        "title": "landmarks WeakMap duplicates data-drupal-message-landmark; only testLandmarkNameChange requires it",
+        "severity": "warning",
+        "evidence": "patch:14,35,103-116,212-216; JsMessageTest::testLandmarkNameChange patch:509-523",
+        "status": "open"
+      },
+      {
+        "title": "isMessage/hasMessages content detection is untested and over-built",
+        "severity": "warning",
+        "evidence": "patch:46-66,296; testMessageDetection patch:460-479; EXPLAINER.md:159-161",
+        "status": "open"
+      },
+      {
+        "title": "defaultWrapper containment change is a behaviour change beyond the issue",
+        "severity": "warning",
+        "evidence": "patch:160-176 vs base message.js:61-63; MessageLandmarkTest patch:593-599",
+        "status": "open"
+      },
+      {
+        "title": "Redundant DOM queries on the message hot path",
+        "severity": "info",
+        "evidence": "patch:166-171,184,133-138",
+        "status": "open"
+      },
+      {
+        "title": "Performance budget YAML changes are a consequence of JS growth",
+        "severity": "info",
+        "evidence": "patch:307,319,356; core/core.libraries.yml:236,482",
+        "status": "open"
+      },
+      {
+        "title": "Original contentinfo defect no longer reproduces; issue summary is stale",
+        "severity": "info",
+        "evidence": "SUMMARY.md:11; playwright/2026-11-26T03-33-47-385Z-chromium-light-1280x900/SUMMARY.md",
+        "status": "open"
+      }
+    ],
+    "simplest_alternative": "A Twig-only region on the four shipped status-messages templates plus the BigPipe fixture meets the issue's demonstrated requirement; the 160-line Drupal.Message lifecycle is a separate enhancement and, if retained, needs only a first-add attribute write rather than WeakSet/WeakMap state.",
+    "verdict": "simpler-viable"
+  },
+  "gates": {
+    "summary": {
+      "total": 5,
+      "info": 1,
+      "warning": 4,
+      "review_required": true,
+      "not_a_verdict": true
+    },
+    "items": [
+      {
+        "id": "new-js-implementation",
+        "severity": "warning",
+        "title": "A large JavaScript implementation is added",
+        "detail": "160 added JavaScript line(s) and 3 new JavaScript function(s)/helper(s). Check whether existing markup, an existing Core API or a smaller behaviour solves the demonstrated problem, and whether the lifecycle and state are necessary.",
+        "trigger": "js production additions >= 80 AND new js functions/arrows/methods >= 2",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "asset-size-increase",
+        "severity": "warning",
+        "title": "Changed assets grow substantially",
+        "detail": "Raw asset bytes +4869 (57.8%) across 1 file(s). Check whether the same result is possible without the growth, and whether an optimized size was measured.",
+        "trigger": "known raw asset delta >= 10 KiB OR >= 25%",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "optimized-asset-unmeasured",
+        "severity": "info",
+        "title": "Optimized asset size was not measured",
+        "detail": "Raw bytes are known, but the shipped/aggregated size is not. Measure it with the existing resource or CSS tooling before quoting a performance effect.",
+        "trigger": "no changed asset has a measured optimized size",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "unrelated-components",
+        "severity": "warning",
+        "title": "Several components change together",
+        "detail": "Production changes touch 5 components: core/misc, modules/system, profiles/demo_umami, themes/default_admin, themes/starterkit_theme. Check that each is required by the demonstrated problem and not unrelated cleanup.",
+        "trigger": "production changes touch >= 3 top-level components",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "new-state-mechanism",
+        "severity": "warning",
+        "title": "The change introduces an architectural mechanism",
+        "detail": "2 occurrence(s): weakmap, weakset. These are not inherently wrong; explain why the simpler existing mechanism is insufficient.",
+        "trigger": "a new event listener, mutation observer, WeakMap/WeakSet, cache or static state appears in added or changed code",
+        "review_required": true,
+        "not_a_verdict": true
+      }
+    ]
+  },
+  "evidence": {
+    "tests": [
+      {
+        "label": "playwright 2026-11-26T03-33-47-385Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T03-33-47-385Z-chromium-light-1280x900/results.json"
+      },
+      {
+        "label": "playwright 2026-11-25T23-27-54-093Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-25T23-27-54-093Z-chromium-light-1280x900/results.json"
+      },
+      {
+        "label": "playwright 2026-11-26T00-41-15-177Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T00-41-15-177Z-chromium-light-1280x900/results.json"
+      },
+      {
+        "label": "playwright 2026-11-26T00-26-06-562Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T00-26-06-562Z-chromium-light-1280x900/results.json"
+      }
+    ],
+    "lint": [
+      {
+        "label": "lint 2026-11-26-2942404-final-after",
+        "path": "lint/2026-11-26-2942404-final-after.md"
+      },
+      {
+        "label": "lint 2026-11-26-2942404-consolidated-after",
+        "path": "lint/2026-11-26-2942404-consolidated-after.md"
+      },
+      {
+        "label": "lint 2026-11-19-2942404-latest-after",
+        "path": "lint/2026-11-19-2942404-latest-after.md"
+      }
+    ],
+    "resources": [],
+    "links": [
+      {
+        "label": "EVIDENCE",
+        "path": "EVIDENCE.md"
+      },
+      {
+        "label": "COVERAGE",
+        "path": "COVERAGE.md"
+      },
+      {
+        "label": "RESOURCE",
+        "path": "RESOURCE.md"
+      }
+    ]
+  },
+  "unknowns": [
+    "Complexity is an approximation from masked source: not a PHPStan, PHPCS or SonarQube result.",
+    "Optimized asset sizes were not measured for every changed asset.",
+    "Requirements mapping, alternatives and review decisions are filled by a reviewer, not inferred here."
+  ],
+  "limitations": [
+    "No score is calculated: metrics are compared, not combined.",
+    "A passing gate is not approval; a warning is not rejection.",
+    "No code is removed, no branch is pushed and no upstream review is posted by this tool."
+  ],
+  "problems": [],
+  "files": [
+    {
+      "path": "core/misc/message.js",
+      "role": "production",
+      "type": "js",
+      "added": 160,
+      "removed": 6
+    },
+    {
+      "path": "core/modules/big_pipe/tests/modules/big_pipe_test/src/BigPipePlaceholderTestCases.php",
+      "role": "test",
+      "type": "php",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "core/modules/big_pipe/tests/src/FunctionalJavascript/BigPipeMessagesTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/system/templates/status-messages.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 6,
+      "removed": 1
+    },
+    {
+      "path": "core/modules/system/tests/themes/test_messages/templates/status-messages.html.twig",
+      "role": "test",
+      "type": "twig",
+      "added": 4,
+      "removed": 1
+    },
+    {
+      "path": "core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiFrontAndRecipePagesAuthenticated.yml",
+      "role": "test",
+      "type": "yaml",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/profiles/demo_umami/tests/src/FunctionalJavascript/OpenTelemetryPerformanceTestAssertions/administratorNodePage.yml",
+      "role": "test",
+      "type": "yaml",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/profiles/demo_umami/themes/umami/templates/components/messages/status-messages.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 6,
+      "removed": 1
+    },
+    {
+      "path": "core/profiles/standard/tests/src/FunctionalJavascript/StandardPerformanceTestAssertions/testAdmin.yml",
+      "role": "test",
+      "type": "yaml",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/tests/Drupal/FunctionalJavascriptTests/Ajax/MessageCommandTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 7,
+      "removed": 0
+    },
+    {
+      "path": "core/tests/Drupal/FunctionalJavascriptTests/Core/JsMessageTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 144,
+      "removed": 0
+    },
+    {
+      "path": "core/tests/Drupal/FunctionalJavascriptTests/Core/MessageLandmarkTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 69,
+      "removed": 0
+    },
+    {
+      "path": "core/themes/default_admin/templates/misc/status-messages.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 6,
+      "removed": 1
+    },
+    {
+      "path": "core/themes/starterkit_theme/templates/misc/status-messages.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 6,
+      "removed": 1
+    }
+  ]
+}

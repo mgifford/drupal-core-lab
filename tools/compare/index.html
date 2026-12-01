@@ -285,6 +285,7 @@
       <button type="button" role="tab" id="tab-axe" aria-controls="p-axe" data-tab="axe" data-needs="live">Accessibility <span class="chip" id="bd-axe"></span></button>
       <button type="button" role="tab" id="tab-lh" aria-controls="p-lh" data-tab="lh" data-needs="live">Lighthouse <span class="chip" id="bd-lh"></span></button>
       <button type="button" role="tab" id="tab-resources" aria-controls="p-resources" data-tab="resources" data-needs="live">Resources <span class="chip" id="bd-resources"></span></button>
+      <button type="button" role="tab" id="tab-simplicity" aria-controls="p-simplicity" data-tab="simplicity" data-needs="live">Simplicity <span class="chip" id="bd-simplicity"></span></button>
       <button type="button" role="tab" id="tab-env" aria-controls="p-env" data-tab="env" data-needs="live">Environment <span class="chip" id="bd-env"></span></button>
       <button type="button" role="tab" id="tab-exec" aria-controls="p-exec" data-tab="exec" hidden>Execution <span class="chip" id="bd-exec"></span></button>
     </div>
@@ -332,6 +333,15 @@
       <div id="resourcescommands"></div>
       <table class="checks" id="resourcestable" hidden><thead><tr><th>Version</th><th>Median response</th><th>Slowest</th><th>PHP peak</th><th>Web peak</th><th>Web above idle</th><th>DB peak</th><th>Peak CPU web / DB</th><th>Failures</th></tr></thead><tbody></tbody></table>
       <p id="resourcesmeta" class="note"></p>
+    </div>
+    <div role="tabpanel" id="p-simplicity" aria-labelledby="tab-simplicity" tabindex="0" data-needs="live" hidden>
+      <h2 class="panel-heading"><span>Simplicity profile</span><button type="button" id="simplicityrefresh">Refresh</button></h2>
+      <p class="note">Deterministic review triggers from the recorded patch stack, not a quality score and not a pass or fail. A warning asks for a review; it does not reject the change. Reuse the existing test and resource evidence; this panel does not run either.</p>
+      <p id="simplicitystatus" class="verdict warn" role="status" aria-live="polite"></p>
+      <table class="checks" id="simplicitytable" hidden><caption class="note" style="text-align:left">Separate comparisons; no combined score</caption><tbody></tbody></table>
+      <h3>Review gates</h3>
+      <ul id="simplicitygates"></ul>
+      <p id="simplicitymeta" class="note"></p>
     </div>
     <div role="tabpanel" id="p-env" aria-labelledby="tab-env" tabindex="0" data-needs="live" hidden>
       <h2>Rendered themes</h2>
@@ -525,13 +535,13 @@ function setVariant(slug) { resetThemeEvidence(); v = variants.find((x) => x.slu
   if (v.issue) { iss.hidden = false; iss.textContent = `(#${v.issue})`; iss.href = `https://www.drupal.org/project/drupal/issues/${v.issue}`; iss.title = `Open Drupal issue #${v.issue} in a new window`; iss.setAttribute('aria-label', `Open Drupal issue ${v.issue} in a new window`); F.after.title = `${afterLabel} (#${v.issue})`; }
   else { iss.hidden = true; iss.textContent = ''; iss.removeAttribute('href'); }
   const start = (v.demo && v.demo.start) || v.pages[0] || '/'; $('goto').value = start;
-  document.querySelector('input[name="width"][value="half"]').checked = true; applyWidth(); renderComparisonPeers(); if (!STATIC) loadResources(); loadExecution(v); }
+  document.querySelector('input[name="width"][value="half"]').checked = true; applyWidth(); renderComparisonPeers(); if (!STATIC) { loadResources(); loadSimplicity(); } loadExecution(v); }
 async function chooseVariant(slug) {
   if (slug === v.slug) return;
   if (!STATIC && !availability[slug]) { status(`Not built. Run: node tools/compare/setup.mjs ${slug}`); return; }
   $('variant').value = slug;
   if (STATIC) { setVariant(slug); fillStaticPanel(); return; }
-  await post({ slug }); setVariant(slug); loadBoth($('goto').value);
+  await post({ slug }); setVariant(slug); loadBoth($('goto').value); loadSimplicity();
 }
 function renderComparisonPeers() {
   const nav = $('comparisonPeers'); nav.textContent = '';
@@ -1183,6 +1193,65 @@ async function loadResources() {
   } catch (error) { S.className = 'verdict bad'; S.textContent = 'Could not read resource results: ' + error.message; }
 }
 $('resourcesrefresh').addEventListener('click', loadResources);
+
+// ---- Simplicity profile (deterministic review triggers, never a score) ----
+function simplicityNumber(value, suffix = '') { return value == null ? 'not measured' : `${value}${suffix}`; }
+async function loadSimplicity() {
+  if (STATIC || !v) return;
+  const S = $('simplicitystatus'), table = $('simplicitytable'), body = table.querySelector('tbody');
+  const gates = $('simplicitygates'), meta = $('simplicitymeta'), chip = $('bd-simplicity');
+  gates.textContent = '';
+  try {
+    const result = await (await fetch(`api/simplicity?slug=${encodeURIComponent(v.slug)}`)).json();
+    if (!result.found) {
+      table.hidden = true; chip.textContent = ''; meta.textContent = '';
+      S.className = 'verdict warn'; S.textContent = `${result.reason} Generate it with: ${result.command}`;
+      return;
+    }
+    const m = result.metrics, c = m.complexity || {};
+    const publicApi = (m.symbols.public_methods_added || 0) + (m.symbols.services_added || 0) + (m.symbols.routes_added || 0)
+      + (m.symbols.hooks_added || 0) + (m.symbols.js_behaviours_added || 0) + (m.symbols.render_properties_added || 0) + (m.symbols.template_variables_added || 0);
+    const rows = [
+      ['Production lines', `${m.production.added ?? 0} added, ${m.production.removed ?? 0} removed`],
+      ['Test lines', `${m.tests.added ?? 0} added, ${m.tests.removed ?? 0} removed`],
+      ['Production files', String(m.files.production ?? 0)],
+      ['New public API items', String(publicApi)],
+      ['Cognitive complexity (approx.)', `${c.addedCognitive ?? 0} added, ${c.changedCognitiveDelta >= 0 ? '+' : ''}${c.changedCognitiveDelta ?? 0} changed`],
+      ['Raw asset change', m.assets.deltaBytes == null ? 'not measured' : `${m.assets.deltaBytes > 0 ? '+' : ''}${m.assets.deltaBytes} B (${m.assets.percent == null ? '?' : `${m.assets.percent}%`})`],
+      ['Requirements mapped', `${result.requirements.mapped} of ${result.requirements.total}`],
+      ['Review', result.review.status || 'not-run'],
+      ['Review verdict', result.review.verdict || 'not recorded'],
+    ];
+    body.textContent = '';
+    for (const [label, value] of rows) {
+      const tr = document.createElement('tr'); const th = document.createElement('th'); th.scope = 'row'; th.textContent = label;
+      const td = document.createElement('td'); td.textContent = value; tr.append(th, td); body.append(tr);
+    }
+    table.hidden = false;
+    const warnings = Number.isFinite(result.gate_warnings) ? result.gate_warnings : result.gates.filter((g) => g.severity === 'warning').length;
+    const total = Number.isFinite(result.gate_total) ? result.gate_total : result.gates.length;
+    chip.textContent = String(warnings);
+    chip.title = `${warnings} warning gate(s), ${total - warnings} info`;
+    S.className = warnings ? 'verdict warn' : 'verdict ok';
+    S.textContent = warnings
+      ? `${warnings} warning gate(s) and ${total - warnings} info. These are review triggers, not failures.`
+      : `No gate fired. That is not an approval: the requirements mapping and independent review still have to be completed.`;
+    for (const g of result.gates) {
+      const li = document.createElement('li'); const strong = document.createElement('strong'); strong.textContent = `${g.severity}: ${g.id}`;
+      li.append(strong, document.createTextNode(` — ${g.title} ${g.detail ? g.detail.slice(0, 400) : ''}`)); gates.append(li);
+    }
+    if (!result.gates.length) { const li = document.createElement('li'); li.textContent = 'No gate fired.'; gates.append(li); }
+    const root = (window.__repo || 'https://github.com/mgifford/drupal-core-lab').replace(/\/$/, '');
+    const report = result.report || `${v.reports || `reports/issues/${v.issue}`}/SIMPLICITY.md`;
+    const link = document.createElement('a'); link.href = `${root}/blob/main/${report}`; link.textContent = 'Open SIMPLICITY.md';
+    meta.textContent = `Base ${result.subject.base || 'not pinned'}; ${result.subject.base_available ? 'base files replayed' : 'patch-only (partial)'}; generated ${result.generated_at}. `;
+    if (result.review.simplest_alternative) meta.append(document.createTextNode(` Simplest alternative: ${result.review.simplest_alternative}`));
+    meta.append(link);
+  } catch (error) {
+    table.hidden = true; chip.textContent = ''; S.className = 'verdict bad'; S.textContent = 'Could not read the simplicity profile: ' + error.message;
+  }
+}
+$('simplicityrefresh').addEventListener('click', loadSimplicity);
 
 // ---- Lighthouse (optional background audits, run by the viewer server in its own Chrome) ----
 const lhLog = []; let lhPath = '', lhTimer, lhPoll;

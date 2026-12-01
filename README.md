@@ -53,6 +53,24 @@ The Lab records the exact revisions and patch stack being evaluated.
 
 This makes it possible to distinguish the effect of a proposed fix from unrelated changes in Drupal.
 
+### Review simplicity and maintainability
+
+A patch can fix the problem and still be more complex than the problem requires. The Lab can now produce a
+deterministic **simplicity profile** for a merge request or lab proposal: production and test lines, functions and
+classes introduced, approximate complexity, new public APIs, render contracts, state mechanisms, traversals,
+duplicated helpers, asset bytes and resource evidence. It maps each significant production change to a requirement,
+lists review gates, and assembles an independent review packet.
+
+```bash
+node scripts/simplicity.mjs profile <slug|nid> --write
+node scripts/simplicity.mjs packet <slug|nid> --write
+node scripts/simplicity.mjs subtract-plan <slug|nid> --write
+```
+
+The profile is evidence, not a score: warnings trigger a review, never an automatic rejection, and nothing is
+deleted, pushed or posted. See [docs/SIMPLICITY.md](docs/SIMPLICITY.md) and the reusable
+[review prompt](prompts/simplicity-review.md).
+
 ### Evaluate accessibility
 
 The Lab supports several complementary testing methods:

@@ -1,0 +1,362 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T13:28:29.914Z",
+  "generator": {
+    "name": "scripts/simplicity.mjs",
+    "version": "0.3.0",
+    "deterministic": true
+  },
+  "subject": {
+    "issue": {
+      "nid": "2942404",
+      "title": "System messages should be accessible",
+      "url": "https://www.drupal.org/project/drupal/issues/2942404",
+      "component": "markup",
+      "status": "Needs work",
+      "tags": [
+        "Accessibility",
+        "aria",
+        "Global2020",
+        "Bug Smash Initiative",
+        "Needs issue summary update",
+        "wcag131"
+      ],
+      "category": "Bug report"
+    },
+    "slug": "2942404-patch",
+    "variant": null,
+    "core": {
+      "base": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+      "head": null,
+      "ref": null
+    },
+    "patches": [
+      {
+        "path": "reports/issues/2942404/branches/2942404-consolidated-region.patch",
+        "sha256": "f086cc3df3d8a3e6b650d65cb2bfc256c13f17c4f409f27b13d4a8625285a40b",
+        "files": 3
+      }
+    ],
+    "reproduce": [
+      "node scripts/simplicity.mjs profile --patch=reports/issues/2942404/branches/2942404-consolidated-region.patch --issue=2942404 --base-commit=0387fb948f786bc344a5cc54aa0d98b8f552e378 --write"
+    ],
+    "base_available": true,
+    "components": [
+      "modules/system",
+      "themes/default_admin",
+      "themes/starterkit_theme"
+    ]
+  },
+  "baseline": {
+    "tested": null,
+    "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "source": "core 0387fb948f78"
+  },
+  "candidate": {
+    "tested": null,
+    "commit": null,
+    "source": "patch applied in memory"
+  },
+  "metrics": {
+    "lines": {
+      "production": {
+        "added": 18,
+        "removed": 3,
+        "files": 3,
+        "byType": {
+          "twig": {
+            "added": 18,
+            "removed": 3,
+            "files": 3
+          }
+        }
+      },
+      "tests": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "docs": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "config": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "assets": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "generated": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      }
+    },
+    "files": {
+      "production": 3,
+      "tests": 0,
+      "config": 0,
+      "assets": 0,
+      "docs": 0,
+      "changed": 3
+    },
+    "symbols": {
+      "functions_added": 0,
+      "methods_added": 0,
+      "classes_added": 0,
+      "interfaces_added": 0,
+      "traits_added": 0,
+      "enums_added": 0,
+      "public_methods_added": 0,
+      "hooks_added": 0,
+      "services_added": 0,
+      "routes_added": 0,
+      "libraries_added": 0,
+      "js_behaviours_added": 0,
+      "behaviours_added": 0,
+      "properties_added": 0,
+      "render_properties_added": 0,
+      "template_variables_added": 0,
+      "twig_macros_added": 0,
+      "symbols_removed": 0
+    },
+    "complexity": {
+      "added": [],
+      "changed": [],
+      "totals": {
+        "addedCyclomatic": 0,
+        "addedCognitive": 0,
+        "changedCyclomaticDelta": 0,
+        "changedCognitiveDelta": 0,
+        "maxNesting": 0
+      },
+      "approximate": true
+    },
+    "dependencies": {
+      "composer": [],
+      "npm": [],
+      "libraries": [],
+      "module_dependencies": [],
+      "imports": []
+    },
+    "contracts": {
+      "render_properties": [],
+      "template_variables": [],
+      "twig_macros": []
+    },
+    "state": {
+      "properties": [],
+      "mechanisms": [],
+      "architecture": [],
+      "removed_properties": []
+    },
+    "traversal": {
+      "recursive_functions": [],
+      "dom_queries": {
+        "total": 0,
+        "repeated_selectors": [],
+        "samples": []
+      }
+    },
+    "duplication": {
+      "internal": [],
+      "existing_symbols": [],
+      "repeated_selectors": []
+    },
+    "assets": {
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "known": false,
+      "deltaBytes": null,
+      "percent": null,
+      "files": [],
+      "file_count": 0
+    },
+    "resource": {
+      "measured": false,
+      "reason": "no resources/*.json; the issue has a prose RESOURCE.md (linked below)"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "change": "markup core/modules/system/templates/status-messages.html.twig",
+      "file": "core/modules/system/templates/status-messages.html.twig",
+      "symbol": "status-messages.html.twig",
+      "className": null,
+      "lines": 7,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R02",
+      "change": "markup core/themes/default_admin/templates/misc/status-messages.html.twig",
+      "file": "core/themes/default_admin/templates/misc/status-messages.html.twig",
+      "symbol": "status-messages.html.twig",
+      "className": null,
+      "lines": 7,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R03",
+      "change": "markup core/themes/starterkit_theme/templates/misc/status-messages.html.twig",
+      "file": "core/themes/starterkit_theme/templates/misc/status-messages.html.twig",
+      "symbol": "status-messages.html.twig",
+      "className": null,
+      "lines": 7,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    }
+  ],
+  "abstractions": [],
+  "reuse": [],
+  "alternatives": [],
+  "subtractive": {
+    "baseline_tests": [],
+    "candidates": [],
+    "attempts": []
+  },
+  "review": {
+    "status": "not-run",
+    "reviewer": null,
+    "at": null,
+    "findings": [],
+    "simplest_alternative": null,
+    "verdict": null
+  },
+  "gates": {
+    "summary": {
+      "total": 2,
+      "info": 0,
+      "warning": 2,
+      "review_required": true,
+      "not_a_verdict": true
+    },
+    "items": [
+      {
+        "id": "unrelated-components",
+        "severity": "warning",
+        "title": "Several components change together",
+        "detail": "Production changes touch 3 components: modules/system, themes/default_admin, themes/starterkit_theme. Check that each is required by the demonstrated problem and not unrelated cleanup.",
+        "trigger": "production changes touch >= 3 top-level components",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "requirements-unmapped",
+        "severity": "warning",
+        "title": "No production change is mapped to a requirement yet",
+        "detail": "3 significant production change(s) have no stated purpose. Complete the requirements table before accepting the implementation.",
+        "trigger": "every significant production change has mapped=false",
+        "review_required": true,
+        "not_a_verdict": true
+      }
+    ]
+  },
+  "evidence": {
+    "tests": [
+      {
+        "label": "playwright 2026-11-26T03-33-47-385Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T03-33-47-385Z-chromium-light-1280x900/results.json"
+      },
+      {
+        "label": "playwright 2026-11-25T23-27-54-093Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-25T23-27-54-093Z-chromium-light-1280x900/results.json"
+      },
+      {
+        "label": "playwright 2026-11-26T00-41-15-177Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T00-41-15-177Z-chromium-light-1280x900/results.json"
+      },
+      {
+        "label": "playwright 2026-11-26T00-26-06-562Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T00-26-06-562Z-chromium-light-1280x900/results.json"
+      }
+    ],
+    "lint": [
+      {
+        "label": "lint 2026-11-26-2942404-final-after",
+        "path": "lint/2026-11-26-2942404-final-after.md"
+      },
+      {
+        "label": "lint 2026-11-26-2942404-consolidated-after",
+        "path": "lint/2026-11-26-2942404-consolidated-after.md"
+      },
+      {
+        "label": "lint 2026-11-19-2942404-latest-after",
+        "path": "lint/2026-11-19-2942404-latest-after.md"
+      }
+    ],
+    "resources": [],
+    "links": [
+      {
+        "label": "EVIDENCE",
+        "path": "EVIDENCE.md"
+      },
+      {
+        "label": "COVERAGE",
+        "path": "COVERAGE.md"
+      },
+      {
+        "label": "RESOURCE",
+        "path": "RESOURCE.md"
+      }
+    ]
+  },
+  "unknowns": [
+    "Complexity is an approximation from masked source: not a PHPStan, PHPCS or SonarQube result.",
+    "Requirements mapping, alternatives and review decisions are filled by a reviewer, not inferred here."
+  ],
+  "limitations": [
+    "No score is calculated: metrics are compared, not combined.",
+    "A passing gate is not approval; a warning is not rejection.",
+    "No code is removed, no branch is pushed and no upstream review is posted by this tool."
+  ],
+  "problems": [],
+  "files": [
+    {
+      "path": "core/modules/system/templates/status-messages.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 6,
+      "removed": 1
+    },
+    {
+      "path": "core/themes/default_admin/templates/misc/status-messages.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 6,
+      "removed": 1
+    },
+    {
+      "path": "core/themes/starterkit_theme/templates/misc/status-messages.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 6,
+      "removed": 1
+    }
+  ]
+}

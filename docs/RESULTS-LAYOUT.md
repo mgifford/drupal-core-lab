@@ -11,6 +11,8 @@ One directory per issue: `reports/issues/<nid>/`.
 - `branches/*.patch` and `BRANCHES.md`: patches from the issue fork with source, tip, base, date; numbered `patch-N-*.patch` if stacked.
 - `EVIDENCE.md`: how it was validated, results with exact commits. DRAFT until a person has reviewed them. (`VALIDATION.md` is the old name; rename it.)
 - `STATUS.md`: the current status snapshot; `STATUS-<date>.md` is a dated snapshot kept for history. Related issues and review threads. Statuses go stale; re-check on drupal.org.
+- `SIMPLICITY.md` (`scripts/simplicity.mjs`, [SIMPLICITY.md](SIMPLICITY.md)): the readable simplicity profile for the issue's proposal — separate baseline/candidate metrics (never a combined score), significant abstractions, requirements mapping, alternatives, subtractive candidates, review gates, resource implications and unresolved risks. DRAFT until a person reviews it.
+- `simplicity/profile.json`: the machine-readable profile ([schema](../schemas/simplicity-profile.schema.json)); `simplicity/review-packet.md` for an independent reviewer; `simplicity/subtract-plan.md` for the optional simplification experiments. Named comparisons (for example `simplicity/mr-15692/`) keep their own `profile.json` and `SIMPLICITY.md`.
 - `playwright/`, `screenreader/`, `compare/`: generated, dated evidence. Each summary records the core commits.
   Run `node scripts/run-readmes.mjs <nid>` after new runs: it writes a `README.md` in each run folder (paired Before/After images, what each state means) and an index `playwright/README.md`; `--check` exits 1 if any is out of date.
 - `variants.json`: the issue's own variants (written by a pack import). Older issues keep theirs in `tools/compare/variants.json`; `tools/compare/lib.mjs` merges both.

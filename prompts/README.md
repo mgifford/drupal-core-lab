@@ -64,6 +64,16 @@ The prompt lists the **setup catalogue** (`tools/compare/blocks/`): the assistan
 
 If the validator reports errors or warnings, run it again with `--repair`: it prints a message (and copies it to your clipboard) to paste back into the same chat; `--recipe <folder>` (on `validate` and `import`) swaps in a recipe you trust for the assistant's own ([docs/ISSUE-PACK.md](../docs/ISSUE-PACK.md)). A pack is a draft until you have run it and confirmed it.
 
+## simplicity-review.md: the independent simplicity review
+
+A reusable prompt for a reviewer who did not implement the change. It takes the packet from
+`node scripts/simplicity.mjs packet <slug> --write` (issue requirements, current Core, diff, tests, related issues and
+complexity measurements) and requires the eight alternative questions, an architectural-mechanism justification, a
+named test for each functional change, a bounded subtractive plan and a review JSON. The reviewer returns the JSON;
+`node scripts/simplicity.mjs profile <slug> --review <file> --write` merges it. The reviewer does not edit the
+implementation, push, post or delete code. See [docs/SIMPLICITY.md](../docs/SIMPLICITY.md) and
+[docs/simplicity/06-review-stage.md](../docs/simplicity/06-review-stage.md).
+
 ## bug-feature.md: the rules for a bug summary in Gherkin
 
 The rules a model follows to rewrite `reports/issues/<nid>/BUG.feature` (one behaviour per scenario, each with its Before and After result and its

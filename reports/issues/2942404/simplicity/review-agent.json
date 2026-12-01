@@ -1,0 +1,58 @@
+{
+  "review": {
+    "status": "done",
+    "reviewer": "independent reviewer (subagent review-2942404; AI-assisted, read-only)",
+    "at": "2026-12-01",
+    "simplest_alternative": "A Twig-only region on the four shipped status-messages templates plus the BigPipe fixture meets the issue's demonstrated requirement; the 160-line Drupal.Message lifecycle is a separate enhancement and, if retained, needs only a first-add attribute write rather than WeakSet/WeakMap state.",
+    "verdict": "simpler-viable",
+    "findings": [
+      {"title": "JS landmark lifecycle is not required by the demonstrated issue", "severity": "warning", "evidence": "review-packet.md:39-76; 2942404-11.patch has no message.js hunk; EXPLAINER.md:13-19", "status": "open"},
+      {"title": "defaultInstances WeakSet is redundant with an instance property", "severity": "warning", "evidence": "2942404-consolidated-full-v2.patch:28,126-138,149; docs/simplicity/04-subtractive-testing.md:120-122", "status": "open"},
+      {"title": "landmarks WeakMap duplicates data-drupal-message-landmark; only testLandmarkNameChange requires it", "severity": "warning", "evidence": "patch:14,35,103-116,212-216; JsMessageTest::testLandmarkNameChange patch:509-523", "status": "open"},
+      {"title": "isMessage/hasMessages content detection is untested and over-built", "severity": "warning", "evidence": "patch:46-66,296; testMessageDetection patch:460-479; EXPLAINER.md:159-161", "status": "open"},
+      {"title": "defaultWrapper containment change is a behaviour change beyond the issue", "severity": "warning", "evidence": "patch:160-176 vs base message.js:61-63; MessageLandmarkTest patch:593-599", "status": "open"},
+      {"title": "Redundant DOM queries on the message hot path", "severity": "info", "evidence": "patch:166-171,184,133-138", "status": "open"},
+      {"title": "Performance budget YAML changes are a consequence of JS growth", "severity": "info", "evidence": "patch:307,319,356; core/core.libraries.yml:236,482", "status": "open"},
+      {"title": "Original contentinfo defect no longer reproduces; issue summary is stale", "severity": "info", "evidence": "SUMMARY.md:11; playwright/2026-11-26T03-33-47-385Z-chromium-light-1280x900/SUMMARY.md", "status": "open"}
+    ]
+  },
+  "requirements": [
+    {"id": "R01", "category": "speculative-functionality", "purpose": "Add a landmark to a JavaScript-created default message container", "necessary": false, "evidence": "Only new tests; issue proposes Twig markup (review-packet.md:47,68)", "notes": "Essential only if the lab's additional JS-container goal is accepted; EXPLAINER.md:38."},
+    {"id": "R02", "category": "speculative-functionality", "purpose": "Remove the landmark when a JS-owned container empties", "necessary": false, "evidence": "Only JsMessageTest::testLandmarkLifecycle (new)", "notes": "Empty-container removal is not in the issue; drives the ownership/detection complexity."},
+    {"id": "R03", "category": "speculative-functionality", "purpose": "Dispatch landmark updates from add/remove/clear", "necessary": false, "evidence": "Only new lifecycle tests", "notes": "Required by R01/R02 only."},
+    {"id": "R04", "category": "refactoring", "purpose": "None - profile artifact", "necessary": false, "evidence": "select() unchanged at base message.js:149-153; no hunk touches it", "notes": "The deterministic profile attributed the remove() hunk to select() before the scanner was corrected."},
+    {"id": "R05", "category": "essential-functionality", "purpose": "One region named System messages around the system-template groups", "necessary": true, "evidence": "MessageLandmarkTest::testConsolidatedLandmark patch:587-591; BigPipeMessagesTest patch:252-253", "notes": "Directly implements the issue's AFTER structure."},
+    {"id": "R06", "category": "essential-functionality", "purpose": "Same region for the Umami profile theme", "necessary": true, "evidence": "Supported shipped theme; no automated test renders Umami messages", "notes": "Test gap; the recorded Twig-only Variant C omits this file."},
+    {"id": "R07", "category": "essential-functionality", "purpose": "Same region for Default Admin", "necessary": true, "evidence": "playwright/2026-11-26T03-33-47-385Z-chromium-light-1280x900/SUMMARY.md (8 scenarios)", "notes": "Browser evidence only; no PHPUnit for this theme."},
+    {"id": "R08", "category": "essential-functionality", "purpose": "Same region for starterkit_theme", "necessary": true, "evidence": "Shipped base theme; no direct test", "notes": "Test gap; same pattern as system template."}
+  ],
+  "alternatives": [
+    {"id": "A1", "description": "Solve with an existing Core API instead of new JS state", "mechanism": "existing-api", "credible": false, "why": "No Core API adds a conditional named landmark; Drupal.Message/Drupal.theme.message/Drupal.announce are the only relevant APIs and are already reused.", "evidence": "core/misc/message.js:23-230"},
+    {"id": "A2", "description": "Add the region only in the Twig templates (Variant C), including Umami and the BigPipe fixture", "mechanism": "markup", "credible": true, "why": "Meets the issue's AFTER structure for server-rendered messages in 18 production lines and no JS; fails only the lab's additional JS-created-container goal. The recorded Variant C is incomplete (omits Umami and the BigPipe fixture).", "evidence": "2942404-consolidated-region.patch; base Twig files system:29, default_admin:30, starterkit:27, umami:23"},
+    {"id": "A3", "description": "Write the landmark from add() on the container the instance already holds", "mechanism": "existing-function", "credible": true, "why": "add() has the container; no helper set or module-level state is required if removal is not attempted.", "evidence": "2942404-consolidated-full-v2.patch:184"},
+    {"id": "A4", "description": "Reuse the Twig render lifecycle and defaultWrapper() as the creation point", "mechanism": "lifecycle", "credible": true, "why": "Server containers are rendered by Twig; JS containers are created in defaultWrapper(). No observer or new behaviour is needed.", "evidence": "core/misc/message.js:39-64"},
+    {"id": "A5", "description": "Replace the WeakSet with an instance property", "mechanism": "state-removal", "credible": true, "why": "Only the constructor writes it and only updateLandmark() reads it; no test distinguishes.", "evidence": "patch:28,126-138,149"},
+    {"id": "A6", "description": "Replace the WeakMap with an element property or the constant", "mechanism": "state-removal", "credible": true, "why": "The ownership fact is already in data-drupal-message-landmark; the stored label matters only for testLandmarkNameChange.", "evidence": "patch:14,35,103-116,212-216"},
+    {"id": "A7", "description": "Use [data-drupal-message-id] as the only message check", "mechanism": "traversal-removal", "credible": true, "why": "Every JS message carries the id; server groups on a region-bearing container have no JS ownership record, so removeLandmark() is already a no-op there. testMessageDetection passes with id-only.", "evidence": "patch:46-66,460-479"},
+    {"id": "A8", "description": "Drop the redundant :scope wrapper query and the add()-path hasMessages() traversal", "mechanism": "traversal-removal", "credible": true, "why": "firstElementChild covers every core template's .messages__wrapper; add() just appended a message.", "evidence": "patch:166-171,184; base default_admin:30-31 and umami:23-24"},
+    {"id": "A9", "description": "Reduce scope to the Twig region and defer the JS-created-container case", "mechanism": "scope-reduction", "credible": true, "why": "The issue's proposed resolution is Twig-only; the JS gap is introduced by the lab's explainer, not the issue.", "evidence": "review-packet.md:47,68; EXPLAINER.md:13-19; 2942404-11.patch"}
+  ],
+  "reuse": [
+    {"mechanism": "defaultWrapper()", "existing": "Drupal.Message.defaultWrapper", "evidence": "core/misc/message.js:39-64, reused by patch:160-176", "confirmed": true},
+    {"mechanism": "messageInternalWrapper()", "existing": "Drupal.Message.messageInternalWrapper", "evidence": "core/misc/message.js:224-229, extended by patch:218-222 with a BC default", "confirmed": true},
+    {"mechanism": "data-drupal-messages container contract", "existing": "core status-messages templates and defaultWrapper selector", "evidence": "base Twig files:29/30/27/23; message.js:42-44", "confirmed": true},
+    {"mechanism": "Drupal.theme.message live roles and Drupal.announce", "existing": "message.js theme function and announce()", "evidence": "core/misc/message.js:199-213,232-259", "confirmed": true}
+  ],
+  "subtractive": {
+    "baseline_tests": ["core/tests/Drupal/FunctionalJavascriptTests/Core/MessageLandmarkTest.php", "core/tests/Drupal/FunctionalJavascriptTests/Core/JsMessageTest.php", "core/tests/Drupal/FunctionalJavascriptTests/Ajax/MessageCommandTest.php", "core/modules/big_pipe/tests/src/FunctionalJavascript/BigPipeMessagesTest.php", "core/modules/big_pipe/tests/src/Functional/BigPipeTest.php"],
+    "candidates": ["R01", "R02", "R03", "WeakSet", "WeakMap", "isMessage/.messages detection", ":scope wrapper query", "R05-R08"],
+    "attempts": [
+      {"candidate": "R01-R03 + WeakSet/WeakMap", "change": "Remove the JS lifecycle, both collections, the test-theme hunk and the new lifecycle tests; keep the Twig region and server assertions", "tests": "the five suites above", "result": "not-run", "retained": null, "reason": "Expected: JsMessageTest lifecycle methods and MessageCommandTest region additions fail; MessageLandmarkTest server assertions, BigPipeMessagesTest and BigPipeTest pass. Not a weakening of issue coverage if the JS goal is deferred."},
+      {"candidate": "WeakSet", "change": "Replace defaultInstances with an instance property", "tests": "JsMessageTest, MessageLandmarkTest, MessageCommandTest, BigPipeMessagesTest", "result": "not-run", "retained": null, "reason": "Expected: no test fails; the WeakSet is bookkeeping, not lifecycle state."},
+      {"candidate": "WeakMap", "change": "Store the assigned label on the element (or compare the constant) and drop the module-level map", "tests": "JsMessageTest, MessageLandmarkTest", "result": "not-run", "retained": null, "reason": "Expected: only testLandmarkNameChange fails; that test is the sole evidence for the WeakMap."},
+      {"candidate": "isMessage/.messages detection", "change": "Use container.querySelector('[data-drupal-message-id]')", "tests": "JsMessageTest, MessageLandmarkTest", "result": "not-run", "retained": null, "reason": "Expected: no test fails, including testMessageDetection; the .messages branch is only needed for a no-region server container that no core test constructs."},
+      {"candidate": ":scope wrapper query", "change": "Delete the :scope > .messages__wrapper branch and rely on firstElementChild", "tests": "the five suites", "result": "not-run", "retained": null, "reason": "Expected: no test fails; every core .messages__wrapper is the first child."},
+      {"candidate": "R05-R08", "change": "Remove the Twig region", "tests": "MessageLandmarkTest, BigPipeMessagesTest, BigPipeTest", "result": "not-run", "retained": null, "reason": "Expected: server-region assertions and the BigPipe fixture fail; this is the demonstrated requirement and must stay."}
+    ]
+  }
+}

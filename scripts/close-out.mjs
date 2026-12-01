@@ -60,6 +60,22 @@ show('Uncommitted, this issue (run with --commit)', own, (c) => `${c.code} ${c.f
 show('Uncommitted, NOT this issue (commit, ignore or delete it on purpose)', other, (c) => `${c.code} ${c.file}`);
 show('Incomplete evidence runs (no results.json: re-run it, or add an ABORTED.md saying what is known)', incomplete, (x) => x);
 
+// Simplicity review is advisory at close-out: do not block on it, but do not let an issue with patches leave without
+// saying whether a profile exists and whether its independent review was recorded.
+const branchesDir = path.join(labRoot, 'reports/issues', nid, 'branches');
+const simplicityReport = path.join(labRoot, 'reports/issues', nid, 'SIMPLICITY.md');
+const simplicityProfile = path.join(labRoot, 'reports/issues', nid, 'simplicity', 'profile.json');
+let hasPatches = false;
+try { hasPatches = fs.existsSync(branchesDir) && fs.readdirSync(branchesDir).some((f) => f.endsWith('.patch')); } catch { hasPatches = false; }
+if (hasPatches) {
+  if (!fs.existsSync(simplicityReport)) console.log(`\nNo simplicity profile for #${nid}: run node scripts/simplicity.mjs profile ${nid} --write (advisory; not a close-out failure).`);
+  else {
+    let review = 'not-run';
+    try { review = JSON.parse(fs.readFileSync(simplicityProfile, 'utf8')).review?.status || 'not-run'; } catch { /* report without profile */ }
+    if (review !== 'done') console.log(`\nSimplicity profile exists for #${nid} but its independent review is ${review}: run node scripts/simplicity.mjs packet ${nid} --write (advisory; not a close-out failure).`);
+  }
+}
+
 const sites = variants().filter((v) => v.slug.startsWith(`${nid}-`) || String(v.issue) === nid).map((v) => v.slug);
 const st = run('node', ['scripts/lab-env.mjs', 'status']);
 const running = sites.filter((s) => new RegExp(`${s}[^\\n]*running`, 'i').test(st.stdout || ''));

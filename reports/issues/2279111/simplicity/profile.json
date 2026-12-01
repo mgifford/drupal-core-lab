@@ -1,0 +1,883 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T13:22:09.780Z",
+  "generator": {
+    "name": "scripts/simplicity.mjs",
+    "version": "0.3.0",
+    "deterministic": true
+  },
+  "subject": {
+    "issue": {
+      "nid": "2279111",
+      "title": "Form API 'item' elements should not use the 'for' attribute",
+      "url": "https://www.drupal.org/project/drupal/issues/2279111",
+      "component": "forms system",
+      "status": "Needs work",
+      "tags": [
+        "Accessibility",
+        "label",
+        "Bug Smash Initiative"
+      ],
+      "category": "Bug report"
+    },
+    "slug": "2279111-patch",
+    "variant": null,
+    "core": {
+      "base": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+      "head": null,
+      "ref": null
+    },
+    "patches": [
+      {
+        "path": "reports/issues/2279111/branches/2279111-mr16464.patch",
+        "sha256": "3621a332cf0785257c5029b0477e1816ecdfc41f8668eb133d8896336a334e3d",
+        "files": 12
+      }
+    ],
+    "reproduce": [
+      "node scripts/simplicity.mjs profile --patch=reports/issues/2279111/branches/2279111-mr16464.patch --issue=2279111 --base-commit=0387fb948f786bc344a5cc54aa0d98b8f552e378 --write"
+    ],
+    "base_available": true,
+    "components": [
+      "core/Form",
+      "core/Render",
+      "modules/system",
+      "profiles/demo_umami",
+      "themes/default_admin",
+      "themes/starterkit_theme"
+    ]
+  },
+  "baseline": {
+    "tested": null,
+    "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "source": "core 0387fb948f78"
+  },
+  "candidate": {
+    "tested": null,
+    "commit": null,
+    "source": "patch applied in memory"
+  },
+  "metrics": {
+    "lines": {
+      "production": {
+        "added": 41,
+        "removed": 11,
+        "files": 7,
+        "byType": {
+          "php": {
+            "added": 33,
+            "removed": 7,
+            "files": 3
+          },
+          "twig": {
+            "added": 8,
+            "removed": 4,
+            "files": 4
+          }
+        }
+      },
+      "tests": {
+        "added": 83,
+        "removed": 3,
+        "files": 4
+      },
+      "docs": {
+        "added": 1,
+        "removed": 0,
+        "files": 1
+      },
+      "config": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "assets": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "generated": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      }
+    },
+    "files": {
+      "production": 7,
+      "tests": 4,
+      "config": 0,
+      "assets": 0,
+      "docs": 1,
+      "changed": 12
+    },
+    "symbols": {
+      "functions_added": 0,
+      "methods_added": 0,
+      "classes_added": 0,
+      "interfaces_added": 0,
+      "traits_added": 0,
+      "enums_added": 0,
+      "public_methods_added": 0,
+      "hooks_added": 0,
+      "services_added": 0,
+      "routes_added": 0,
+      "libraries_added": 0,
+      "js_behaviours_added": 0,
+      "behaviours_added": 0,
+      "properties_added": 0,
+      "render_properties_added": 1,
+      "template_variables_added": 0,
+      "twig_macros_added": 0,
+      "symbols_removed": 0
+    },
+    "complexity": {
+      "added": [],
+      "changed": [
+        {
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "name": "preprocessFormElement",
+          "className": "FormPreprocess",
+          "kind": "method",
+          "type": "php",
+          "lines": 82,
+          "cyclomatic": 26,
+          "cognitive": 27,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 15,
+            "cognitive": 16,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 11,
+            "cognitive": 11,
+            "nesting": 0,
+            "lines": 13
+          }
+        },
+        {
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "name": "preprocessFormElementLabel",
+          "className": "FormPreprocess",
+          "kind": "method",
+          "type": "php",
+          "lines": 36,
+          "cyclomatic": 14,
+          "cognitive": 14,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 7,
+            "cognitive": 7,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "elseif",
+                "nesting": 0
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 7,
+            "cognitive": 7,
+            "nesting": 0,
+            "lines": 8
+          }
+        },
+        {
+          "file": "core/lib/Drupal/Core/Render/Element/Item.php",
+          "name": "getInfo",
+          "className": "Item",
+          "kind": "method",
+          "type": "php",
+          "lines": 16,
+          "cyclomatic": 1,
+          "cognitive": 0,
+          "nesting": 0,
+          "baseline": {
+            "cyclomatic": 1,
+            "cognitive": 0,
+            "nesting": 0,
+            "decisions": []
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 3
+          }
+        },
+        {
+          "file": "core/lib/Drupal/Core/Render/ElementInfoManager.php",
+          "name": "buildInfo",
+          "className": "ElementInfoManager",
+          "kind": "method",
+          "type": "php",
+          "lines": 48,
+          "cyclomatic": 11,
+          "cognitive": 13,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 9,
+            "cognitive": 11,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "foreach",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "foreach",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 2,
+            "cognitive": 2,
+            "nesting": 0,
+            "lines": 1
+          }
+        }
+      ],
+      "totals": {
+        "addedCyclomatic": 0,
+        "addedCognitive": 0,
+        "changedCyclomaticDelta": 20,
+        "changedCognitiveDelta": 20,
+        "maxNesting": 1
+      },
+      "approximate": true
+    },
+    "dependencies": {
+      "composer": [],
+      "npm": [],
+      "libraries": [],
+      "module_dependencies": [],
+      "imports": []
+    },
+    "contracts": {
+      "render_properties": [
+        {
+          "name": "#labelable",
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "line": 101,
+          "files": [
+            "core/lib/Drupal/Core/Form/FormPreprocess.php",
+            "core/lib/Drupal/Core/Render/Element/Item.php"
+          ]
+        }
+      ],
+      "template_variables": [],
+      "twig_macros": []
+    },
+    "state": {
+      "properties": [],
+      "mechanisms": [],
+      "architecture": [],
+      "removed_properties": []
+    },
+    "traversal": {
+      "recursive_functions": [],
+      "dom_queries": {
+        "total": 0,
+        "repeated_selectors": [],
+        "samples": []
+      }
+    },
+    "duplication": {
+      "internal": [],
+      "existing_symbols": [],
+      "repeated_selectors": []
+    },
+    "assets": {
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "known": false,
+      "deltaBytes": null,
+      "percent": null,
+      "files": [],
+      "file_count": 0
+    },
+    "resource": {
+      "measured": false,
+      "reason": "no reports/issues/<nid>/resources/ measurement found; reuse scripts/measure-resources.mjs"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "change": "method FormPreprocess::preprocessFormElement",
+      "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "symbol": "preprocessFormElement",
+      "className": "FormPreprocess",
+      "lines": 82,
+      "category": "essential-functionality",
+      "purpose": "preprocessFormElement builds the wrapper aria-describedby and passes #labelable to the label render array",
+      "evidence": "ElementsLabelsTest item/description/title-display assertions",
+      "necessary": true,
+      "mapped": true,
+      "notes": "Also contains the wrapper-#id hunk that should be reverted.",
+      "publicApi": true,
+      "status": "changed"
+    },
+    {
+      "id": "R02",
+      "change": "method FormPreprocess::preprocessFormElementLabel",
+      "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "symbol": "preprocessFormElementLabel",
+      "className": "FormPreprocess",
+      "lines": 36,
+      "category": "essential-functionality",
+      "purpose": "preprocessFormElementLabel chooses label vs span, suppresses for for non-labelable elements and sets the span id",
+      "evidence": "ElementsLabelsTest; FormElementsRenderTest; FormElementLabelTest (label and #type label default path)",
+      "necessary": true,
+      "mapped": true,
+      "notes": "The #labelable ?? TRUE fallback at :206 is load-bearing for direct form_element_label rendering.",
+      "publicApi": true,
+      "status": "changed"
+    },
+    {
+      "id": "R03",
+      "change": "method ElementInfoManager::buildInfo",
+      "file": "core/lib/Drupal/Core/Render/ElementInfoManager.php",
+      "symbol": "buildInfo",
+      "className": "ElementInfoManager",
+      "lines": 48,
+      "category": "speculative-functionality",
+      "purpose": "Default #labelable to TRUE in all form-element plugin info",
+      "evidence": "No core consumer reads #labelable from element info; only ElementInfoManagerTest asserts it; Item's FALSE already arrives via FormBuilder.php:893-895",
+      "necessary": false,
+      "mapped": true,
+      "notes": "Remove the line and its test hunk.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R04",
+      "change": "file-level code core/lib/Drupal/Core/Render/Element/Item.php",
+      "file": "core/lib/Drupal/Core/Render/Element/Item.php",
+      "symbol": "Item.php",
+      "className": null,
+      "lines": 3,
+      "category": "essential-functionality",
+      "purpose": "Declare #type item non-labelable",
+      "evidence": "ElementsLabelsTest; FormElementsRenderTest",
+      "necessary": true,
+      "mapped": true,
+      "notes": "",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R05",
+      "change": "markup core/modules/system/templates/form-element-label.html.twig",
+      "file": "core/modules/system/templates/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 3,
+      "category": "essential-functionality",
+      "purpose": "System form-element-label template renders the tag variable",
+      "evidence": "ElementsLabelsTest; FormElementsRenderTest",
+      "necessary": true,
+      "mapped": true,
+      "notes": "",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R06",
+      "change": "markup core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig",
+      "file": "core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 3,
+      "category": "essential-functionality",
+      "purpose": "Umami template override renders the tag variable",
+      "evidence": "No test (F6)",
+      "necessary": true,
+      "mapped": true,
+      "notes": "",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R07",
+      "change": "markup core/themes/default_admin/templates/form/form-element-label.html.twig",
+      "file": "core/themes/default_admin/templates/form/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 3,
+      "category": "essential-functionality",
+      "purpose": "default_admin template override renders the tag variable",
+      "evidence": "No test (F6)",
+      "necessary": true,
+      "mapped": true,
+      "notes": "Required once the base template changes.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R08",
+      "change": "markup core/themes/starterkit_theme/templates/form/form-element-label.html.twig",
+      "file": "core/themes/starterkit_theme/templates/form/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 3,
+      "category": "essential-functionality",
+      "purpose": "starterkit_theme template override renders the tag variable",
+      "evidence": "No test (F6)",
+      "necessary": true,
+      "mapped": true,
+      "notes": "",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R09",
+      "change": "render property #labelable",
+      "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "symbol": "#labelable",
+      "className": null,
+      "lines": 1,
+      "category": "backward-compatibility",
+      "purpose": "Default #labelable TRUE so every existing element keeps its label element",
+      "evidence": "Existing label tests; the guard at :106 dereferences the key",
+      "necessary": true,
+      "mapped": true,
+      "notes": "One default would be enough; see R03.",
+      "publicApi": true,
+      "status": "added"
+    }
+  ],
+  "abstractions": [
+    {
+      "kind": "render-property",
+      "name": "#labelable",
+      "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "lines": 0,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    }
+  ],
+  "reuse": [
+    {
+      "mechanism": "<{{ tag }}> tag variable",
+      "existing": "core template tag-variable pattern (item-list, pager, table)",
+      "evidence": "core/modules/system/templates/item-list.html.twig:33",
+      "confirmed": true
+    },
+    {
+      "mechanism": "$element += defaults and array_intersect_key label properties",
+      "existing": "existing FormPreprocess pattern",
+      "evidence": "FormPreprocess.php:159-161",
+      "confirmed": true
+    },
+    {
+      "mechanism": "merge whitespace-separated aria-describedby tokens",
+      "existing": "none found in core/lib or core/modules",
+      "evidence": "FormPreprocess.php:135-139 (bespoke preg_split/array_unique/implode)",
+      "confirmed": false
+    }
+  ],
+  "alternatives": [
+    {
+      "id": "A1",
+      "description": "Use an existing signal (#input, #markup, or #type string) instead of a new render property",
+      "mechanism": "existing-api",
+      "credible": false,
+      "why": "#input is TRUE for item by design, #markup is also set on password_confirm, and a #type check hard-codes one element and blocks module-defined non-labelable elements",
+      "evidence": "Item.php:24-30; PasswordConfirm.php:36-41"
+    },
+    {
+      "id": "A2",
+      "description": "Change only the Twig template to render a span",
+      "mechanism": "markup",
+      "credible": false,
+      "why": "The template has no element-type information; an unconditional span would remove the label from every control",
+      "evidence": "core/modules/system/templates/form-element-label.html.twig"
+    },
+    {
+      "id": "A3",
+      "description": "Keep all logic inside the two existing preprocess callbacks",
+      "mechanism": "existing-function",
+      "credible": true,
+      "why": "Selected: no functions, methods or classes added",
+      "evidence": "FormPreprocess.php:90-161,184-231; profile symbols_added 0"
+    },
+    {
+      "id": "A4",
+      "description": "Reuse the existing form_element/form_element_label theme hooks and initial preprocess",
+      "mechanism": "lifecycle",
+      "credible": true,
+      "why": "Selected: no new hook, JS behaviour, library or event subscriber",
+      "evidence": "ThemeCommonElements.php:244-250"
+    },
+    {
+      "id": "A5",
+      "description": "Avoid element-info-wide state; keep the boolean only where the element declares it",
+      "mechanism": "state-removal",
+      "credible": true,
+      "why": "Removes R03 and its test with no behaviour change",
+      "evidence": "ElementInfoManager.php:125; ElementInfoManagerTest.php:100-112"
+    },
+    {
+      "id": "A6",
+      "description": "Avoid additional DOM traversal",
+      "mechanism": "traversal-removal",
+      "credible": true,
+      "why": "No traversal was added; the change is a single conditional per element",
+      "evidence": "profile traversal.recursive_functions and dom_queries empty"
+    },
+    {
+      "id": "A7",
+      "description": "Reuse the established <{{ tag }}> template pattern and existing array helpers",
+      "mechanism": "helper-reuse",
+      "credible": true,
+      "why": "No new helper; the tag-variable pattern already exists in core templates",
+      "evidence": "core/modules/system/templates/item-list.html.twig:33; FormPreprocess.php:159-161"
+    },
+    {
+      "id": "A8",
+      "description": "Reduce scope by dropping the element-info default and restoring the wrapper-#id rule",
+      "mechanism": "scope-reduction",
+      "credible": true,
+      "why": "Meets the item requirement, keeps all new tests except the test of the removed line, and preserves password_confirm",
+      "evidence": "Item.php:37; PasswordConfirm.php:36-41; FormPreprocess.php:105-107"
+    },
+    {
+      "id": "A9",
+      "description": "Use !16441's opt-in #non_labelable and rename item wrapper ids to -wrapper",
+      "mechanism": "state-removal",
+      "credible": false,
+      "why": "Smaller property default, but changes every item wrapper id, forcing a test-module AJAX command change and six extra test-file changes, and its aria-describedby is not guarded against suppressed titles",
+      "evidence": "reports/issues/2279111/branches/2279111-mr16441.patch"
+    }
+  ],
+  "subtractive": {
+    "baseline_tests": [
+      "Drupal\\Tests\\system\\Kernel\\Form\\ElementsLabelsTest",
+      "Drupal\\Tests\\system\\Kernel\\Common\\FormElementsRenderTest",
+      "Drupal\\Tests\\system\\Kernel\\Form\\FormElementLabelTest",
+      "Drupal\\Tests\\Core\\Render\\ElementInfoManagerTest"
+    ],
+    "candidates": [
+      "R03",
+      "R04"
+    ],
+    "attempts": [
+      {
+        "candidate": "R03",
+        "change": "Remove ElementInfoManager.php:125 and the ElementInfoManagerTest hunks",
+        "tests": "the four kernel classes above",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: all pass except the added #labelable expectations; the line is redundant, not the tests."
+      },
+      {
+        "candidate": "R04",
+        "change": "Restore the base isset($element['#markup']) wrapper condition",
+        "tests": "the same tests plus password_confirm markup",
+        "result": "not-run",
+        "retained": null,
+        "reason": "Expected: item assertions unchanged; password_confirm regains its wrapper id."
+      }
+    ]
+  },
+  "review": {
+    "status": "done",
+    "reviewer": "independent reviewer (subagent review-2279111; AI-assisted, read-only)",
+    "at": "2026-12-01",
+    "findings": [
+      {
+        "title": "Remove the ElementInfoManager #labelable default: it has no runtime consumer and only its own new test asserts it",
+        "severity": "warning",
+        "evidence": "core/lib/Drupal/Core/Render/ElementInfoManager.php:125; ElementInfoManagerTest.php:100-112,166; FormBuilder.php:893-895; FormPreprocess.php:101,206",
+        "status": "open"
+      },
+      {
+        "title": "Restore the base wrapper-#id condition: the !$labelable rewrite changes password_confirm and is not needed for item",
+        "severity": "warning",
+        "evidence": "FormPreprocess.php:105-107; PasswordConfirm.php:36-41; FormBuilder.php:958-960; base-vs-patched preprocess probe (base wrapper id edit-pass, patched none, label for edit-pass retained)",
+        "status": "open"
+      },
+      {
+        "title": "Justify the aria-describedby target: it references the title span, not the item's #id--description, and the wrapper div is not focusable or role-bearing; no AT evidence exists",
+        "severity": "warning",
+        "evidence": "FormPreprocess.php:131-140; FormBuilder.php:973-977; ElementsLabelsTest.php:107-117",
+        "status": "open"
+      },
+      {
+        "title": "Document #labelable (default TRUE, effect on wrapper id and span/aria-describedby) in FormElementBase's property list and preprocessFormElement's docblock",
+        "severity": "info",
+        "evidence": "FormElementBase.php:29-76; FormPreprocess.php:84-89,195; Item.php:30-31",
+        "status": "open"
+      },
+      {
+        "title": "Document or preserve #label_for on non-labelable elements; it is currently dropped silently",
+        "severity": "info",
+        "evidence": "FormPreprocess.php:213; ManagedFile.php:356 (only core #label_for user)",
+        "status": "open"
+      },
+      {
+        "title": "Add coverage for the default_admin, starterkit_theme and umami template overrides",
+        "severity": "warning",
+        "evidence": "Four templates changed; only the system template is rendered by ElementsLabelsTest/FormElementsRenderTest; no equivalent of !16441's ClaroItemLabelTest",
+        "status": "open"
+      }
+    ],
+    "simplest_alternative": "Keep !16464's #labelable property, guarded tag/aria-describedby and four template overrides, but drop ElementInfoManager::buildInfo()'s default and restore the original wrapper-#id condition: same fixed output, one fewer production line, no password_confirm regression.",
+    "verdict": "simpler-viable",
+    "supplementary_requirements": [
+      {
+        "id": "R04",
+        "category": "backward-compatibility",
+        "purpose": "Move the wrapper #id to non-labelable elements instead of elements with #markup",
+        "necessary": false,
+        "evidence": "PasswordConfirm.php:36-41 has #markup and loses id=edit-pass while keeping for=edit-pass; Item already satisfied the base isset(#markup) condition",
+        "notes": "Restore isset($element['#markup']) && !empty($element['#id'])."
+      },
+      {
+        "id": "R11",
+        "category": "regression-prevention",
+        "purpose": "Spellcheck dictionary accepts the new word labelable",
+        "necessary": true,
+        "evidence": "core/misc/cspell/dictionary.txt; cspell CI",
+        "notes": ""
+      }
+    ]
+  },
+  "gates": {
+    "summary": {
+      "total": 2,
+      "info": 0,
+      "warning": 2,
+      "review_required": true,
+      "not_a_verdict": true
+    },
+    "items": [
+      {
+        "id": "unrelated-components",
+        "severity": "warning",
+        "title": "Several components change together",
+        "detail": "Production changes touch 6 components: core/Form, core/Render, modules/system, profiles/demo_umami, themes/default_admin, themes/starterkit_theme. Check that each is required by the demonstrated problem and not unrelated cleanup.",
+        "trigger": "production changes touch >= 3 top-level components",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "new-render-contract",
+        "severity": "warning",
+        "title": "The change adds a render-array or template contract",
+        "detail": "1 render propert(ies), 0 template variable(s), 0 macro(s). A render key or template variable is relied on by themes and other modules; state its consumer, default and test.",
+        "trigger": "a new # render key, Twig set variable or macro is added",
+        "review_required": true,
+        "not_a_verdict": true
+      }
+    ]
+  },
+  "evidence": {
+    "tests": [],
+    "lint": [],
+    "resources": [],
+    "links": []
+  },
+  "unknowns": [
+    "Complexity is an approximation from masked source: not a PHPStan, PHPCS or SonarQube result.",
+    "Requirements mapping, alternatives and review decisions are filled by a reviewer, not inferred here."
+  ],
+  "limitations": [
+    "No score is calculated: metrics are compared, not combined.",
+    "A passing gate is not approval; a warning is not rejection.",
+    "No code is removed, no branch is pushed and no upstream review is posted by this tool."
+  ],
+  "problems": [],
+  "files": [
+    {
+      "path": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "role": "production",
+      "type": "php",
+      "added": 29,
+      "removed": 7
+    },
+    {
+      "path": "core/lib/Drupal/Core/Render/Element/Item.php",
+      "role": "production",
+      "type": "php",
+      "added": 3,
+      "removed": 0
+    },
+    {
+      "path": "core/lib/Drupal/Core/Render/ElementInfoManager.php",
+      "role": "production",
+      "type": "php",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "core/misc/cspell/dictionary.txt",
+      "role": "docs",
+      "type": "text",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/system/templates/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 2,
+      "removed": 1
+    },
+    {
+      "path": "core/modules/system/tests/modules/form_test/src/Form/FormTestLabelForm.php",
+      "role": "test",
+      "type": "php",
+      "added": 39,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/system/tests/src/Kernel/Common/FormElementsRenderTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/modules/system/tests/src/Kernel/Form/ElementsLabelsTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 30,
+      "removed": 0
+    },
+    {
+      "path": "core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 2,
+      "removed": 1
+    },
+    {
+      "path": "core/tests/Drupal/Tests/Core/Render/ElementInfoManagerTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 13,
+      "removed": 2
+    },
+    {
+      "path": "core/themes/default_admin/templates/form/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 2,
+      "removed": 1
+    },
+    {
+      "path": "core/themes/starterkit_theme/templates/form/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 2,
+      "removed": 1
+    }
+  ]
+}

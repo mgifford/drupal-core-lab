@@ -1,0 +1,388 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T13:22:12.178Z",
+  "generator": {
+    "name": "scripts/simplicity.mjs",
+    "version": "0.3.0",
+    "deterministic": true
+  },
+  "subject": {
+    "issue": {
+      "nid": "3557245",
+      "title": "Use $element['#attributes]['id'] instead of $element['#id'] to create a link anchor",
+      "url": "https://www.drupal.org/project/drupal/issues/3557245",
+      "component": "inline_form_errors.module",
+      "status": null,
+      "tags": [],
+      "category": null
+    },
+    "slug": "3557245-patch",
+    "variant": null,
+    "core": {
+      "base": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+      "head": null,
+      "ref": null
+    },
+    "patches": [
+      {
+        "path": "reports/issues/3557245/branches/3557245-mr16520.patch",
+        "sha256": "e23be11e60da0bc06be7cc4407d7b248d9e2f751ee19b93d6f409c0fcf9bcf69",
+        "files": 2
+      }
+    ],
+    "reproduce": [
+      "node scripts/simplicity.mjs profile --patch=reports/issues/3557245/branches/3557245-mr16520.patch --issue=3557245 --base-commit=0387fb948f786bc344a5cc54aa0d98b8f552e378 --write"
+    ],
+    "base_available": true,
+    "components": [
+      "modules/inline_form_errors"
+    ]
+  },
+  "baseline": {
+    "tested": null,
+    "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "source": "core 0387fb948f78"
+  },
+  "candidate": {
+    "tested": null,
+    "commit": null,
+    "source": "patch applied in memory"
+  },
+  "metrics": {
+    "lines": {
+      "production": {
+        "added": 4,
+        "removed": 3,
+        "files": 1,
+        "byType": {
+          "php": {
+            "added": 4,
+            "removed": 3,
+            "files": 1
+          }
+        }
+      },
+      "tests": {
+        "added": 58,
+        "removed": 0,
+        "files": 1
+      },
+      "docs": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "config": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "assets": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "generated": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      }
+    },
+    "files": {
+      "production": 1,
+      "tests": 1,
+      "config": 0,
+      "assets": 0,
+      "docs": 0,
+      "changed": 2
+    },
+    "symbols": {
+      "functions_added": 0,
+      "methods_added": 0,
+      "classes_added": 0,
+      "interfaces_added": 0,
+      "traits_added": 0,
+      "enums_added": 0,
+      "public_methods_added": 0,
+      "hooks_added": 0,
+      "services_added": 0,
+      "routes_added": 0,
+      "libraries_added": 0,
+      "js_behaviours_added": 0,
+      "behaviours_added": 0,
+      "properties_added": 0,
+      "render_properties_added": 0,
+      "template_variables_added": 0,
+      "twig_macros_added": 0,
+      "symbols_removed": 0
+    },
+    "complexity": {
+      "added": [],
+      "changed": [
+        {
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "name": "displayErrorMessages",
+          "className": "FormErrorHandler",
+          "kind": "method",
+          "type": "php",
+          "lines": 50,
+          "cyclomatic": 16,
+          "cognitive": 17,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 11,
+            "cognitive": 12,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "foreach",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "elseif",
+                "nesting": 1
+              },
+              {
+                "kind": "foreach",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 5,
+            "cognitive": 5,
+            "nesting": 0,
+            "lines": 1
+          }
+        }
+      ],
+      "totals": {
+        "addedCyclomatic": 0,
+        "addedCognitive": 0,
+        "changedCyclomaticDelta": 5,
+        "changedCognitiveDelta": 5,
+        "maxNesting": 1
+      },
+      "approximate": true
+    },
+    "dependencies": {
+      "composer": [],
+      "npm": [],
+      "libraries": [],
+      "module_dependencies": [],
+      "imports": []
+    },
+    "contracts": {
+      "render_properties": [],
+      "template_variables": [],
+      "twig_macros": []
+    },
+    "state": {
+      "properties": [],
+      "mechanisms": [],
+      "architecture": [],
+      "removed_properties": []
+    },
+    "traversal": {
+      "recursive_functions": [],
+      "dom_queries": {
+        "total": 0,
+        "repeated_selectors": [],
+        "samples": []
+      }
+    },
+    "duplication": {
+      "internal": [],
+      "existing_symbols": [],
+      "repeated_selectors": []
+    },
+    "assets": {
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "known": false,
+      "deltaBytes": null,
+      "percent": null,
+      "files": [],
+      "file_count": 0
+    },
+    "resource": {
+      "measured": false,
+      "reason": "no reports/issues/<nid>/resources/ measurement found; reuse scripts/measure-resources.mjs"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "change": "method FormErrorHandler::displayErrorMessages",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "symbol": "displayErrorMessages",
+      "className": "FormErrorHandler",
+      "lines": 50,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": false,
+      "status": "changed"
+    }
+  ],
+  "abstractions": [],
+  "reuse": [
+    {
+      "mechanism": "call displayErrorMessages()",
+      "existing": "core/lib/Drupal/Core/Form/FormErrorHandler.php:40 protected function displayErrorMessages(array $form, FormStateInterface $form_state) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call getErrors()",
+      "existing": "core/lib/Drupal/Component/Datetime/DateTimePlus.php:455 public function getErrors() {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call getElementByName()",
+      "existing": "core/lib/Drupal/Core/Form/FormElementHelper.php:24 public static function getElementByName($name, array $form) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call getElementTitle()",
+      "existing": "core/lib/Drupal/Core/Datetime/Element/DateElementBase.php:90 protected static function getElementTitle($element, $complete_form) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call isVisibleElement()",
+      "existing": "core/lib/Drupal/Core/Render/Element.php:155 public static function isVisibleElement($element) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call fromRoute()",
+      "existing": "core/lib/Drupal/Core/Url.php:139 public static function fromRoute($route_name, $route_parameters = [], $options = []) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call fromTextAndUrl()",
+      "existing": "core/lib/Drupal/Core/Link.php:75 public static function fromTextAndUrl($text, Url $url) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call toRenderable()",
+      "existing": "core/lib/Drupal/Core/Breadcrumb/Breadcrumb.php:72 public function toRenderable() {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call addError()",
+      "existing": "core/lib/Drupal/Core/Messenger/Messenger.php:32 public function addError($message, $repeat = FALSE) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call renderInIsolation()",
+      "existing": "core/lib/Drupal/Core/Render/Renderer.php:139 public function renderInIsolation(&$elements) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    }
+  ],
+  "alternatives": [],
+  "subtractive": {
+    "baseline_tests": [],
+    "candidates": [],
+    "attempts": []
+  },
+  "review": {
+    "status": "not-run",
+    "reviewer": null,
+    "at": null,
+    "findings": [],
+    "simplest_alternative": null,
+    "verdict": null
+  },
+  "gates": {
+    "summary": {
+      "total": 1,
+      "info": 0,
+      "warning": 1,
+      "review_required": true,
+      "not_a_verdict": true
+    },
+    "items": [
+      {
+        "id": "requirements-unmapped",
+        "severity": "warning",
+        "title": "No production change is mapped to a requirement yet",
+        "detail": "1 significant production change(s) have no stated purpose. Complete the requirements table before accepting the implementation.",
+        "trigger": "every significant production change has mapped=false",
+        "review_required": true,
+        "not_a_verdict": true
+      }
+    ]
+  },
+  "evidence": {
+    "tests": [],
+    "lint": [],
+    "resources": [],
+    "links": []
+  },
+  "unknowns": [
+    "Complexity is an approximation from masked source: not a PHPStan, PHPCS or SonarQube result.",
+    "Requirements mapping, alternatives and review decisions are filled by a reviewer, not inferred here."
+  ],
+  "limitations": [
+    "No score is calculated: metrics are compared, not combined.",
+    "A passing gate is not approval; a warning is not rejection.",
+    "No code is removed, no branch is pushed and no upstream review is posted by this tool."
+  ],
+  "problems": [],
+  "files": [
+    {
+      "path": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "role": "production",
+      "type": "php",
+      "added": 4,
+      "removed": 3
+    },
+    {
+      "path": "core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 58,
+      "removed": 0
+    }
+  ]
+}
