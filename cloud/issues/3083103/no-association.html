@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No error association</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3083103 &middot; proposed error association</p>
+  <h1>No error association</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="no-association.html" aria-current="page">No association</a></li>
+    <li><a href="describedby.html">aria-describedby</a></li>
+    <li><a href="errormessage.html">aria-errormessage</a></li>
+    <li><a href="composite.html">Group error</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">The error text is rendered and visible, but no control references it. Moving back to the field does not tell a screen reader user what is wrong. This is the current behaviour in the default admin theme when the error container has no ID.</p>
+
+  <form class="demo-form" action="#" method="get">
+    <div class="field">
+      <label for="name-none">Name</label>
+      <p class="description" id="name-none--help">We use this name on your profile.</p>
+      <input type="text" id="name-none" name="name" aria-invalid="true" aria-describedby="name-none--help">
+      <p class="error-message" id="name-none--error">Name field is required.</p>
+    </div>
+
+    <div class="field">
+      <label for="email-none">Email</label>
+      <input type="email" id="email-none" name="email" aria-invalid="true">
+      <p class="error-message" id="email-none--error">Email field is required.</p>
+    </div>
+
+    <fieldset class="radios">
+      <legend>Favourite colour</legend>
+      <p class="description" id="colour-none--help">Choose one.</p>
+      <label><input type="radio" name="colour" value="red"> Red</label>
+      <label><input type="radio" name="colour" value="green"> Green</label>
+      <label><input type="radio" name="colour" value="blue"> Blue</label>
+      <p class="error-message" id="colour-none--error">Favourite colour field is required.</p>
+    </fieldset>
+
+    <div class="actions"><button type="button">Save (demonstration only)</button></div>
+  </form>
+
+  <h2>What to notice</h2>
+  <ul>
+    <li>The Name input describes its help text only. The error has an ID but nothing references it.</li>
+    <li>The Email input has no description at all; the error is only visible text below it.</li>
+    <li>The radio group has no reference to its group error.</li>
+    <li>The errors are visible and the controls have <code>aria-invalid="true"</code>. Visual inspection cannot show the missing association; the accessibility tree can.</li>
+    <li>This is the problem #3083103 describes, not a recommendation.</li>
+  </ul>
+
+  <p>Next: <a href="describedby.html">the same form with <code>aria-describedby</code></a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for <a href="https://www.drupal.org/project/drupal/issues/3083103">Drupal core issue #3083103</a>. It is not a Drupal installation and does not submit anywhere. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3083103">the lab report</a>.</p>
+</footer>
+</body>
+</html>

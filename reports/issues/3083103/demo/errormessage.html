@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>aria-errormessage alternative</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3083103 &middot; proposed error association</p>
+  <h1>The <code>aria-errormessage</code> alternative</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="no-association.html">No association</a></li>
+    <li><a href="describedby.html">aria-describedby</a></li>
+    <li><a href="errormessage.html" aria-current="page">aria-errormessage</a></li>
+    <li><a href="composite.html">Group error</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <div class="note note--future">
+    <h2 style="margin-block-start:0">An alternative, not the candidate</h2>
+    <p><code>aria-errormessage</code> is supported unevenly and is generally only exposed in some screen-reader browse modes, not when tabbing through fields. It is not supported on a fieldset with role <code>group</code>. The 2026-12-01 Lab candidate uses <code>aria-describedby</code> only; this page exists to compare the two.</p>
+  </div>
+
+  <form class="demo-form" action="#" method="get">
+    <div class="field">
+      <label for="name-err">Name</label>
+      <p class="description" id="name-err--help">We use this name on your profile.</p>
+      <input type="text" id="name-err" name="name" aria-invalid="true" aria-errormessage="name-err--error" aria-describedby="name-err--help">
+      <p class="error-message" id="name-err--error">Name field is required.</p>
+    </div>
+
+    <div class="field">
+      <label for="email-err">Email</label>
+      <input type="email" id="email-err" name="email" aria-invalid="true" aria-errormessage="email-err--error">
+      <p class="error-message" id="email-err--error">Email field is required.</p>
+    </div>
+
+    <fieldset class="radios" aria-describedby="colour-err--error colour-err--help">
+      <legend>Favourite colour</legend>
+      <p class="description" id="colour-err--help">Choose one.</p>
+      <label><input type="radio" name="colour" value="red"> Red</label>
+      <label><input type="radio" name="colour" value="green"> Green</label>
+      <label><input type="radio" name="colour" value="blue"> Blue</label>
+      <p class="error-message" id="colour-err--error">Favourite colour field is required.</p>
+    </fieldset>
+
+    <div class="actions"><button type="button">Save (demonstration only)</button></div>
+  </form>
+
+  <h2>What to notice</h2>
+  <ul>
+    <li>The Name and Email inputs use <code>aria-errormessage</code> for the error and keep the help text in <code>aria-describedby</code>.</li>
+    <li>If your screen reader exposes it, the error may be available in browse mode. On focus, the help text is the description; the error may not be announced.</li>
+    <li>The radio group cannot use <code>aria-errormessage</code>: a fieldset with role <code>group</code> does not support it, so it falls back to <code>aria-describedby</code>. This inconsistency is why the candidate does not use both.</li>
+    <li>The visible form is identical to the other examples.</li>
+  </ul>
+
+  <p>Back to <a href="describedby.html">aria-describedby</a>, or continue to <a href="composite.html">a group-level error</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for <a href="https://www.drupal.org/project/drupal/issues/3083103">Drupal core issue #3083103</a>. It is not a Drupal installation and does not submit anywhere. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3083103">the lab report</a>.</p>
+</footer>
+</body>
+</html>

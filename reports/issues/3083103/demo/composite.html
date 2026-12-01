@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group-level error association</title>
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #3083103 &middot; proposed error association</p>
+  <h1>Group-level errors</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="no-association.html">No association</a></li>
+    <li><a href="describedby.html">aria-describedby</a></li>
+    <li><a href="errormessage.html">aria-errormessage</a></li>
+    <li><a href="composite.html" aria-current="page">Group error</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">Radio and checkbox groups are composite controls. The error belongs to the group, so the fieldset (role <code>group</code>) names the error and the help text in <code>aria-describedby</code>. The individual options do not each reference the error; doing that would repeat the group error for every child.</p>
+
+  <form class="demo-form" action="#" method="get">
+    <fieldset class="radios" aria-describedby="colour-group--error colour-group--help">
+      <legend>Favourite colour</legend>
+      <p class="description" id="colour-group--help">Choose one.</p>
+      <label><input type="radio" name="colour" value="red"> Red</label>
+      <label><input type="radio" name="colour" value="green"> Green</label>
+      <label><input type="radio" name="colour" value="blue"> Blue</label>
+      <p class="error-message" id="colour-group--error">Favourite colour field is required.</p>
+    </fieldset>
+
+    <fieldset class="radios" aria-describedby="features-group--error features-group--help">
+      <legend>Features</legend>
+      <p class="description" id="features-group--help">Select at least one.</p>
+      <label><input type="checkbox" name="features[]" value="search"> Search</label>
+      <label><input type="checkbox" name="features[]" value="comments"> Comments</label>
+      <label><input type="checkbox" name="features[]" value="feeds"> Feeds</label>
+      <p class="error-message" id="features-group--error">Features field is required.</p>
+    </fieldset>
+
+    <div class="actions"><button type="button">Save (demonstration only)</button></div>
+  </form>
+
+  <h2>What to notice</h2>
+  <ul>
+    <li>Each fieldset carries one error reference and one help reference. The error is first.</li>
+    <li>The radio and checkbox inputs have no <code>aria-describedby</code> of their own; the group is the semantically appropriate target.</li>
+    <li>No <code>aria-errormessage</code> on the fieldset: the role does not support it.</li>
+    <li>The error text is inside the fieldset after the options. It is visible and is also the target of the group description.</li>
+    <li>An independent child error would be its own <code>#errors</code> and would get its own reference. The group would not inherit it.</li>
+  </ul>
+
+  <p>Back to <a href="index.html">the overview</a>.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for <a href="https://www.drupal.org/project/drupal/issues/3083103">Drupal core issue #3083103</a>. It is not a Drupal installation and does not submit anywhere. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/3083103">the lab report</a>.</p>
+</footer>
+</body>
+</html>

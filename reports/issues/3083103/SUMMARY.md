@@ -1,5 +1,9 @@
 # #3083103: Programmatically associate error messages with inputs
 
+**Standalone demonstration (no Drupal or DDEV needed):** <https://mgifford.github.io/drupal-core-lab/issues/3083103/>
+(source [demo/](demo/)). It shows the same invalid form with no association, `aria-describedby`, the
+`aria-errormessage` alternative and a group-level error.
+
 **DRAFT — runtime comparison built and measured 2026-11-26; not reviewed by a person; no real NVDA/VoiceOver
 pass.** Nothing was posted to Drupal.org or GitLab. The four original patches are unchanged.
 
