@@ -100,6 +100,26 @@ git -C "$HOME/drupal-core-lab/envs/core.git" worktree add "$HOME/drupal-3636987-
 `prepare-push --repo "$HOME/drupal-3636987-fix"` inspects it. The lab does not remove external worktrees and does not
 infer the issue number from the directory name.
 
+### Worktree inventory
+
+`node scripts/worktree-inventory.mjs [--repo <dir>] [--json]` is read-only. It lists every worktree git knows about,
+the branch and commit each is on, the issue its **branch name** declares (never the directory name), whether it is
+inside the repository directory or external, dirty counts from `git status --porcelain -uall`, and any prunable,
+missing or locked entries. It is the safe way to answer "is anything still using this external worktree?" before a
+person prunes or removes one.
+
+It never prunes, removes, locks, unlocks, cleans or fetches anything, and `git status` runs with
+`--no-optional-locks` so it does not refresh the index. It exits 0: findings are advice, not failures. Point it at the
+shared core repository to see its `envs/` and external worktrees:
+
+```bash
+node scripts/worktree-inventory.mjs
+node scripts/worktree-inventory.mjs --repo envs/core.git --json
+```
+
+Tests: `tests/lab/worktree-inventory.test.mjs` (a temporary repository, a dirty linked worktree, a detached worktree, a
+locked worktree and a prunable one; it asserts the inventory changes no worktree, ref or file).
+
 ## When publication fails
 
 Use the report's category, not a reflexive repair:
