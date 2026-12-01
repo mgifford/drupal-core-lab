@@ -19,10 +19,12 @@
     <li><a href="after.html" aria-current="page">After</a></li>
     <li><a href="native.html">Native section</a></li>
     <li><a href="interactive.html">JavaScript messages</a></li>
+    <li><a href="mixed.html">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html">Announcement experiment</a></li>
   </ul>
 </nav>
 <main id="main">
-  <p class="lede">This is the same markup with the proposed change: the outer container is a <code>region</code> landmark named &ldquo;System messages&rdquo;. The three message groups and their roles are unchanged.</p>
+  <p class="lede">The same messages with the proposed change: the outer container is a <code>region</code> landmark named &ldquo;System messages&rdquo;. The message groups, their roles and their headings are unchanged.</p>
 
   <div data-drupal-messages role="region" aria-label="System messages">
     <div class="messages messages--status" role="status" aria-label="Status message">
@@ -44,14 +46,14 @@
 
   <h2>What to notice</h2>
   <ul>
-    <li>The container now has <code>role="region"</code> and <code>aria-label="System messages"</code>. That combination is a landmark.</li>
-    <li>The region is <strong>not</strong> a live region. It has no <code>aria-live</code>, no <code>role="status"</code> and no <code>role="alert"</code>.</li>
-    <li>The message groups still carry <code>status</code> and <code>alert</code>, so announcements happen exactly as before.</li>
+    <li>The container has <code>role="region"</code> and <code>aria-label="System messages"</code>. That combination is a landmark.</li>
+    <li>The region is <strong>not</strong> a live region. It has no <code>aria-live</code>, no <code>role="status"</code> and no <code>role="alert"</code>, so its presence does not add an announcement.</li>
+    <li>The message groups still carry <code>status</code> and <code>alert</code>, so their existing behaviour is kept.</li>
     <li>The visual appearance is identical to the <a href="before.html">Before</a> page; only the wrapper attributes changed.</li>
-    <li>In the landmarks list this page should offer &ldquo;System messages&rdquo;. The <a href="before.html">Before</a> page should not.</li>
+    <li>The messages remain reachable by heading and reading order, as before. The landmark adds a direct route in the landmarks list.</li>
   </ul>
 
-  <p>Next: <a href="native.html">the same result with a native <code>section</code> element</a>.</p>
+  <p>Next: <a href="native.html">the same result with a native <code>section</code></a>, or <a href="mixed.html">server and JavaScript messages together</a>.</p>
 </main>
 <footer class="site-footer">
   <p>Simplified demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>, following merge request <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/17968">!17968</a>. It is not a Drupal installation and does not run Drupal code. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/2942404">the lab report</a>.</p>

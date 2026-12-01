@@ -88,9 +88,10 @@ The published Lab home page links to `issues/`; that link is a `data-static-only
 
    `tidy` is installed on this machine but reports `aria-current` as proprietary, so it is not the verdict; use Nu.
    Every demo gets the generic checks: one `h1`, a skip link, one `main`, a title, no console error and no external
-   request on every page. The script also has issue-specific checks for the published demos: the message landmark
-   lifecycle for #2942404, the disclosure behaviour for #3155130, the accessible names for #3545814 and the select
-   chevron for #3636987. It reads the demo with a real browser and no network.
+   request on every page. The script also has issue-specific checks for the published demos: the persistent-container
+   landmark lifecycle, the mixed server/JavaScript ownership and axe scans for #2942404, the disclosure behaviour for
+   #3155130, the accessible names for #3545814 and the select chevron for #3636987. It reads the demo with a real
+   browser and no network.
 
 5. Commit the demo, the generated `cloud/issues/` files, the `SUMMARY.md` change and the `docs/` change together.
 
@@ -109,7 +110,7 @@ screen-reader or keyboard pass. Say so on the page and link to the issue's evide
 
 | Issue | Demonstration | What it shows |
 |---|---|---|
-| [#2942404](https://www.drupal.org/project/drupal/issues/2942404) | <https://mgifford.github.io/drupal-core-lab/issues/2942404/> | A named region around system messages, the JavaScript landmark lifecycle and the announcement policy. |
+| [#2942404](https://www.drupal.org/project/drupal/issues/2942404) | <https://mgifford.github.io/drupal-core-lab/issues/2942404/> | A named region around system messages, the landmark lifecycle on one persistent container, mixed server and JavaScript ownership, and a separate announcement experiment. |
 | [#3155130](https://www.drupal.org/project/drupal/issues/3155130) | <https://mgifford.github.io/drupal-core-lab/issues/3155130/> | The old Edit summary control inside a label, and the persistent disclosure with `aria-expanded` and focus retention. |
 | [#3545814](https://www.drupal.org/project/drupal/issues/3545814) | <https://mgifford.github.io/drupal-core-lab/issues/3545814/> | Unnamed Views exposed filter values, and the visually hidden labels that fix them. |
 | [#3636987](https://www.drupal.org/project/drupal/issues/3636987) | <https://mgifford.github.io/drupal-core-lab/issues/3636987/> | The duplicate select chevron in forced-colours dark mode, simulated, and the CSS fix. |

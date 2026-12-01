@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server-rendered and JavaScript messages</title>
+<link rel="stylesheet" href="demo.css">
+<script src="demo.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <p>Drupal core issue #2942404 &middot; merge request !17968</p>
+  <h1>Server-rendered and JavaScript messages</h1>
+</header>
+<nav class="demo-nav" aria-label="Demonstration pages">
+  <ul>
+    <li><a href="index.html">Overview</a></li>
+    <li><a href="before.html">Before</a></li>
+    <li><a href="after.html">After</a></li>
+    <li><a href="native.html">Native section</a></li>
+    <li><a href="interactive.html">JavaScript messages</a></li>
+    <li><a href="mixed.html" aria-current="page">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html">Announcement experiment</a></li>
+  </ul>
+</nav>
+<main id="main">
+  <p class="lede">Server-rendered messages get their landmark from the Twig template. JavaScript messages use the same container. Clearing the JavaScript messages must not remove the server messages or the landmark that Twig owns. A container that already has an author-supplied role and name must not be renamed either.</p>
+
+  <section class="mixed-block" aria-labelledby="mixed-heading">
+    <h2 id="mixed-heading">Server landmark, JavaScript messages added</h2>
+    <p>The container already has <code>role="region"</code> and <code>aria-label="System messages"</code> from the server, plus two server messages. The JavaScript messages go into a child wrapper; clearing them does not touch the container or its server messages.</p>
+
+    <div id="mixed-container" data-drupal-messages role="region" aria-label="System messages">
+      <div class="messages messages--status" role="status" aria-label="Status message">
+        <h2 class="visually-hidden">Status message</h2>
+        <p class="kind" aria-hidden="true">Status</p>
+        <p class="text">Your changes have been saved.</p>
+      </div>
+      <div class="messages messages--warning" role="alert" aria-label="Warning message">
+        <h2 class="visually-hidden">Warning message</h2>
+        <p class="kind" aria-hidden="true">Warning</p>
+        <p class="text">Cron has not run recently. Some maintenance tasks may be delayed.</p>
+      </div>
+      <div id="mixed-js" class="messages-wrapper"></div>
+    </div>
+
+    <fieldset class="controls">
+      <legend>JavaScript messages in the server container</legend>
+      <div class="buttons">
+        <button type="button" id="mixed-add-status">Add a JavaScript status message</button>
+        <button type="button" id="mixed-add-warning">Add a JavaScript warning</button>
+        <button type="button" id="mixed-remove">Remove the last JavaScript message</button>
+        <button type="button" id="mixed-clear">Clear the JavaScript messages</button>
+      </div>
+    </fieldset>
+    <p id="mixed-state" class="state">2 server messages, 0 JavaScript messages. Landmark: present, server-owned.</p>
+
+    <p>Try it: add two JavaScript messages, then clear them. The two server messages stay, and the &ldquo;System messages&rdquo; landmark stays.</p>
+  </section>
+
+  <section class="mixed-block" aria-labelledby="custom-heading">
+    <h2 id="custom-heading">A name the author supplied</h2>
+    <p>This container already has <code>aria-label="Application notices"</code>. The merge request does not overwrite an existing role or name, and it removes only the values it assigned. A demonstration message can be added inside it; the author&rsquo;s name is not replaced.</p>
+
+    <div id="custom-container" data-drupal-messages role="region" aria-label="Application notices">
+      <div class="messages messages--status" role="status" aria-label="Status message">
+        <h2 class="visually-hidden">Status message</h2>
+        <p class="kind" aria-hidden="true">Status</p>
+        <p class="text">This message belongs to the application, not to Drupal&rsquo;s system messages.</p>
+      </div>
+      <div id="custom-js" class="messages-wrapper"></div>
+    </div>
+
+    <fieldset class="controls">
+      <legend>JavaScript messages in the author-named container</legend>
+      <div class="buttons">
+        <button type="button" id="custom-add">Add a JavaScript status message</button>
+        <button type="button" id="custom-clear">Clear the JavaScript messages</button>
+      </div>
+    </fieldset>
+    <p id="custom-state" class="state">Landmark name: &ldquo;Application notices&rdquo; (author-owned; unchanged).</p>
+  </section>
+
+  <h2>What to check</h2>
+  <ul>
+    <li>The first container keeps its landmark and its two server messages after the JavaScript messages are cleared. The count of server messages does not change.</li>
+    <li>The second container keeps the name &ldquo;Application notices&rdquo;. It is never renamed to &ldquo;System messages&rdquo; and its role is not removed.</li>
+    <li>Focus stays on the button you pressed in both examples.</li>
+    <li>No live region is nested: the containers are regions, and only the individual messages have <code>role="status"</code> or <code>role="alert"</code>.</li>
+    <li>This is a simplified model of the ownership rule. The MR tracks the values it assigned in a <code>WeakMap</code>; this page does not modify the containers at all.</li>
+  </ul>
+
+  <h2>Why this matters</h2>
+  <p>The merge request separates three owners: Twig owns the landmark on server-rendered messages; JavaScript owns one only when it added the role and name to a container that had none; and an author-supplied role or name belongs to that author. The page shows the first and third cases. Without this, clearing a JavaScript message could remove a landmark that the server still needs, or rename a container that another script owns.</p>
+</main>
+<footer class="site-footer">
+  <p>Simplified demonstration for Drupal core issue <a href="https://www.drupal.org/project/drupal/issues/2942404">#2942404</a>, following merge request <a href="https://git.drupalcode.org/project/drupal/-/merge_requests/17968">!17968</a>. It is not a Drupal installation and does not run Drupal code. Source and evidence: <a href="https://github.com/mgifford/drupal-core-lab/tree/main/reports/issues/2942404">the lab report</a>.</p>
+</footer>
+</body>
+</html>

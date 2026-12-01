@@ -437,3 +437,75 @@ mark {
     font-size: 0.85em;
   }
 }
+
+/* Scope table, visual comparison, lifecycle table and mixed examples */
+.compare {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+.compare > div {
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 0.8rem;
+}
+
+.compare h3 {
+  margin-block: 0 0.5rem;
+}
+
+.compare .messages:last-child {
+  margin-block-end: 0;
+}
+
+table.states {
+  border-collapse: collapse;
+  width: 100%;
+  max-width: 46rem;
+  margin-block: 1rem;
+  font-size: 0.92rem;
+}
+
+table.states th,
+table.states td {
+  border: 1px solid var(--line);
+  padding: 0.4rem 0.6rem;
+  text-align: start;
+  vertical-align: top;
+}
+
+table.states th {
+  background: var(--surface);
+}
+
+.mixed-block {
+  max-width: 46rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  padding: 1rem;
+  margin-block: 1rem;
+}
+
+.mixed-block h3 {
+  margin-block-start: 0;
+}
+
+.mixed-block fieldset.controls {
+  border: 0;
+  padding: 0;
+  margin-block: 0.75rem 0;
+  max-width: none;
+}
+
+.mixed-block .buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.attrs {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.85rem;
+}

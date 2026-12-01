@@ -3,10 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A standalone demonstration of the named region for Drupal system messages proposed in core issue #2942404 and merge request !17968.">
+<meta name="description" content="A standalone demonstration of the named system messages landmark proposed in Drupal core issue #2942404 and merge request !17968.">
 <title>System messages landmark: #2942404 demonstration</title>
 <link rel="stylesheet" href="demo.css">
-<script src="demo.js" defer></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -21,34 +20,69 @@
     <li><a href="after.html">After</a></li>
     <li><a href="native.html">Native section</a></li>
     <li><a href="interactive.html">JavaScript messages</a></li>
+    <li><a href="mixed.html">Server and JavaScript</a></li>
+    <li><a href="announcement-experiment.html">Announcement experiment</a></li>
   </ul>
 </nav>
 <main id="main">
-  <p class="lede">Drupal shows status, warning and error messages in a group of live regions. A screen reader hears them when they arrive, but a user cannot jump back to them later. Merge request !17968 wraps the group in one named <code>region</code> landmark called &ldquo;System messages&rdquo;. The messages keep their own roles.</p>
+  <p class="lede">The proposed change makes system messages easier to locate and revisit by adding one named landmark. Existing message roles and announcement mechanisms are retained.</p>
 
-  <p>This page and the four pages linked below are plain HTML, CSS and a little JavaScript. They do not need Drupal, a web server or a screen reader to be useful, and they do not install anything.</p>
+  <h2 id="scope">Three different things</h2>
+  <table class="states">
+    <caption>What the merge request changes, and what it leaves alone</caption>
+    <thead>
+      <tr><th scope="col">Concept</th><th scope="col">What it does</th><th scope="col">In !17968</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <th scope="row">Landmark navigation</th>
+        <td>Lets a person jump to a named area with the landmarks rotor or shortcut.</td>
+        <td><strong>Added:</strong> one <code>region</code> named &ldquo;System messages&rdquo;.</td>
+      </tr>
+      <tr>
+        <th scope="row">Live-region semantics</th>
+        <td>Tells assistive technology that a message appeared. <code>role="status"</code> is polite; <code>role="alert"</code> is assertive.</td>
+        <td><strong>Unchanged:</strong> status, warning and error keep their roles.</td>
+      </tr>
+      <tr>
+        <th scope="row">Explicit announcements</th>
+        <td><code>Drupal.announce()</code> writes a message to a separate live region. Drupal uses it for JavaScript messages.</td>
+        <td><strong>Unchanged:</strong> the existing calls stay; the landmark does not call it.</td>
+      </tr>
+    </tbody>
+  </table>
+  <p>Messages were already reachable through reading order and the visually hidden headings. The landmark adds a more direct route; it does not make the messages newly audible, and it does not replace headings.</p>
 
-  <h2 id="examples">Try the examples</h2>
+  <h2 id="examples">Examples</h2>
   <ul class="cards">
-    <li>
-      <h3><a href="before.html">Before</a></h3>
-      <p>Current core markup: three message groups, each a live region, in an unnamed container. No message landmark.</p>
-    </li>
-    <li>
-      <h3><a href="after.html">After</a></h3>
-      <p>The same messages inside a <code>div</code> with <code>role="region"</code> and <code>aria-label="System messages"</code>, as in the merge request.</p>
-    </li>
-    <li>
-      <h3><a href="native.html">Native section</a></h3>
-      <p>The same messages inside a named <code>section</code>. Equivalent landmark semantics with no explicit ARIA role.</p>
-    </li>
-    <li>
-      <h3><a href="interactive.html">JavaScript messages</a></h3>
-      <p>Add and remove messages to see the landmark appear with the first message and disappear with the last.</p>
-    </li>
+    <li><h3><a href="before.html">Before</a></h3><p>Current markup: three live message groups in an unnamed container.</p></li>
+    <li><h3><a href="after.html">After</a></h3><p>The same messages inside <code>role="region"</code> + <code>aria-label="System messages"</code>, as in the merge request.</p></li>
+    <li><h3><a href="native.html">Native section</a></h3><p>A named <code>section</code> with equivalent landmark semantics. An alternative implementation, not what !17968 proposes.</p></li>
+    <li><h3><a href="interactive.html">JavaScript messages</a></h3><p>One persistent container whose landmark attributes are added and removed as messages come and go.</p></li>
+    <li><h3><a href="mixed.html">Server and JavaScript</a></h3><p>Server-rendered messages keep their landmark when JavaScript messages are cleared; a custom name is not overwritten.</p></li>
+    <li><h3><a href="announcement-experiment.html">Announcement experiment</a></h3><p>Not part of !17968: a single polite &ldquo;messages are available&rdquo; announcement, triggered by a button.</p></li>
   </ul>
 
-  <h2 id="code">What changes in the HTML</h2>
+  <h2 id="visual">The messages look the same</h2>
+  <div class="compare">
+    <div>
+      <h3>Before: unnamed container</h3>
+      <div class="messages messages--status">
+        <p class="kind">Status</p>
+        <p class="text">Your changes have been saved.</p>
+      </div>
+    </div>
+    <div>
+      <h3>After: region &ldquo;System messages&rdquo;</h3>
+      <div class="messages messages--status">
+        <p class="kind">Status</p>
+        <p class="text">Your changes have been saved.</p>
+      </div>
+    </div>
+  </div>
+  <p class="muted">Visual replicas with no live roles. The real examples are the <a href="before.html">Before</a> and <a href="after.html">After</a> pages.</p>
+
+  <h2 id="code">The only HTML change</h2>
   <p>Before, from <code>core/modules/system/templates/status-messages.html.twig</code>:</p>
   <pre><code>&lt;div data-drupal-messages&gt;
   &lt;div role="status" aria-label="Status message"&gt;&hellip;&lt;/div&gt;
@@ -63,65 +97,68 @@
   &lt;div role="alert" aria-label="Error message"&gt;&hellip;&lt;/div&gt;
 &lt;/div&gt;</code></pre>
 
-  <p>The native alternative, which produces the same landmark in the accessibility tree:</p>
+  <p>The native alternative, which is <strong>not</strong> the proposed implementation:</p>
   <pre><code>&lt;<mark>section aria-label="System messages"</mark>&gt;
   &lt;div role="status" aria-label="Status message"&gt;&hellip;&lt;/div&gt;
   &lt;div role="alert" aria-label="Warning message"&gt;&hellip;&lt;/div&gt;
   &lt;div role="alert" aria-label="Error message"&gt;&hellip;&lt;/div&gt;
 &lt;/section&gt;</code></pre>
 
-  <p>Nothing else changes. There is no new <code>aria-live</code>, no new role on the message groups, no heading change and no JavaScript needed for server-rendered messages.</p>
+  <p>No <code>aria-live</code>, no new role on the message groups, no heading change and no JavaScript are added for server-rendered messages.</p>
 
-  <h2 id="tree">Expected accessibility tree</h2>
-  <p>After, and the same for the native section:</p>
-  <pre class="tree"><code>main
-└─ region "System messages"        <em>added by !17968</em>
+  <h2 id="tree">Accessibility trees</h2>
+  <div class="compare">
+    <div>
+      <h3>Before</h3>
+      <pre class="tree"><code>main
+├─ status "Status message"
+├─ alert "Warning message"
+└─ alert "Error message"</code></pre>
+    </div>
+    <div>
+      <h3>After</h3>
+      <pre class="tree"><code>main
+└─ region "System messages"
    ├─ status "Status message"
    ├─ alert "Warning message"
    └─ alert "Error message"</code></pre>
-  <p>Before, the three groups sit directly inside <code>main</code> and there is no <code>region</code> node. Everything else, including the roles, names and text, is identical.</p>
+    </div>
+  </div>
 
-  <h2 id="why">Why a landmark, and not a live region</h2>
-  <p>A landmark helps a person <strong>navigate</strong>. A live region makes the browser <strong>announce</strong> a change. This change adds only the first. The region has no <code>aria-live</code>, no <code>role="status"</code> and no <code>role="alert"</code>, so it does not announce when it appears and it does not repeat the messages.</p>
-  <p>The messages remain live regions in their own right. A screen reader user gets the same announcements as before, and can now also press a landmark shortcut to return to the messages.</p>
+  <h2 id="landmarks">Landmark navigation</h2>
+  <p>Before, the landmarks list has the page landmarks (banner, navigation, main, content information) but no message area. After, it also has &ldquo;System messages&rdquo;. Choosing it moves to the region. The heading order and reading order do not change, so a person who navigates by heading or by reading can still do that.</p>
 
-  <h2 id="announcements">What happens to announcements</h2>
+  <h2 id="announcements">Announcements: what changes, and what does not</h2>
   <ul>
-    <li><strong>Server-rendered messages:</strong> they are in the HTML when the page loads. Some screen readers announce them then and some do not. The merge request does not change that, and this demonstration does not claim that every message should be announced on page load.</li>
-    <li><strong>Messages added by JavaScript:</strong> <code>Drupal.Message</code> keeps its existing announcement behaviour, including the assertive announce for warnings and errors. The landmark does not add a second announcement.</li>
-    <li><strong>The landmark itself:</strong> it is not a live region, so its creation is silent. The observed VoiceOver behaviour in the lab was a combined announcement of the three messages, unchanged by the landmark. See <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SCREENREADER.md">SCREENREADER.md</a>.</li>
+    <li><strong>Server-rendered messages</strong> are already in the HTML when the page loads. Browsers and screen readers do not consistently announce live regions that are already populated on load; behaviour varies. The merge request does not change that.</li>
+    <li><strong>A live region inserted with JavaScript already populated</strong> is also not guaranteed to be announced; support varies. The outer named region is not a live region, so it adds no announcement of its own.</li>
+    <li><strong>Message roles are preserved.</strong> Status stays <code>role="status"</code>; warning and error stay <code>role="alert"</code>. The merge request also keeps the existing <code>Drupal.announce()</code> calls for JavaScript messages.</li>
+    <li><strong>The containment fix can affect announcements.</strong> The merge request stops a JavaScript message from being inserted inside an existing <code>alert</code> or <code>status</code> group. That can change what some browser and assistive-technology combinations announce. In the Lab&rsquo;s recorded VoiceOver run, the unsolicited announcement after activation was the same combined three-message string Before and After. See <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SCREENREADER.md">SCREENREADER.md</a>.</li>
+    <li><strong>This demonstration does not implement <code>Drupal.announce()</code>.</strong> It shows the markup and the landmark lifecycle only. It does not simulate speech, and it does not claim that the same announcement happens in every screen reader.</li>
   </ul>
-
-  <section class="note note--future" aria-labelledby="future-heading">
-    <h2 id="future-heading">Experimental: one &ldquo;messages are available&rdquo; announcement</h2>
-    <p><strong>Not part of MR !17968.</strong> This is a possible future enhancement. A single polite announcement could help someone who is elsewhere on the page when an AJAX request adds messages. It needs design work, because it could duplicate the messages&rsquo; own announcements. The button below shows the idea; it never runs on page load.</p>
-    <p><button type="button" id="future-announce">Send the experimental announcement</button></p>
-    <p id="future-visible" class="muted" hidden>Announcement sent. A screen reader should say that system messages are available.</p>
-    <p id="future-live" class="visually-hidden" role="status"></p>
-  </section>
 
   <h2 id="testing">Test it with a screen reader</h2>
   <h3>VoiceOver on macOS</h3>
   <ol>
-    <li>Open <a href="before.html">Before</a>. Press <kbd>VO</kbd>+<kbd>U</kbd> to open the rotor, then choose <strong>Landmarks</strong>. There is no &ldquo;System messages&rdquo; entry.</li>
-    <li>Open <a href="after.html">After</a> and repeat. &ldquo;System messages&rdquo; is listed; choosing it moves to the region, which contains the three messages.</li>
-    <li>Repeat on <a href="native.html">Native section</a>. The result is the same.</li>
-    <li>VoiceOver may announce the messages when the page opens because of their live roles. Let it finish, then use the rotor.</li>
+    <li>Open <a href="before.html">Before</a>, press <kbd>VO</kbd>+<kbd>U</kbd> and choose <strong>Landmarks</strong>. There is no &ldquo;System messages&rdquo; entry. The messages are still in reading order and under their headings.</li>
+    <li>Open <a href="after.html">After</a> and repeat. &ldquo;System messages&rdquo; is listed; choosing it moves to the region.</li>
+    <li>Open <a href="mixed.html">Server and JavaScript</a> and clear the JavaScript messages. The server messages and the landmark remain.</li>
+    <li>VoiceOver may or may not announce the messages when a page opens. That is the existing live-region behaviour, not something the landmark adds.</li>
   </ol>
   <h3>NVDA on Windows</h3>
   <ol>
-    <li>Open <a href="before.html">Before</a>. Press <kbd>D</kbd> to move to the next landmark, or <kbd>NVDA</kbd>+<kbd>F7</kbd> and choose <strong>Landmarks</strong>. No &ldquo;System messages&rdquo; landmark is present.</li>
-    <li>Open <a href="after.html">After</a> and use <kbd>D</kbd>. &ldquo;System messages&rdquo; is announced as a region. <kbd>Shift</kbd>+<kbd>D</kbd> moves back.</li>
-    <li>Open <a href="interactive.html">JavaScript messages</a>, add a message, then use <kbd>D</kbd> to find the new region. Remove the last message; the region is gone.</li>
+    <li>Open <a href="before.html">Before</a> and press <kbd>D</kbd> (next landmark) or <kbd>NVDA</kbd>+<kbd>F7</kbd> &rarr; Landmarks. No &ldquo;System messages&rdquo; landmark.</li>
+    <li>Open <a href="after.html">After</a> and press <kbd>D</kbd>. &ldquo;System messages&rdquo; is announced as a region; <kbd>Shift</kbd>+<kbd>D</kbd> moves back.</li>
+    <li>Open <a href="interactive.html">JavaScript messages</a>, add a message and use <kbd>D</kbd>. Remove the last message; the landmark is gone.</li>
   </ol>
-  <p>These are not automated results. The lab recorded scripted VoiceOver evidence, not a person using the rotor: see <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SCREENREADER.md">SCREENREADER.md</a>.</p>
+  <p>These are instructions, not automated results. The Lab recorded scripted VoiceOver evidence, not a person using the rotor: see <a href="https://github.com/mgifford/drupal-core-lab/blob/main/reports/issues/2942404/SCREENREADER.md">SCREENREADER.md</a>.</p>
 
   <h2 id="limits">What this demonstration is not</h2>
   <ul>
     <li>It is not Drupal. It does not load Drupal, <code>Drupal.Message</code>, a theme or the merge request&rsquo;s code.</li>
-    <li>The CSS is a stand-in for Drupal&rsquo;s message styling, not a copy of it. The visible type label (&ldquo;Status&rdquo;, &ldquo;Warning&rdquo;, &ldquo;Error&rdquo;) is added here so the type is not conveyed by colour alone; core uses a visually hidden heading and theme styling.</li>
-    <li>It does not show dismissal, AJAX responses, BigPipe, multiple message containers or the ownership rules for another script changing the landmark. Those are covered by the lab evidence.</li>
-    <li>It is not a conformance claim and it does not replace a real screen reader pass.</li>
+    <li>The CSS is a stand-in for Drupal&rsquo;s message styling. The visible type label (&ldquo;Status&rdquo;, &ldquo;Warning&rdquo;, &ldquo;Error&rdquo;) is added so type is not conveyed by colour alone; core uses a visually hidden heading and theme styling.</li>
+    <li>It does not show dismissal, AJAX responses, BigPipe or multiple default containers. The <a href="mixed.html">mixed page</a> covers the server/JavaScript ownership distinction in a simplified form.</li>
+    <li>It is not a conformance claim and it does not replace a person&rsquo;s screen-reader pass. The <a href="announcement-experiment.html">announcement experiment</a> is a proposal, not part of the merge request.</li>
   </ul>
 
   <h2 id="evidence">Source and evidence</h2>
