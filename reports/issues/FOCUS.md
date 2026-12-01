@@ -13,7 +13,7 @@ Built from the local `status.json` snapshots, `BRANCHES.md` and `ARCHIVED.md` by
 | P3 · Watch | 11 |
 | P4 · Postponed | 1 |
 | P5 · Close out | 7 |
-| P6 · Not checked | 0 |
+| P6 · Not checked | 5 |
 | P7 · Archived | 0 |
 
 ## P0 · Review now — Needs review (12)
@@ -104,6 +104,18 @@ Fixed or closed upstream: confirm, then archive. Confirm the fix is in core main
 | [#3617875](3617875/SUMMARY.md) | Better Dark Mode Support for Disabled Elements | Closed (fixed) | Closed (fixed): confirm, then `node scripts/issue-archive.mjs 3617875` |
 | [#3087389](3087389/SUMMARY.md) | When selecting media to add through the media library modal, the # of #… | Closed (duplicate) | Closed (duplicate): confirm, then `node scripts/issue-archive.mjs 3087389` |
 | [#3273806](3273806/SUMMARY.md) | WCAG color constrast fails on toolbar direction icon | Closed (duplicate) | Closed (duplicate): confirm, then `node scripts/issue-archive.mjs 3273806` |
+
+## P6 · Not checked (5)
+
+No status.json yet.
+
+| Issue | Next action |
+|---|---|
+| [#2158943](2158943/) | Run `node scripts/issue-status.mjs 2158943 --write` |
+| [#3566687](3566687/SUMMARY.md) | Run `node scripts/issue-status.mjs 3566687 --write` |
+| [#3636990](3636990/) | Run `node scripts/issue-status.mjs 3636990 --write` |
+| [#3637246](3637246/) | Run `node scripts/issue-status.mjs 3637246 --write` |
+| [#3640810](3640810/) | Run `node scripts/issue-status.mjs 3640810 --write` |
 
 ## How this is ranked
 

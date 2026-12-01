@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>#3566687 table semantics fixture - D. Alex's narrower rule: col, plus row when the header cell is the first cell and the row has data cells</title>
+<style>
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 1rem 2rem; max-width: 70rem; }
+  table { border-collapse: collapse; margin: 0.5rem 0 1rem; min-width: 30rem; }
+  caption { text-align: left; font-weight: 600; padding: 0.25rem 0; }
+  th, td { border: 1px solid #767676; padding: 0.3rem 0.6rem; text-align: left; vertical-align: top; }
+  thead th { background: #eee; }
+  tfoot th, tfoot td { border-top: 3px double #333; }
+  .case { border-top: 1px solid #ccc; padding-top: 0.5rem; margin-top: 1.5rem; }
+  .case-summary, .case-desc { margin: 0.25rem 0; }
+  .negative { color: #8a1f11; }
+  [scope="rowgroup"], [scope="colgroup"] { outline: 2px dashed #8a1f11; }
+</style>
+</head>
+<body>
+<h1>#3566687 table semantics fixture</h1>
+<p>Edition: <strong>D. Alex's narrower rule: col, plus row when the header cell is the first cell and the row has data cells</strong>. Cases are identical across editions except for attributes added by the automatic-scope rule under test. Captions are the accessible names.</p>
+<section class="case" id="case-simple-columns">
+    <h2>simple-columns: Simple column headers</h2>
+    <p class="case-summary">One header row and ordinary data cells. The most common core table.</p>
+    <table id="t-simple-columns" data-case="simple-columns" data-striping="1" aria-describedby="desc-simple-columns">
+      <caption>Simple column headers</caption>
+      <thead>
+        <tr>
+        <th data-cell="simple-columns:h0" scope="col">Name</th>
+        <th data-cell="simple-columns:h1" scope="col">Role</th>
+        <th data-cell="simple-columns:h2" scope="col">Score</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="simple-columns:r0c0">Ana</td>
+            <td data-cell="simple-columns:r0c1">Editor</td>
+            <td data-cell="simple-columns:r0c2">92</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="simple-columns:r1c0">Ben</td>
+            <td data-cell="simple-columns:r1c1">Viewer</td>
+            <td data-cell="simple-columns:r1c2">78</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-simple-columns" class="case-desc">One header row and ordinary data cells. The most common core table.</p>
+  </section>
+
+<section class="case" id="case-simple-row-headers">
+    <h2>simple-row-headers: Simple row headers</h2>
+    <p class="case-summary">The first cell of each body row is a header (header =&gt; TRUE), the rest are data.</p>
+    <table id="t-simple-row-headers" data-case="simple-row-headers" data-striping="1" aria-describedby="desc-simple-row-headers">
+      <caption>Simple row headers</caption>
+      <thead>
+        <tr>
+        <th data-cell="simple-row-headers:h0" scope="col">Metric</th>
+        <th data-cell="simple-row-headers:h1" scope="col">Q1</th>
+        <th data-cell="simple-row-headers:h2" scope="col">Q2</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th data-cell="simple-row-headers:r0c0" scope="row">Revenue</th>
+            <td data-cell="simple-row-headers:r0c1">100</td>
+            <td data-cell="simple-row-headers:r0c2">120</td>
+          </tr>
+          <tr class="even">
+            <th data-cell="simple-row-headers:r1c0" scope="row">Costs</th>
+            <td data-cell="simple-row-headers:r1c1">60</td>
+            <td data-cell="simple-row-headers:r1c2">70</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-simple-row-headers" class="case-desc">The first cell of each body row is a header (header =&gt; TRUE), the rest are data.</p>
+  </section>
+
+<section class="case" id="case-both-headers">
+    <h2>both-headers: Both row and column headers</h2>
+    <p class="case-summary">A cross-tab: region row headers and quarter column headers. Values are meaningless without both.</p>
+    <table id="t-both-headers" data-case="both-headers" data-striping="1" aria-describedby="desc-both-headers">
+      <caption>Both row and column headers</caption>
+      <thead>
+        <tr>
+        <th data-cell="both-headers:h0" scope="col">Region</th>
+        <th data-cell="both-headers:h1" scope="col">Q1</th>
+        <th data-cell="both-headers:h2" scope="col">Q2</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th data-cell="both-headers:r0c0" scope="row">North</th>
+            <td data-cell="both-headers:r0c1">10</td>
+            <td data-cell="both-headers:r0c2">20</td>
+          </tr>
+          <tr class="even">
+            <th data-cell="both-headers:r1c0" scope="row">South</th>
+            <td data-cell="both-headers:r1c1">30</td>
+            <td data-cell="both-headers:r1c2">40</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-both-headers" class="case-desc">A cross-tab: region row headers and quarter column headers. Values are meaningless without both.</p>
+  </section>
+
+<section class="case" id="case-ambiguous-values">
+    <h2>ambiguous-values: Ambiguous values that require header context</h2>
+    <p class="case-summary">Bare numbers and short labels whose meaning depends entirely on the row and column headers.</p>
+    <table id="t-ambiguous-values" data-case="ambiguous-values" data-striping="1" aria-describedby="desc-ambiguous-values">
+      <caption>Ambiguous values that require header context</caption>
+      <thead>
+        <tr>
+        <th data-cell="ambiguous-values:h0" scope="col">Measure</th>
+        <th data-cell="ambiguous-values:h1" scope="col">Control</th>
+        <th data-cell="ambiguous-values:h2" scope="col">Treatment</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th data-cell="ambiguous-values:r0c0" scope="row">Blood pressure</th>
+            <td data-cell="ambiguous-values:r0c1">120</td>
+            <td data-cell="ambiguous-values:r0c2">118</td>
+          </tr>
+          <tr class="even">
+            <th data-cell="ambiguous-values:r1c0" scope="row">Heart rate</th>
+            <td data-cell="ambiguous-values:r1c1">72</td>
+            <td data-cell="ambiguous-values:r1c2">70</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-ambiguous-values" class="case-desc">Bare numbers and short labels whose meaning depends entirely on the row and column headers.</p>
+  </section>
+
+<section class="case" id="case-offset-row-header">
+    <h2>offset-row-header: Offset row header after a checkbox column</h2>
+    <p class="case-summary">A selection column precedes the row header, as with #type =&gt; tableselect. The row header is not the first cell.</p>
+    <table id="t-offset-row-header" data-case="offset-row-header" data-striping="1" aria-describedby="desc-offset-row-header">
+      <caption>Offset row header after a checkbox column</caption>
+      <thead>
+        <tr>
+        <th data-cell="offset-row-header:h0" scope="col"></th>
+        <th data-cell="offset-row-header:h1" scope="col">Task</th>
+        <th data-cell="offset-row-header:h2" scope="col">Owner</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="offset-row-header:r0c0"><input type="checkbox" aria-label="Select Prepare report"></td>
+            <th data-cell="offset-row-header:r0c1">Prepare report</th>
+            <td data-cell="offset-row-header:r0c2">Ana</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="offset-row-header:r1c0"><input type="checkbox" aria-label="Select Review report"></td>
+            <th data-cell="offset-row-header:r1c1">Review report</th>
+            <td data-cell="offset-row-header:r1c2">Ben</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-offset-row-header" class="case-desc">A selection column precedes the row header, as with #type =&gt; tableselect. The row header is not the first cell.</p>
+  </section>
+
+<section class="case" id="case-mixed-header-data">
+    <h2>mixed-header-data: Mixed header and data cells in one row</h2>
+    <p class="case-summary">One row has two header cells and one data cell. A header cell can in principle label the row and the cell beside it.</p>
+    <table id="t-mixed-header-data" data-case="mixed-header-data" data-striping="1" aria-describedby="desc-mixed-header-data">
+      <caption>Mixed header and data cells in one row</caption>
+      <thead>
+        <tr>
+        <th data-cell="mixed-header-data:h0" scope="col">Item</th>
+        <th data-cell="mixed-header-data:h1" scope="col">Result</th>
+        <th data-cell="mixed-header-data:h2" scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th data-cell="mixed-header-data:r0c0" scope="row">Widget A</th>
+            <th data-cell="mixed-header-data:r0c1">Pass</th>
+            <td data-cell="mixed-header-data:r0c2">Checked twice</td>
+          </tr>
+          <tr class="even">
+            <th data-cell="mixed-header-data:r1c0" scope="row">Widget B</th>
+            <td data-cell="mixed-header-data:r1c1">Fail</td>
+            <td data-cell="mixed-header-data:r1c2">Retest</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-mixed-header-data" class="case-desc">One row has two header cells and one data cell. A header cell can in principle label the row and the cell beside it.</p>
+  </section>
+
+<section class="case" id="case-all-header-row">
+    <h2>all-header-row: All-header row used as a sub-heading inside tbody</h2>
+    <p class="case-summary">A whole row of &lt;th&gt; in the middle of the body acts as a section label, not as row headers.</p>
+    <table id="t-all-header-row" data-case="all-header-row" data-striping="1" aria-describedby="desc-all-header-row">
+      <caption>All-header row used as a sub-heading inside tbody</caption>
+      <thead>
+        <tr>
+        <th data-cell="all-header-row:h0" scope="col">Item</th>
+        <th data-cell="all-header-row:h1" scope="col">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="all-header-row:r0c0">Apples</td>
+            <td data-cell="all-header-row:r0c1">5</td>
+          </tr>
+          <tr class="even">
+            <th data-cell="all-header-row:r1c0">Fruit totals</th>
+            <th data-cell="all-header-row:r1c1">See below</th>
+          </tr>
+          <tr class="odd">
+            <td data-cell="all-header-row:r2c0">Pears</td>
+            <td data-cell="all-header-row:r2c1">8</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-all-header-row" class="case-desc">A whole row of &lt;th&gt; in the middle of the body acts as a section label, not as row headers.</p>
+  </section>
+
+<section class="case" id="case-full-width-section">
+    <h2>full-width-section: Full-width section heading inside tbody</h2>
+    <p class="case-summary">A single header cell with colspan covering the table labels the following rows.</p>
+    <table id="t-full-width-section" data-case="full-width-section" data-striping="1" aria-describedby="desc-full-width-section">
+      <caption>Full-width section heading inside tbody</caption>
+      <thead>
+        <tr>
+        <th data-cell="full-width-section:h0" scope="col">Item</th>
+        <th data-cell="full-width-section:h1" scope="col">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="full-width-section:r0c0">Apples</td>
+            <td data-cell="full-width-section:r0c1">5</td>
+          </tr>
+          <tr class="even">
+            <th colspan="2" data-cell="full-width-section:r1c0">Fruit</th>
+          </tr>
+          <tr class="odd">
+            <td data-cell="full-width-section:r2c0">Pears</td>
+            <td data-cell="full-width-section:r2c1">8</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-full-width-section" class="case-desc">A single header cell with colspan covering the table labels the following rows.</p>
+  </section>
+
+<section class="case" id="case-middle-header">
+    <h2>middle-header: Header cell in the middle of a data row</h2>
+    <p class="case-summary">A &lt;th&gt; appears after two data cells. Whatever it labels, it is not the row header at the start of the row.</p>
+    <table id="t-middle-header" data-case="middle-header" data-striping="1" aria-describedby="desc-middle-header">
+      <caption>Header cell in the middle of a data row</caption>
+      <thead>
+        <tr>
+        <th data-cell="middle-header:h0" scope="col">Item</th>
+        <th data-cell="middle-header:h1" scope="col">Status</th>
+        <th data-cell="middle-header:h2" scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="middle-header:r0c0">Widget A</td>
+            <th data-cell="middle-header:r0c1">Approved</th>
+            <td data-cell="middle-header:r0c2">Checked</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="middle-header:r1c0">Widget B</td>
+            <td data-cell="middle-header:r1c1">Rejected</td>
+            <td data-cell="middle-header:r1c2">Retest</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-middle-header" class="case-desc">A &lt;th&gt; appears after two data cells. Whatever it labels, it is not the row header at the start of the row.</p>
+  </section>
+
+<section class="case" id="case-footer-totals">
+    <h2>footer-totals: Footer totals</h2>
+    <p class="case-summary">A tfoot row whose first cell is a header (&quot;Total&quot;) and whose second cell is a total value.</p>
+    <table id="t-footer-totals" data-case="footer-totals" data-striping="1" aria-describedby="desc-footer-totals">
+      <caption>Footer totals</caption>
+      <thead>
+        <tr>
+        <th data-cell="footer-totals:h0" scope="col">Description</th>
+        <th data-cell="footer-totals:h1" scope="col">Amount</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="footer-totals:r0c0">Item 1</td>
+            <td data-cell="footer-totals:r0c1">10</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="footer-totals:r1c0">Item 2</td>
+            <td data-cell="footer-totals:r1c1">20</td>
+          </tr>
+      </tbody>
+      <tfoot>
+          <tr>
+            <th data-cell="footer-totals:f0c0" scope="row">Total</th>
+            <td data-cell="footer-totals:f0c1">30</td>
+          </tr>
+      </tfoot>
+    </table>
+    <p id="desc-footer-totals" class="case-desc">A tfoot row whose first cell is a header (&quot;Total&quot;) and whose second cell is a total value.</p>
+  </section>
+
+<section class="case" id="case-explicit-scope-preserved">
+    <h2>explicit-scope-preserved: Explicit rowgroup and colgroup scope</h2>
+    <p class="case-summary">Developer-provided scope values plus explicit colgroup attributes must survive any automatic rule.</p>
+    <table id="t-explicit-scope-preserved" data-case="explicit-scope-preserved" data-striping="1" aria-describedby="desc-explicit-scope-preserved">
+      <caption>Explicit rowgroup and colgroup scope</caption>
+        <colgroup class="fixture-colgroup-region">
+          <col class="fixture-col-region">
+        </colgroup>
+        <colgroup class="fixture-colgroup-quarters">
+          <col class="fixture-col-q1">
+          <col class="fixture-col-q2">
+        </colgroup>
+      <thead>
+        <tr>
+        <th scope="colgroup" id="rg-region" data-cell="explicit-scope-preserved:h0" scope="colgroup">Region</th>
+        <th data-cell="explicit-scope-preserved:h1" scope="col">Q1</th>
+        <th data-cell="explicit-scope-preserved:h2" scope="col">Q2</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th scope="rowgroup" data-cell="explicit-scope-preserved:r0c0" scope="rowgroup">North</th>
+            <td data-cell="explicit-scope-preserved:r0c1">10</td>
+            <td data-cell="explicit-scope-preserved:r0c2">20</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="explicit-scope-preserved:r1c0">South</td>
+            <td data-cell="explicit-scope-preserved:r1c1">30</td>
+            <td data-cell="explicit-scope-preserved:r1c2">40</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-explicit-scope-preserved" class="case-desc">Developer-provided scope values plus explicit colgroup attributes must survive any automatic rule.</p>
+  </section>
+
+<section class="case" id="case-explicit-headers-id">
+    <h2>explicit-headers-id: Explicit headers and id associations</h2>
+    <p class="case-summary">Header cells carry ids; data cells name them in headers=. The explicit graph must be left alone.</p>
+    <table id="t-explicit-headers-id" data-case="explicit-headers-id" data-striping="1" aria-describedby="desc-explicit-headers-id">
+      <caption>Explicit headers and id associations</caption>
+      <thead>
+        <tr>
+        <th id="h-name" data-cell="explicit-headers-id:h0" scope="col">Name</th>
+        <th id="h-age" data-cell="explicit-headers-id:h1" scope="col">Age</th>
+        <th id="h-city" data-cell="explicit-headers-id:h2" scope="col">City</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th id="r-ana" data-cell="explicit-headers-id:r0c0" scope="row">Ana</th>
+            <td headers="h-age r-ana" data-cell="explicit-headers-id:r0c1">34</td>
+            <td headers="h-city r-ana" data-cell="explicit-headers-id:r0c2">Lisbon</td>
+          </tr>
+          <tr class="even">
+            <th id="r-ben" data-cell="explicit-headers-id:r1c0" scope="row">Ben</th>
+            <td headers="h-age r-ben" data-cell="explicit-headers-id:r1c1">41</td>
+            <td headers="h-city r-ben" data-cell="explicit-headers-id:r1c2">Porto</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-explicit-headers-id" class="case-desc">Header cells carry ids; data cells name them in headers=. The explicit graph must be left alone.</p>
+  </section>
+
+<section class="case" id="case-colspan-rowspan">
+    <h2>colspan-rowspan: Colspan and rowspan</h2>
+    <p class="case-summary">A spanning row header labels two rows; a spanning column header covers two columns.</p>
+    <table id="t-colspan-rowspan" data-case="colspan-rowspan" data-striping="1" aria-describedby="desc-colspan-rowspan">
+      <caption>Colspan and rowspan</caption>
+      <thead>
+        <tr>
+        <th rowspan="1" data-cell="colspan-rowspan:h0" scope="col">Item</th>
+        <th colspan="2" data-cell="colspan-rowspan:h1" scope="col">Scores</th>
+        <th data-cell="colspan-rowspan:h3" scope="col">Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th rowspan="2" data-cell="colspan-rowspan:r0c0" scope="row">Group A</th>
+            <td data-cell="colspan-rowspan:r0c1">10</td>
+            <td data-cell="colspan-rowspan:r0c2">20</td>
+            <td data-cell="colspan-rowspan:r0c3">First</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="colspan-rowspan:r1c1">11</td>
+            <td data-cell="colspan-rowspan:r1c2">21</td>
+            <td data-cell="colspan-rowspan:r1c3">Second</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-colspan-rowspan" class="case-desc">A spanning row header labels two rows; a spanning column header covers two columns.</p>
+  </section>
+
+<section class="case" id="case-empty-state">
+    <h2>empty-state: Empty table</h2>
+    <p class="case-summary">A header row and no data rows; the empty message is one cell spanning all columns.</p>
+    <table id="t-empty-state" data-case="empty-state" data-striping="1" aria-describedby="desc-empty-state">
+      <caption>Empty table</caption>
+      <thead>
+        <tr>
+        <th data-cell="empty-state:h0" scope="col">Name</th>
+        <th data-cell="empty-state:h1" scope="col">Value</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td colspan="2" class="empty message" data-cell="empty-state:empty">No records found.</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-empty-state" class="case-desc">A header row and no data rows; the empty message is one cell spanning all columns.</p>
+  </section>
+
+<section class="case" id="case-sortable">
+    <h2>sortable: Sortable columns</h2>
+    <p class="case-summary">Header cells are sort links with aria-sort on the active column, as Drupal table sorting renders them.</p>
+    <table id="t-sortable" data-case="sortable" data-striping="1" aria-describedby="desc-sortable">
+      <caption>Sortable columns</caption>
+      <thead>
+        <tr>
+        <th sortAttr="ascending" class="is-active" data-cell="sortable:h0" scope="col"><a href="?order=name&amp;sort=asc">Name</a></th>
+        <th data-cell="sortable:h1" scope="col"><a href="?order=score&amp;sort=desc">Score</a></th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="sortable:r0c0">Ana</td>
+            <td data-cell="sortable:r0c1">92</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="sortable:r1c0">Ben</td>
+            <td data-cell="sortable:r1c1">78</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-sortable" class="case-desc">Header cells are sort links with aria-sort on the active column, as Drupal table sorting renders them.</p>
+  </section>
+
+<section class="case" id="case-responsive">
+    <h2>responsive: Responsive columns</h2>
+    <p class="case-summary">Header cells carry priority classes that Drupal copies onto the body cells and hides at narrow widths.</p>
+    <table id="t-responsive" data-case="responsive" class="responsive-enabled" data-striping="1" aria-describedby="desc-responsive">
+      <caption>Responsive columns</caption>
+      <thead>
+        <tr>
+        <th data-cell="responsive:h0" scope="col">Name</th>
+        <th class="priority-medium" data-cell="responsive:h1" scope="col">Role</th>
+        <th class="priority-low" data-cell="responsive:h2" scope="col">Score</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="responsive:r0c0">Ana</td>
+            <td class="priority-medium" data-cell="responsive:r0c1">Editor</td>
+            <td class="priority-low" data-cell="responsive:r0c2">92</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="responsive:r1c0">Ben</td>
+            <td class="priority-medium" data-cell="responsive:r1c1">Viewer</td>
+            <td class="priority-low" data-cell="responsive:r1c2">78</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-responsive" class="case-desc">Header cells carry priority classes that Drupal copies onto the body cells and hides at narrow widths.</p>
+  </section>
+
+<section class="case" id="case-tableselect">
+    <h2>tableselect: Tableselect with a selection column</h2>
+    <p class="case-summary">The selection column is added before the developer headers and row cells, exactly as Table::processTable does.</p>
+    <table id="t-tableselect" data-case="tableselect" aria-describedby="desc-tableselect">
+      <caption>Tableselect with a selection column</caption>
+      <thead>
+        <tr>
+        <th data-cell="tableselect:h0" scope="col"></th>
+        <th data-cell="tableselect:h1" scope="col">Task</th>
+        <th data-cell="tableselect:h2" scope="col">Owner</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td data-cell="tableselect:r0c0"><input type="checkbox" aria-label="Select Ship order"></td>
+            <td data-cell="tableselect:r0c1">Ship order</td>
+            <td data-cell="tableselect:r0c2">Ana</td>
+          </tr>
+          <tr class="even">
+            <td data-cell="tableselect:r1c0"><input type="checkbox" aria-label="Select Invoice"></td>
+            <td data-cell="tableselect:r1c1">Invoice</td>
+            <td data-cell="tableselect:r1c2">Ben</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-tableselect" class="case-desc">The selection column is added before the developer headers and row cells, exactly as Table::processTable does.</p>
+  </section>
+
+<section class="case" id="case-tabledrag">
+    <h2>tabledrag: Tabledrag rows</h2>
+    <p class="case-summary">A draggable row: drag handle cell, weight field, label. Header cells describe columns only.</p>
+    <table id="t-tabledrag" data-case="tabledrag" data-drupal-tabledrag="t-tabledrag" data-striping="1" aria-describedby="desc-tabledrag">
+      <caption>Tabledrag rows</caption>
+      <thead>
+        <tr>
+        <th data-cell="tabledrag:h0" scope="col">Item <span class="tabledrag-toggle-weight"></span></th>
+        <th data-cell="tabledrag:h1" scope="col">Weight</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <td class="tabledrag-cell" data-cell="tabledrag:r0c0"><a href="#" class="tabledrag-handle" aria-label="Reorder Item 1"></a></td>
+            <td data-cell="tabledrag:r0c1"><input type="text" size="4" value="0" aria-label="Weight for Item 1"></td>
+          </tr>
+          <tr class="even">
+            <td class="tabledrag-cell" data-cell="tabledrag:r1c0"><a href="#" class="tabledrag-handle" aria-label="Reorder Item 2"></a></td>
+            <td data-cell="tabledrag:r1c1"><input type="text" size="4" value="1" aria-label="Weight for Item 2"></td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-tabledrag" class="case-desc">A draggable row: drag handle cell, weight field, label. Header cells describe columns only.</p>
+  </section>
+
+<section class="case" id="case-wrong-explicit-scope">
+    <h2>wrong-explicit-scope: Deliberately wrong explicit scope (negative control)</h2>
+    <p class="case-summary">Explicit scope values contradict the visual table. Tests must not silently &quot;fix&quot; developer intent, and AT output should be wrong.</p>
+    <table id="t-wrong-explicit-scope" data-case="wrong-explicit-scope" data-striping="1" aria-describedby="desc-wrong-explicit-scope">
+      <caption>Deliberately wrong explicit scope (negative control)</caption>
+      <thead>
+        <tr>
+        <th scope="row" data-cell="wrong-explicit-scope:h0" scope="row">Quarter</th>
+        <th scope="col" data-cell="wrong-explicit-scope:h1" scope="col">Q1</th>
+        <th scope="col" data-cell="wrong-explicit-scope:h2" scope="col">Q2</th>
+        </tr>
+      </thead>
+      <tbody>
+          <tr class="odd">
+            <th scope="col" data-cell="wrong-explicit-scope:r0c0" scope="col">Revenue</th>
+            <td data-cell="wrong-explicit-scope:r0c1">10</td>
+            <td data-cell="wrong-explicit-scope:r0c2">20</td>
+          </tr>
+      </tbody>
+    </table>
+    <p id="desc-wrong-explicit-scope" class="case-desc">Explicit scope values contradict the visual table. Tests must not silently &quot;fix&quot; developer intent, and AT output should be wrong.</p>
+  </section>
+</body>
+</html>
