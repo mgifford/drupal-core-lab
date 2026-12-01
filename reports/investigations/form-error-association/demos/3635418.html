@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A summary link that points at a widget container — Drupal core lab demonstration</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.6 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; }
+  code, .frag { font-family: ui-monospace, monospace; }
+  .pair { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .card { flex: 1 1 18rem; border: 1px solid CanvasText; border-radius: .4rem; padding: 1rem; }
+  .card.bad { border-width: 3px; }
+  .card.good { border-width: 3px; }
+  .label { font-weight: 700; }
+  .missing { outline: 3px dashed currentColor; padding: .5rem; }
+  .status { margin-top: 1rem; min-height: 1.5rem; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .note { border-left: 4px solid currentColor; padding-left: .75rem; }
+  table { border-collapse: collapse; } th, td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid; }
+</style>
+</head>
+<body>
+<a href="#main">Skip to the demonstration</a>
+<main id="main">
+<h1>A summary link that points at a widget container</h1>
+<p><strong>Issue:</strong> <a href="https://www.drupal.org/project/drupal/issues/3635418">#3635418</a>.
+<strong>Status:</strong> a rendered-HTML illustration from the Lab, not a Drupal site.</p>
+<p class="note">This page shows the HTML a Drupal form produces. It does <em>not</em> reproduce
+Drupal's server-side validation, its element lookup, or its theme pipeline. The fragments below are
+the ones the Lab measured; activating a broken link here has the same visible effect as in Drupal —
+nothing — but for illustration only.</p>
+<p>A required <code>text_long</code> field with two deltas. Validation fails on the second delta, so the summary links to it.</p>
+
+<div class="pair">
+  <section class="card bad" aria-labelledby="3635418-before">
+    <h2 id="3635418-before">Before — what is rendered today</h2>
+    <p class="frag">Fragment: <code>#edit-field-tags-1</code></p>
+<p><a href="#edit-field-tags-1" data-demo>Tags</a></p>
+<p>Matches nothing: the widget item container's id is never printed.</p>
+  </section>
+  <section class="card good" aria-labelledby="3635418-after">
+    <h2 id="3635418-after">After — the intended target</h2>
+    <p class="frag">Fragment: <code>#edit-field-tags-1-value</code></p>
+<p><a href="#edit-field-tags-1-value" data-demo>Tags</a></p>
+<p>Matches the textarea below.</p>
+  </section>
+</div>
+
+<h2>The control under test (rendered once)</h2>
+<label for="edit-field-tags-1-value">Tags, delta 2</label>
+<textarea id="edit-field-tags-1-value" name="field_tags[1][value]" rows="2"></textarea>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<h2>Why the two differ</h2>
+<p>The widget's <code>errorElement()</code> returns the item container rather than its <code>value</code> child. The container's <code>#id</code> is never printed, so the fragment has no target. Returning <code>$element[&apos;value&apos;]</code> gives the textarea's own id.</p>
+<table><caption>Measured on core 0387fb948f7 and with MR !17698</caption>
+<thead><tr><th>Shape</th><th>Pristine fragment</th><th>Matches</th><th>With !17698</th></tr></thead>
+<tbody>
+<tr><td>text_long, delta 2</td><td><code>#edit-field-lab-textarea-1</code></td><td>0 elements</td><td>PASS</td></tr>
+<tr><td>text, delta 2</td><td><code>#edit-field-lab-textfield-1</code></td><td>0 elements</td><td>PASS</td></tr>
+</tbody></table>
+<p><a href="index.html">All demonstrations</a></p>
+</main>
+<script>
+  const status = document.getElementById('status');
+  document.querySelectorAll('a[data-demo]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const target = document.getElementById(id);
+      status.textContent = target
+        ? 'The fragment resolved to <' + target.tagName.toLowerCase() + ' id="' + id + '">.'
+        : 'The fragment ' + a.getAttribute('href') + ' matches no element on this page. Nothing moves.';
+    });
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An error owned by an element that is never printed — Drupal core lab demonstration</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.6 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; }
+  code, .frag { font-family: ui-monospace, monospace; }
+  .pair { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .card { flex: 1 1 18rem; border: 1px solid CanvasText; border-radius: .4rem; padding: 1rem; }
+  .card.bad { border-width: 3px; }
+  .card.good { border-width: 3px; }
+  .label { font-weight: 700; }
+  .missing { outline: 3px dashed currentColor; padding: .5rem; }
+  .status { margin-top: 1rem; min-height: 1.5rem; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .note { border-left: 4px solid currentColor; padding-left: .75rem; }
+  table { border-collapse: collapse; } th, td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid; }
+</style>
+</head>
+<body>
+<a href="#main">Skip to the demonstration</a>
+<main id="main">
+<h1>An error owned by an element that is never printed</h1>
+<p><strong>Issue:</strong> <a href="https://www.drupal.org/project/drupal/issues/3589057">#3589057</a>.
+<strong>Status:</strong> a rendered-HTML illustration from the Lab, not a Drupal site.</p>
+<p class="note">This page shows the HTML a Drupal form produces. It does <em>not</em> reproduce
+Drupal's server-side validation, its element lookup, or its theme pipeline. The fragments below are
+the ones the Lab measured; activating a broken link here has the same visible effect as in Drupal —
+nothing — but for illustration only.</p>
+<p>A field widget owns the error. The logical name resolves to it correctly; its id is simply not in the page.</p>
+
+<div class="pair">
+  <section class="card bad" aria-labelledby="3589057-before">
+    <h2 id="3589057-before">Before — what is rendered today</h2>
+    <p class="frag">Fragment: <code>#edit-field-myfield</code> — the widget container</p>
+<p><a href="#edit-field-myfield" data-demo>My field</a></p>
+<p>Matches nothing. Only the wrapper and the control are printed.</p>
+  </section>
+  <section class="card good" aria-labelledby="3589057-after">
+    <h2 id="3589057-after">After — the intended target</h2>
+    <p class="frag">Fragment: <code>#edit-field-myfield-0-value</code> — the control</p>
+<p><a href="#edit-field-myfield-0-value" data-demo>My field</a></p>
+<p>Matches the input below.</p>
+  </section>
+</div>
+
+<h2>The control under test (rendered once)</h2>
+<div id="edit-field-myfield-wrapper">
+  <label for="edit-field-myfield-0-value">My field</label>
+  <input id="edit-field-myfield-0-value" name="field_myfield[0][value]">
+</div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<h2>Why the two differ</h2>
+<p><code>setErrorByName()</code> stores a string and performs no lookup; <code>FormElementHelper::getElementByName()</code> matched the intended element by <code>#parents</code>. The failure is that the element's <code>#id</code> is not printed. Walking to the parent wrapper does not fix it either — measured: the wrapper id is also absent for image and file widgets, and the file widget regresses.</p>
+<table><caption>Measured with a lab port of MR !16017 on core 0387fb948f7</caption>
+<thead><tr><th>Scenario</th><th>Pristine</th><th>!16017 (port)</th></tr></thead>
+<tbody>
+<tr><td>image widget</td><td>FAIL <code>#edit-field-lab-image-0</code></td><td>FAIL <code>#edit-field-lab-image</code></td></tr>
+<tr><td>file widget</td><td>PASS</td><td>FAIL <code>#edit-field-lab-file</code></td></tr>
+<tr><td>nested container</td><td>FAIL</td><td>FAIL</td></tr>
+</tbody></table>
+<p><a href="index.html">All demonstrations</a></p>
+</main>
+<script>
+  const status = document.getElementById('status');
+  document.querySelectorAll('a[data-demo]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const target = document.getElementById(id);
+      status.textContent = target
+        ? 'The fragment resolved to <' + target.tagName.toLowerCase() + ' id="' + id + '">.'
+        : 'The fragment ' + a.getAttribute('href') + ' matches no element on this page. Nothing moves.';
+    });
+  });
+</script>
+</body>
+</html>

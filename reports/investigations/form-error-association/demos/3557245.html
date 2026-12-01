@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A logical id that is not the rendered id — Drupal core lab demonstration</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.6 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; }
+  code, .frag { font-family: ui-monospace, monospace; }
+  .pair { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .card { flex: 1 1 18rem; border: 1px solid CanvasText; border-radius: .4rem; padding: 1rem; }
+  .card.bad { border-width: 3px; }
+  .card.good { border-width: 3px; }
+  .label { font-weight: 700; }
+  .missing { outline: 3px dashed currentColor; padding: .5rem; }
+  .status { margin-top: 1rem; min-height: 1.5rem; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .note { border-left: 4px solid currentColor; padding-left: .75rem; }
+  table { border-collapse: collapse; } th, td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid; }
+</style>
+</head>
+<body>
+<a href="#main">Skip to the demonstration</a>
+<main id="main">
+<h1>A logical id that is not the rendered id</h1>
+<p><strong>Issue:</strong> <a href="https://www.drupal.org/project/drupal/issues/3557245">#3557245</a>.
+<strong>Status:</strong> a rendered-HTML illustration from the Lab, not a Drupal site.</p>
+<p class="note">This page shows the HTML a Drupal form produces. It does <em>not</em> reproduce
+Drupal's server-side validation, its element lookup, or its theme pipeline. The fragments below are
+the ones the Lab measured; activating a broken link here has the same visible effect as in Drupal —
+nothing — but for illustration only.</p>
+<p>An element declares both <code>#id</code> and <code>#attributes[&apos;id&apos;]</code>, and the two differ. Drupal renders the attribute id.</p>
+
+<div class="pair">
+  <section class="card bad" aria-labelledby="3557245-before">
+    <h2 id="3557245-before">Before — what is rendered today</h2>
+    <p class="frag">Fragment: <code>#lab-fapi-id</code> — built from <code>#id</code></p>
+<p><a href="#lab-fapi-id" data-demo>Custom ID</a></p>
+<p>Matches nothing: the element renders <code>lab-rendered-id</code>.</p>
+  </section>
+  <section class="card good" aria-labelledby="3557245-after">
+    <h2 id="3557245-after">After — the intended target</h2>
+    <p class="frag">Fragment: <code>#lab-rendered-id</code> — built from <code>#attributes[&apos;id&apos;]</code></p>
+<p><a href="#lab-rendered-id" data-demo>Custom ID</a></p>
+<p>Matches the input below.</p>
+  </section>
+</div>
+
+<h2>The control under test (rendered once)</h2>
+<label for="lab-rendered-id">Custom ID</label>
+<input id="lab-rendered-id" name="custom" aria-describedby="lab-help">
+<p id="lab-help">Author-supplied help.</p>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<h2>Why the two differ</h2>
+<p>Form preprocessing seeds the template attribute <code>id</code> from <code>#id</code>; <code>ThemeManager::render()</code> then merges the element's <code>#attributes</code> over it, so <code>#attributes[&apos;id&apos;]</code> wins in the HTML. Preferring it fixes this shape — but not the image widget, where the owning element has no such attribute and the control is <code>…-0-upload</code>.</p>
+<table><caption>The identifier guard measured at MR !16520 head 4627ee349194</caption>
+<thead><tr><th><code>#id</code></th><th>Usable fragment?</th><th>Pristine</th><th>!16520</th></tr></thead>
+<tbody>
+<tr><td>absent</td><td>no</td><td>no link</td><td>link with empty fragment</td></tr>
+<tr><td><code>''</code></td><td>no</td><td>no link</td><td>link with empty fragment</td></tr>
+<tr><td><code>0</code></td><td>no</td><td>no link</td><td>no link</td></tr>
+<tr><td><code>'0'</code></td><td>yes</td><td>no link</td><td>link</td></tr>
+</tbody></table>
+<p><a href="index.html">All demonstrations</a></p>
+</main>
+<script>
+  const status = document.getElementById('status');
+  document.querySelectorAll('a[data-demo]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const target = document.getElementById(id);
+      status.textContent = target
+        ? 'The fragment resolved to <' + target.tagName.toLowerCase() + ' id="' + id + '">.'
+        : 'The fragment ' + a.getAttribute('href') + ' matches no element on this page. Nothing moves.';
+    });
+  });
+</script>
+</body>
+</html>
