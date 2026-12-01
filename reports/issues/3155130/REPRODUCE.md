@@ -5,6 +5,8 @@ Project: https://www.drupal.org/project/text_with_summary
 Variant: [`3155130-contrib`](variants.json) (Before = pristine `2.0.x`, After = the two patches)
 
 There are two routes: the lab pair (recommended, and what the evidence uses) and a standalone module checkout.
+For paste-ready steps to put on the issue, and the recipe that builds the same fields, see
+[STEPS-TO-REPRODUCE.md](STEPS-TO-REPRODUCE.md).
 
 ## A. The lab pair
 
@@ -126,6 +128,9 @@ The module requires Drupal `^11.5 || ^12`. To run the tests outside the lab, put
 `modules/contrib/text_with_summary`, enable `text_with_summary` and the test module `text_summary_test` (test extensions
 must be discoverable), and run the same PHPUnit command as above from the site root. The lab env is the reproducible
 route because it pins core, Claro, the browser and the fixture.
+
+To open the merge request from this checkout, follow [MR-DESCRIPTION.md](MR-DESCRIPTION.md): file the issue in the
+`text_with_summary` queue, create the issue fork, then push the two commits and paste the MR description.
 
 ## What to check by hand
 
