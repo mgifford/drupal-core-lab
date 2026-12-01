@@ -57,7 +57,8 @@ active, `stop`, `reset`, `delete`, `retire` and `chrome stop` refuse unless `--f
 lease is **unknown**, never proof of idle.
 
 The add-on also starts a Selenium Chrome container for each environment. The lab's Playwright scripts use the host browser, but
-`ddev phpunit` FunctionalJavascript tests and `ddev nightwatch` need this container. `node scripts/lab-env.mjs chrome <slug>
+`ddev phpunit` FunctionalJavascript tests and `ddev nightwatch` need this container. It holds about 285 MiB each while idle
+(`reports/resources/BASELINE.md`), so `lab-env.mjs start` stops it after starting the pair; `start <slug> --chrome` keeps it. `node scripts/lab-env.mjs chrome <slug>
 stop` stops only the pair's Chrome containers (Drupal stays up); `chrome <slug> start` waits for Selenium before it reports
 success. `scripts/try-tests.mjs` detects FunctionalJavascript tests and starts Chrome on both sides; `ddev nightwatch` still needs an explicit `chrome <slug> start`.
 

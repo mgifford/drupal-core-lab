@@ -78,6 +78,16 @@ function pagePathOf(url) {
   return { origin: parsed.origin, host: parsed.hostname.toLowerCase(), path: sanitisePath(parsed.pathname), queryNames: [...new Set(parsed.searchParams.keys())].sort(), hash: parsed.hash ? '[present]' : null };
 }
 
+// The security boundary alone: is this URL a Lab page (a registered environment host or a loopback fixture)? It does none
+// of resolvePageContext's provenance work (variants, git, patch hashes), so it is cheap enough for every recorder report.
+export function isLabUrl(url, envHosts) {
+  let parsed;
+  try { parsed = new URL(String(url)); } catch { return false; }
+  if (!/^https?:$/.test(parsed.protocol)) return false;
+  const host = parsed.hostname.toLowerCase();
+  return LOOPBACK.has(host) || (envHosts || loadEnvHosts()).has(host);
+}
+
 // Resolve a page URL to a run context. hint = { variant, scenario } from the session manifest or the checkpoint request.
 // Returns { allowed, reason, kind, env, side, variant, page, core, patches, candidates }.
 export function resolvePageContext(url, { hint = {}, allVariants, envHosts } = {}) {

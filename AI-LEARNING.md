@@ -707,6 +707,39 @@ Built the "evaluate the state the person reached, not just the page load" capabi
 - **Tree hashes prove equivalence; patch text does not.** The Lab patch and the MR diff differed in bytes (abbreviated
   `index` lines, hunk context) but produced the same tree. `apply --cached` + `write-tree` settles identity in seconds.
 
+## Learnings from the review, performance and token pass (2026-12-01, branch `infra/search-ignore-ci-dedupe`)
+- **Measure before recommending.** I told the owner to drop `fetch-depth: 0` in CI to save "329 MB". Measured, the tip
+  blobs are about 343 MB and the whole history adds about 1.4 MB, and `patch-change.mjs` needs `merge-base`. The setting
+  stayed. A saving that is not measured is a guess, and a wrong guess costs the owner a decision.
+- **Measure before a number goes into a file.** I wrote "0.9 MB" into the `.ignore` comment before running the search;
+  the measured figure was 1.0 MB. Run first, then write.
+- **`.ignore` helps only ripgrep and the tools built on it.** Git does not read it, and `rtk grep` is BSD grep, so it
+  does not either. Measured with rg: an unscoped `aria-describedby` search fell from 18.4 MB to 1.0 MB of output.
+- **Fix findings against `origin/main`, not the shared checkout.** The shared checkout was on another session's branch
+  with uncommitted work. Each fix was made in a separate worktree from `origin/main`, so nothing there changed.
+- **A browser binding needs a per-call origin check.** The Playwright MCP `--init-page` hook exposes `__labReport` in
+  every tab, so any page the agent opens could write into a Lab report. The test proved itself with a negative control:
+  with the old hook put back, 2 of its 3 tests fail.
+- **Sandbox failures look like lab failures.** Sandboxed, selftest reported 13 PERMISSION failures (`EPERM` on
+  127.0.0.1), and `git worktree add` and commits in a secondary worktree failed. Unsandboxed, all passed (rule 22).
+- **Never `ls` a run folder.** One listing cost about 400 lines of context. Count with `find <dir> -type f | wc -l`.
+- **`lab-env.mjs start` and `stop` run `pkill -f tools/compare/serve.mjs`**, which stops every viewer on the machine,
+  including other sessions' viewers. Not fixed yet. Test `lab-env.mjs` changes with stand-in `ddev`, `docker`, `pkill`
+  and `node` on `PATH`, never the real ones.
+- **A cut with no gate grows back.** `AGENTS.md` went from 7 KB (2026-10-15) to 22.5 KB in six weeks. It is now 12.6 KB,
+  and selftest fails above 14,000 bytes. A script confirmed that each line that moved exists word for word in its new
+  file, so the shorter file is checked, not assumed.
+- **Measure idle cost too.** With OS dark emulation off, the viewer still rewrote CSS media rules on every DOM mutation
+  (20 writes per 20 mutations). A guard brought that to 0, and the computed colours stayed the same.
+- **zsh does not split an unquoted variable into words.** `$extra` holding two flags reached rg as one argument. Pass
+  the flags literally, or use an array.
+- **A selftest timeout leaves fixtures that fail the next checks with misleading errors.** With swap at 90%, the
+  "lab tools" group (82 files, one at a time, 600 s limit) was killed mid-run. `setup-contrib.test.mjs` had not cleaned
+  up, so `reports/issues/99000007/` failed `validate-data` and `build-cloud --check`, and the stale
+  `envs/.contrib/zzcontrib.git` (its remote a deleted temporary folder) failed the test itself with "not our ref". Timed
+  one by one, the files took 685 s, the new test 3.2 s of it. After a timeout, look for leftover fixtures before reading
+  the other failures, and move them aside rather than delete them.
+
 ## 2026-12-01: shared-checkout reconciliation, environment retention, and the "353-path" backlog
 
 Scope: resume the infrastructure handover on the shared checkout, reconcile its dirty paths, finish #3642299's evidence,

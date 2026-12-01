@@ -27,7 +27,7 @@ Current documentation for this lab (written or verified 2026-10-01), plus a `leg
 
 Elsewhere:
 - `../AGENTS.md`: how to work here, and the rules (kept short: every agent session loads it). The reference material it points to:
-  [COMMANDS.md](COMMANDS.md) (usage of each script), [ENVIRONMENTS.md](ENVIRONMENTS.md) (environments, how they are made, manual fallback, teardown),
+  [AGENT-RULES.md](AGENT-RULES.md) (resource rules and rules 13, 14, 17 to 24 in full), [COMMANDS.md](COMMANDS.md) (usage of each script), [ENVIRONMENTS.md](ENVIRONMENTS.md) (environments, how they are made, manual fallback, teardown),
   [PITFALLS.md](PITFALLS.md) (symptom and fix), [VIEWER-DEV.md](VIEWER-DEV.md) (rules for changing the viewer), [RESULTS-LAYOUT.md](RESULTS-LAYOUT.md) (where results go).
 - `../reports/issues/README.md`: every issue evaluated, and how to come back to it (generated).
 - `../tools/compare/README.md`: the side-by-side viewer, diff report, variants format.
