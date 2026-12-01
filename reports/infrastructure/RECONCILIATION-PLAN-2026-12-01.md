@@ -162,3 +162,10 @@ With the owner's approval, after this plan was written:
 replayed on `main` as `7adf4c20`) and pushed in PR #169. The PRs are #166 (evidence, 172 paths), #167 (this plan +
 read-only worktree inventory) and #169 (#3642299 evidence); none is pushed to `main` and nothing is merged.
 
+The same session then implemented the handover's "cleanup should be better" follow-up: **PR #171** adds the environment
+retention policy (`environments.max: 6`, `idle_days: 14`, `keep`), a read-only `lab-env gc` with a safe `--apply`, a
+build refusal over the cap, a `doctor` warning and `close-out --gc`. It does not delete any environment by itself; after it
+merges, `node scripts/lab-env.mjs gc` (then `--apply`) reduces the remaining 7 directories. PR #166's one CI failure was
+generated data (`reports/issues/README.md`, `FOCUS.md` out of date after adding issue folders) and was fixed by
+regenerating them in `cf39e721`.
+
