@@ -24,6 +24,20 @@ pushed to git.drupalcode.org. Every outward action below needs the owner's appro
 The patches are therefore current; no rebase is needed. The work left is to file the issue, create the issue fork, push
 the branch and open the MR with the text below.
 
+## Comparison and interdiff
+
+**Against the base.** `3155130-persistent-disclosure.patch` changes 2 files: `js/text.js` (+198/−48) and
+`TextareaWithSummaryWidget.php` (+6/−1). The tests patch changes 2 test files: `TextSummaryTestHooks.php` (+45/−2) and
+`TextareaWithSummaryTest.php` (+358/−51). Nothing else in the module is touched.
+
+**No interdiff exists, and none is needed yet.** This is the first proposal in the project, so there is no prior merge
+request tip to diff against. The 2020 core patch (comment #6) and this lab's port of it are a different design in a
+different repository, not a revision of this one; a diff between them would not be an interdiff and would mislead a
+reviewer.
+
+**When the MR gets a revision** (a review change or a rebase), keep the prior tip's commit, produce the full patch and an
+interdiff against that exact tip, and record both in [BRANCHES.md](BRANCHES.md). `AGENTS.md` rule 17.
+
 ## Step 1: file the issue in the project queue
 
 https://www.drupal.org/project/text_with_summary/issues
@@ -44,10 +58,12 @@ not the project issue summary.
 
 ## Step 2: create the issue fork and push the branch
 
-On the new issue page, choose **Create issue fork**. The fork is a new repository,
-`https://git.drupalcode.org/issue/text_with_summary-<nid>`, and starts empty.
+On the issue page, below the summary, click **Create issue fork**. The fork is a new repository,
+`https://git.drupalcode.org/issue/text_with_summary-<nid>`. You can tick the option to create a branch at the same time,
+or create it locally as below.
 
-The two patches are two commits, in this order: implementation, then tests.
+In the issue fork area, click **Get push access** (it changes to "You have push access"), then **Show commands** for the
+exact remote URL. The two patches are two commits, in this order: implementation, then tests.
 
 ```sh
 git clone https://git.drupalcode.org/project/text_with_summary.git text_with_summary
@@ -63,20 +79,23 @@ git apply ~/drupal-core-lab/reports/issues/3155130/branches/3155130-persistent-d
 git add tests/modules/text_summary_test tests/src/FunctionalJavascript/TextareaWithSummaryTest.php
 git commit -m "Issue #<nid>: add FunctionalJavascript coverage for the summary disclosure"
 
-git remote add fork https://git.drupalcode.org/issue/text_with_summary-<nid>.git
-git push fork 3155130-persistent-disclosure:3155130-persistent-disclosure
+git remote add issue-fork https://git.drupalcode.org/issue/text_with_summary-<nid>.git
+git push issue-fork 3155130-persistent-disclosure
 ```
 
-Then open the MR from `fork:3155130-persistent-disclosure` into `text_with_summary:2.0.x`. In the description, keep the
-reference to the issue (`#<nid>`) so drupal.org links them.
+Authentication: the lab's stored GitLab token has no access to this project, and SSH to git.drupalcode.org timed out
+from this machine on 2026-12-01; HTTPS read works. The push has to run where your drupal.org git credentials are
+configured.
 
 ## Step 3: merge request title and description
 
 Title:
 
 ```
-Make the "Edit summary" toggle one persistent, accessible disclosure
+Issue #<nid>: make the "Edit summary" toggle one persistent, accessible disclosure
 ```
+
+Keep the `Issue #<nid>:` prefix: drupal.org's MR guidance asks for it, and it links the MR to the issue.
 
 Description (paste as Markdown):
 
@@ -166,6 +185,20 @@ simulated RTL and text zoom, no real Windows High Contrast, no touch.
 
 Generated with the help of an LLM (DeepSeek Harness).
 ```
+
+## Step 4: open the merge request
+
+1. On the issue page, open **Issue Tools** and then **Manage forks, branches, merge requests, and access**. That opens
+   the fork management page on new.drupal.org.
+2. Next to the branch you pushed, click **Create MR**. GitLab opens the compare page.
+3. Check **From** `issue/text_with_summary-<nid>:3155130-persistent-disclosure` and **Into**
+   `project/text_with_summary:2.0.x`.
+4. Paste the title and description from Step 3. drupal.org's guidance suggests leaving **Squash commits** checked and
+   **Delete source branch** unchecked; either is fine for a two-commit MR.
+5. Click **Create merge request**, then refresh the issue page. The fork area shows the MR, for example
+   `MR !2 mergeable`.
+6. The project's GitLab CI runs `.gitlab-ci.yml` (the Drupal GitLab templates) on the MR. Record the pipeline result in
+   [EVIDENCE.md](EVIDENCE.md) section 6, which currently says the pipeline has not run.
 
 ## What the MR must not claim
 
