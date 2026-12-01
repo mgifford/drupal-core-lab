@@ -79,6 +79,12 @@ async function check() {
   console.log(`expires: ${info.expires_at || 'never'}`);
   console.log(`active: ${info.active}`);
   if (who) console.log(`user: ${who.username} (id ${who.id})`);
+  // The lab only reads. A token that can also write (api, write_repository, ...) is more than it needs if it leaks.
+  const extra = info.scopes.filter((scope) => scope !== 'read_api');
+  if (extra.length) {
+    console.error(`This token has more than read_api (${extra.join(', ')}). Replace it with a read_api-only token: docs/GITLAB-ACCESS.md.`);
+    process.exit(3);
+  }
 }
 
 const invoked = process.argv[1] && process.argv[1].endsWith('gitlab-auth.mjs');

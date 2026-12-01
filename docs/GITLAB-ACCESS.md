@@ -47,7 +47,7 @@ Keychain dialog for `/usr/bin/security` with **Always Allow**; otherwise every r
     node scripts/gitlab-auth.mjs check
 
 Prints the token's name, scopes, expiry and account — never the token. Exit 2 when nothing is stored, exit 1
-when GitLab rejects it.
+when GitLab rejects it, exit 3 when the token has any scope besides `read_api`.
 
 ## Use
 
