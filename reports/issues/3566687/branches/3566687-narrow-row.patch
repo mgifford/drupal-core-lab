@@ -1,0 +1,48 @@
+diff --git a/core/lib/Drupal/Core/Theme/ThemePreprocess.php b/core/lib/Drupal/Core/Theme/ThemePreprocess.php
+index 7c2d595d64..bc51b5267b 100644
+--- a/core/lib/Drupal/Core/Theme/ThemePreprocess.php
++++ b/core/lib/Drupal/Core/Theme/ThemePreprocess.php
+@@ -612,6 +612,11 @@ public function preprocessTable(array &$variables): void {
+           // 'field' keys.
+           $cell_attributes = new Attribute($cell);
+         }
++        // Add scope="col" to header cells for WCAG 1.3.1 compliance, but only
++        // if scope is not already set. This allows developers to override.
++        if ($is_header && !isset($cell_attributes['scope'])) {
++          $cell_attributes['scope'] = 'col';
++        }
+         $variables['header'][$col_key] = [];
+         $variables['header'][$col_key]['tag'] = $is_header ? 'th' : 'td';
+         $variables['header'][$col_key]['attributes'] = $cell_attributes;
+@@ -644,6 +649,19 @@ public function preprocessTable(array &$variables): void {
+           $variables[$section][$row_key]['attributes'] = new Attribute($row_attributes);
+           $variables[$section][$row_key]['cells'] = [];
+           if (!empty($cells)) {
++            // A scope of "row" says the header cell labels the rest of its row.
++            // Only infer it for a header cell at the start of a row that also
++            // contains data cells. Header cells used as sub-headings inside the
++            // body, and header cells that are not at the start of the row, are
++            // left to the developer.
++            $row_has_data = FALSE;
++            foreach ($cells as $candidate_cell) {
++              if (!is_array($candidate_cell) || empty($candidate_cell['header'])) {
++                $row_has_data = TRUE;
++                break;
++              }
++            }
++            $first_cell_key = array_key_first($cells);
+             // Reset the responsive index.
+             $responsive_index = -1;
+             foreach ($cells as $col_key => $cell) {
+@@ -677,6 +695,11 @@ public function preprocessTable(array &$variables): void {
+               if (isset($responsive_classes[$responsive_index])) {
+                 $cell_attributes['class'][] = $responsive_classes[$responsive_index];
+               }
++              // Add scope="row" only when the header cell is the first cell of
++              // a row that also has data cells, and scope is not already set.
++              if ($is_header && $row_has_data && $col_key === $first_cell_key && !isset($cell_attributes['scope'])) {
++                $cell_attributes['scope'] = 'row';
++              }
+               $variables[$section][$row_key]['cells'][$col_key]['tag'] = $is_header ? 'th' : 'td';
+               $variables[$section][$row_key]['cells'][$col_key]['attributes'] = new Attribute($cell_attributes);
+               $variables[$section][$row_key]['cells'][$col_key]['content'] = $cell_content;
