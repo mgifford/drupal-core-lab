@@ -1,0 +1,163 @@
+{
+  "schema_version": "0.1.0",
+  "meeting": {
+    "date": null,
+    "chair": null,
+    "attendees": [],
+    "quorum_met": false,
+    "notes": null
+  },
+  "decisions": [
+    {
+      "id": "D1",
+      "question": "Which issues form the first evaluation frame?",
+      "options": [
+        "A. 26-snapshot census",
+        "B. Fetch the missing 19 status-only issues, reaching 45",
+        "C. Add a 50-issue core-queue sample now"
+      ],
+      "recommendation": "A first, then B; C only after the pilot's precision@5 is measured.",
+      "decision": null,
+      "rationale": null,
+      "dissent": null,
+      "owner": null,
+      "decided_at": null,
+      "conditions": []
+    },
+    {
+      "id": "D2",
+      "question": "What may the system say about duplicates and supersession, and who may act?",
+      "options": [
+        "A. Recommend only; a maintainer decides",
+        "B. Record a maintainer-confirmed decision without posting",
+        "C. Auto-mark on high confidence"
+      ],
+      "recommendation": "A for phase 1; B as the record format; C rejected.",
+      "decision": null,
+      "rationale": null,
+      "dissent": null,
+      "owner": null,
+      "decided_at": null,
+      "conditions": []
+    },
+    {
+      "id": "D3",
+      "question": "Do we accept the taxonomy and the E0-E5 evidence floors?",
+      "options": [
+        "A. Accept as proposed",
+        "B. Reduce to three relationship types",
+        "C. Loosen the floors"
+      ],
+      "recommendation": "A, keeping duplicate_of requires a maintainer; compatible_with and conflicts_with require E5; shares_root_cause requires E4/E5.",
+      "decision": null,
+      "rationale": null,
+      "dissent": null,
+      "owner": null,
+      "decided_at": null,
+      "conditions": []
+    },
+    {
+      "id": "D4",
+      "question": "What may appear on the public Pages site?",
+      "options": [
+        "A. Issue number, title, relationship type, reason, evidence grade, dates, component, status only",
+        "B. Include comment excerpts",
+        "C. Include reviewer identities and review text"
+      ],
+      "recommendation": "A. No comment text, reviewer emails, local paths, private or security issues, or unpublished patches.",
+      "decision": null,
+      "rationale": null,
+      "dissent": null,
+      "owner": null,
+      "decided_at": null,
+      "conditions": [
+        "Confirm the drupal.org content licence and attribution terms before considering B."
+      ]
+    },
+    {
+      "id": "D5",
+      "question": "What storage and query interface do we build?",
+      "options": [
+        "A. JSONL canonical + SQLite build + static HTML",
+        "B. Add a read-only GraphQL service",
+        "C. Graph database"
+      ],
+      "recommendation": "A. Revisit B only if the table UI cannot answer a real cross-issue question.",
+      "decision": null,
+      "rationale": null,
+      "dissent": null,
+      "owner": null,
+      "decided_at": null,
+      "conditions": []
+    },
+    {
+      "id": "D6",
+      "question": "Do we allow embeddings or an LLM in phase 1?",
+      "options": [
+        "A. None; deterministic only",
+        "B. Local embeddings only",
+        "C. LLM rerank or extraction"
+      ],
+      "recommendation": "A. Add B or C only after the deterministic baseline's misses are measured.",
+      "decision": null,
+      "rationale": null,
+      "dissent": null,
+      "owner": null,
+      "decided_at": null,
+      "conditions": []
+    },
+    {
+      "id": "D7",
+      "question": "Is the deterministic phase 1 prototype approved?",
+      "options": [
+        "Go",
+        "Go with conditions",
+        "No-go / revise"
+      ],
+      "recommendation": "Go: read-only, 26 snapshots, no network beyond cache, no model, no UI, no upstream writes.",
+      "decision": null,
+      "rationale": null,
+      "dissent": null,
+      "owner": null,
+      "decided_at": null,
+      "conditions": [
+        "A maintainer reviews the first per-issue report before any UI work."
+      ]
+    }
+  ],
+  "actions": [
+    {
+      "id": "A1",
+      "text": "Record the decisions in this file within 48 hours.",
+      "owner": null,
+      "due": null,
+      "status": "open"
+    },
+    {
+      "id": "A2",
+      "text": "If D7 is Go: build the read-only provenance/code-overlap prototype against the 26 snapshots.",
+      "owner": null,
+      "due": null,
+      "status": "open"
+    },
+    {
+      "id": "A3",
+      "text": "Resolve the canonical target of the three duplicate-status issues before using them as evaluation anchors.",
+      "owner": null,
+      "due": null,
+      "status": "open"
+    },
+    {
+      "id": "A4",
+      "text": "Re-check the Drupal GitLab migration shape before the first fetch.",
+      "owner": null,
+      "due": null,
+      "status": "open"
+    }
+  ],
+  "phase_1": {
+    "decision": "pending",
+    "conditions": [],
+    "reviewed_at": null
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "schema_version": "0.1.0",
+  "id": "scenario:form-error-summary-link",
+  "description": "A summary link for a validation error reaches a rendered form element, and activating it moves focus there.",
+  "status": "draft",
+  "revision": "draft-1",
+  "components": ["inline_form_errors.module", "forms system", "text.module"],
+  "gherkin": [
+    "Feature: Error-summary links reach the invalid field",
+    "",
+    "  Background:",
+    "    Given a content type with a required text field and a required textarea field",
+    "    And the Inline Form Errors module is enabled",
+    "    And the form is displayed at a viewport where the advanced sidebar is collapsed",
+    "",
+    "  Scenario: Summary link targets a rendered element",
+    "    When I submit the form with both required fields empty",
+    "    Then the error summary contains a link for each invalid field",
+    "    And each link's fragment identifies an element that exists in the DOM",
+    "",
+    "  Scenario: Activating the summary link reaches the field",
+    "    When I activate the error-summary link for the textarea",
+    "    Then focus moves into the invalid field",
+    "    And the field is visible without further navigation"
+  ],
+  "fixture": {
+    "profile": "standard",
+    "recipe": "repro_form_error_links",
+    "setup": [
+      "Create a Page content type with a required plain-text field and a required formatted-text field.",
+      "Enable Inline Form Errors.",
+      "Use the Default Admin theme.",
+      "Set the browser width to the narrow layout used by the Lab's form-error variants."
+    ],
+    "data": "No pre-existing content is required; the scenario creates and submits a node form.",
+    "reset": "Reset the site database to the post-recipe snapshot before each run."
+  },
+  "assertions": [
+    { "id": "a1", "kind": "dom", "text": "Each summary link has a non-empty fragment." },
+    { "id": "a2", "kind": "dom", "text": "document.querySelector('#' + fragment) is not null for each link." },
+    { "id": "a3", "kind": "focus", "text": "After activating the link, document.activeElement is inside the target element." },
+    { "id": "a4", "kind": "visibility", "text": "The target element is visible (not hidden by a closed details/sidebar)." },
+    { "id": "a5", "kind": "regression", "text": "The page still reports the validation error after focus moves." }
+  ],
+  "standards": [
+    { "id": "requirement:wcag-2.2:3.3.1", "provenance": "issue author", "confidence": "medium" },
+    { "id": "requirement:wcag-2.2:2.4.3", "provenance": "project reviewer", "confidence": "medium" }
+  ],
+  "related_issues": [
+    {
+      "issue": "issue:3635418",
+      "hypothesis": "The text-widget layer returns the wrong error element, so the fragment is built from an element that is not rendered.",
+      "status": "candidate"
+    },
+    {
+      "issue": "issue:3557245",
+      "hypothesis": "The fragment uses #id instead of the id that is actually rendered in #attributes.",
+      "status": "candidate"
+    },
+    {
+      "issue": "issue:3589057",
+      "hypothesis": "A field widget's own #id is not rendered; the link must target the wrapper.",
+      "status": "candidate"
+    },
+    {
+      "issue": "issue:3083103",
+      "hypothesis": "Programmatic association (ARIA) changes which element carries the error, and may change the link target.",
+      "status": "candidate"
+    }
+  ],
+  "applicable_patches": [
+    { "patch": "patch:mr!17698@6da2b96f", "revision": "6da2b96fee12ecf29860e6fce714cdfb5e85fc02", "applicable": "unknown" },
+    { "patch": "patch:mr!16520@4627ee34", "revision": "4627ee3491942578fff83e02d867fa7f55de9e5d", "applicable": "unknown" },
+    { "patch": "patch:mr!16017@8c583cd9", "revision": "8c583cd97de635c396ffdc16c8eace0505a5b12a", "applicable": "unknown" },
+    { "patch": "patch:mr!15692@ed60e948", "revision": "ed60e948ec193ec62a49a0042583131a5b6f55e8", "applicable": "unknown" }
+  ],
+  "results": [],
+  "evidence": [],
+  "known_limitations": [
+    "Not yet run; no Before/After result exists.",
+    "The scenario is written for Chromium first; Firefox and WebKit are not covered.",
+    "No screen-reader pass is included; a synthetic accessibility-tree check is not a substitute.",
+    "The narrow-sidebar case is one layout; other viewports may behave differently.",
+    "The scenario does not test multi-value fields."
+  ],
+  "sources": [
+    { "url": "https://www.drupal.org/project/drupal/issues/3635418", "revision": "snapshot 2026-12-01T08:52:10.685Z" },
+    { "url": "https://www.drupal.org/project/drupal/issues/3557245", "revision": "snapshot 2026-12-01T09:02:24.876Z" },
+    { "url": "https://www.drupal.org/project/drupal/issues/3589057", "revision": "snapshot 2026-12-01T09:51:02.855Z" },
+    { "url": "https://www.drupal.org/project/drupal/issues/3083103", "revision": "snapshot 2026-11-26T00:45:53.003Z" }
+  ],
+  "owner": "unassigned",
+  "created_at": "2026-12-01T12:00:00Z",
+  "updated_at": "2026-12-01T12:00:00Z"
+}

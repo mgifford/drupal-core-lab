@@ -1,0 +1,658 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mgifford/drupal-core-lab/docs/cross-issue/examples/issue-relationship.schema.json",
+  "title": "Cross-issue relationship graph (proposal 0.1.0)",
+  "description": "Portable, revision-bound representation of issues, patches, tests, evidence and relationship assertions. Unknown fields are allowed for forward compatibility; readers must ignore and count them.",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project",
+    "generated_at",
+    "nodes",
+    "assertions",
+    "evidence"
+  ],
+  "additionalProperties": true,
+  "properties": {
+    "schema_version": {
+      "const": "0.1.0"
+    },
+    "project": {
+      "type": "string",
+      "minLength": 1
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "generated_by": {
+      "type": "string"
+    },
+    "source_window": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date"
+        },
+        "to": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assertion"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidence"
+      }
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*:\\S+$",
+      "description": "Stable, human-readable identifier. Node ids do not include a revision; the revision is a field."
+    },
+    "revision": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "type": "string",
+          "enum": [
+            "issue-snapshot",
+            "git",
+            "content",
+            "tracker",
+            "standard-version",
+            "unknown"
+          ]
+        },
+        "id": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{8,64}$"
+        },
+        "base": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "fetched_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "label"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "issue",
+            "mr",
+            "patch",
+            "commit",
+            "repo",
+            "file",
+            "symbol",
+            "component",
+            "test",
+            "scenario",
+            "barrier",
+            "requirement",
+            "decision",
+            "defect"
+          ]
+        },
+        "project": {
+          "type": "string"
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "format": "uri"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "attrs": {
+          "type": "object",
+          "additionalProperties": true
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "unreviewed",
+            "in_review",
+            "confirmed",
+            "rejected",
+            "needs_more_evidence"
+          ]
+        },
+        "reviewers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "role"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "role": {
+                "type": "string",
+                "enum": [
+                  "contributor",
+                  "maintainer",
+                  "accessibility_reviewer",
+                  "author"
+                ]
+              },
+              "conflict": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "reviewed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "decision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "enum": [
+            "confirm",
+            "reject",
+            "needs_more_evidence",
+            "out_of_scope",
+            null
+          ]
+        },
+        "checked": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "note": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ai_assistance": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "model": {
+              "type": "string"
+            },
+            "prompt_sha256": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "validity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "valid_from"
+      ],
+      "properties": {
+        "valid_from": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "last_verified_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        },
+        "revalidate_on": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "superseded_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "expires_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date-time"
+        }
+      }
+    },
+    "derivation": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "from"
+      ],
+      "properties": {
+        "rule": {
+          "type": "string"
+        },
+        "from": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "note": {
+          "type": "string"
+        }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "subject",
+        "object",
+        "direction",
+        "scope",
+        "status",
+        "confidence",
+        "confidence_band",
+        "explanation",
+        "evidence",
+        "validity",
+        "review"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "similar_symptom",
+            "shared_barrier",
+            "shares_root_cause",
+            "shares_code_path",
+            "shares_component",
+            "shares_api",
+            "overlaps_patch",
+            "compatible_with",
+            "conflicts_with",
+            "shares_test",
+            "depends_on",
+            "partially_supersedes",
+            "supersedes",
+            "architecturally_coupled",
+            "historically_related",
+            "duplicate_of",
+            "resolves",
+            "partially_resolves",
+            "regresses",
+            "independent_of",
+            "explicitly_linked",
+            "references",
+            "parent_of",
+            "duplicate_status",
+            "modifies",
+            "tests",
+            "reproduces"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/id"
+        },
+        "object": {
+          "$ref": "#/$defs/id"
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "subject_to_object",
+            "symmetric"
+          ]
+        },
+        "scope": {
+          "type": "string",
+          "enum": [
+            "issue",
+            "patch",
+            "code",
+            "test",
+            "standard",
+            "history"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "candidate",
+            "triaged",
+            "under_verification",
+            "supported",
+            "verified",
+            "contradicted",
+            "stale",
+            "retired"
+          ]
+        },
+        "confidence": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "confidence_band": {
+          "type": "string",
+          "enum": [
+            "very_low",
+            "low",
+            "medium",
+            "medium_high",
+            "high"
+          ]
+        },
+        "confidence_basis": {
+          "type": "string"
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "explicit_parent",
+              "explicit_related",
+              "reverse_related",
+              "comment_mention",
+              "supersession_mention",
+              "same_component",
+              "same_tag",
+              "same_requirement",
+              "similar_title",
+              "bm25_match",
+              "embedding_match",
+              "shared_error_string",
+              "same_file",
+              "same_hunk_range",
+              "same_symbol",
+              "same_call_path",
+              "same_api_property",
+              "same_api_contract",
+              "same_test_file",
+              "same_test_method",
+              "same_scenario",
+              "shared_inheritance",
+              "shared_render_path",
+              "patch_text_conflict",
+              "combined_apply_ok",
+              "combined_apply_failed",
+              "scenario_fails_baseline",
+              "scenario_passes_with_patch",
+              "scenario_passes_baseline",
+              "scenario_fails_with_patch",
+              "control_patch_passes",
+              "control_patch_fails",
+              "human_review",
+              "scenario_fails_on_other_patch",
+              "competing_helper",
+              "same_user_interaction"
+            ]
+          }
+        },
+        "explanation": {
+          "type": "string",
+          "minLength": 1
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "counter_evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/id"
+          }
+        },
+        "missing_evidence": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "independent_evidence_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "discovery": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "method": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "source": {
+              "type": "string"
+            }
+          }
+        },
+        "validity": {
+          "$ref": "#/$defs/validity"
+        },
+        "review": {
+          "$ref": "#/$defs/review"
+        },
+        "derivation": {
+          "$ref": "#/$defs/derivation"
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "required": [
+        "id",
+        "grade",
+        "type",
+        "method",
+        "produced_at",
+        "summary",
+        "limitations"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "grade": {
+          "type": "string",
+          "enum": [
+            "E0",
+            "E1",
+            "E2",
+            "E3",
+            "E4",
+            "E5"
+          ]
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "metadata_link",
+            "comment_reference",
+            "text_similarity",
+            "code_overlap",
+            "code_structure",
+            "behaviour_trace",
+            "mechanism_trace",
+            "intervention",
+            "review_decision",
+            "historical_record"
+          ]
+        },
+        "method": {
+          "type": "string"
+        },
+        "produced_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "producer": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "tool": {
+              "type": "string"
+            },
+            "version": {
+              "type": "string"
+            },
+            "operator": {
+              "type": "string"
+            }
+          }
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "type": "string",
+              "format": "uri"
+            },
+            "revision": {
+              "type": "string"
+            },
+            "base": {
+              "type": "string"
+            },
+            "sha256": {
+              "type": "string"
+            }
+          }
+        },
+        "environment": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1
+        },
+        "payload": {
+          "type": "object",
+          "additionalProperties": true
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "supersedes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
