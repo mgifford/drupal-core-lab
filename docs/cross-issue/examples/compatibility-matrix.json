@@ -1,0 +1,168 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T12:00:00Z",
+  "project": "drupal-core",
+  "baseline": {
+    "core": "11.x",
+    "commit": null,
+    "note": "Pin the exact base before any run; null means this matrix is a plan, not a result."
+  },
+  "scenarios": [
+    {
+      "id": "scenario:form-error-summary-link",
+      "revision": "draft-1",
+      "status": "draft",
+      "issues": ["issue:3635418", "issue:3557245", "issue:3589057"]
+    },
+    {
+      "id": "scenario:form-error-aria-association",
+      "revision": null,
+      "status": "not_written",
+      "issues": ["issue:3083103"]
+    }
+  ],
+  "patches": [
+    { "id": "patch:mr!17698@6da2b96f", "issue": "issue:3635418", "revision": "6da2b96fee12ecf29860e6fce714cdfb5e85fc02" },
+    { "id": "patch:mr!16520@4627ee34", "issue": "issue:3557245", "revision": "4627ee3491942578fff83e02d867fa7f55de9e5d" },
+    { "id": "patch:mr!16017@8c583cd9", "issue": "issue:3589057", "revision": "8c583cd97de635c396ffdc16c8eace0505a5b12a" },
+    { "id": "patch:mr!15692@ed60e948", "issue": "issue:3083103", "revision": "ed60e948ec193ec62a49a0042583131a5b6f55e8" }
+  ],
+  "selection": {
+    "rule": "One canonical scenario per issue first; predicted pairs only where code, test, inheritance or dependency analysis predicts an interaction.",
+    "predicted_pairs": [
+      {
+        "patches": ["patch:mr!16520@4627ee34", "patch:mr!16017@8c583cd9"],
+        "reason": "same_hunk_range",
+        "confidence": 0.62,
+        "scenarios": ["scenario:form-error-summary-link"],
+        "priority": 1
+      },
+      {
+        "patches": ["patch:mr!15692@ed60e948", "patch:mr!16520@4627ee34"],
+        "reason": "shared_inheritance",
+        "confidence": 0.55,
+        "scenarios": ["scenario:form-error-summary-link", "scenario:form-error-aria-association"],
+        "priority": 2
+      },
+      {
+        "patches": ["patch:mr!15692@ed60e948", "patch:mr!16017@8c583cd9"],
+        "reason": "shared_inheritance",
+        "confidence": 0.55,
+        "scenarios": ["scenario:form-error-summary-link", "scenario:form-error-aria-association"],
+        "priority": 2
+      }
+    ],
+    "excluded": [
+      {
+        "patches": ["patch:mr!17698@6da2b96f", "patch:mr!16520@4627ee34"],
+        "reason": "No shared symbol, hunk, test or scenario; a symptom hypothesis is not enough to justify a cross-patch run yet."
+      }
+    ],
+    "planned_runs": 8,
+    "executed_runs": 0
+  },
+  "cells": [
+    {
+      "scenario": "scenario:form-error-summary-link",
+      "patch": "patch:mr!17698@6da2b96f",
+      "stack": ["patch:mr!17698@6da2b96f"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Own-fix control. Run first."
+    },
+    {
+      "scenario": "scenario:form-error-summary-link",
+      "patch": "patch:mr!16520@4627ee34",
+      "stack": ["patch:mr!16520@4627ee34"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Own-fix control. Run first."
+    },
+    {
+      "scenario": "scenario:form-error-summary-link",
+      "patch": "patch:mr!16017@8c583cd9",
+      "stack": ["patch:mr!16017@8c583cd9"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Own-fix control. Run first."
+    },
+    {
+      "scenario": "scenario:form-error-aria-association",
+      "patch": "patch:mr!15692@ed60e948",
+      "stack": ["patch:mr!15692@ed60e948"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Own-fix control; the scenario is not written yet."
+    },
+    {
+      "scenario": "scenario:form-error-summary-link",
+      "patch": "patch:mr!16520@4627ee34",
+      "stack": ["patch:mr!16520@4627ee34", "patch:mr!16017@8c583cd9"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Priority 1. Apply both before any behavioural run; a textual conflict is a result."
+    },
+    {
+      "scenario": "scenario:form-error-summary-link",
+      "patch": "patch:mr!16017@8c583cd9",
+      "stack": ["patch:mr!16520@4627ee34", "patch:mr!16017@8c583cd9"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Same combination, other issue's scenario."
+    },
+    {
+      "scenario": "scenario:form-error-summary-link",
+      "patch": "patch:mr!16520@4627ee34",
+      "stack": ["patch:mr!15692@ed60e948", "patch:mr!16520@4627ee34"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Priority 2. Inheritance predicts a possible interaction, not a conflict."
+    },
+    {
+      "scenario": "scenario:form-error-summary-link",
+      "patch": "patch:mr!16017@8c583cd9",
+      "stack": ["patch:mr!15692@ed60e948", "patch:mr!16017@8c583cd9"],
+      "apply": "not_run",
+      "baseline_result": "not_run",
+      "behaviour": "not_run",
+      "regression_result": "not_run",
+      "state": "not_tested",
+      "evidence": [],
+      "note": "Priority 2."
+    }
+  ],
+  "limitations": [
+    "No run has been executed; every cell is unknown.",
+    "The ARIA scenario does not exist yet.",
+    "The matrix will change when the patches are rebased or the core base moves.",
+    "A clean apply would not establish behavioural compatibility."
+  ]
+}
