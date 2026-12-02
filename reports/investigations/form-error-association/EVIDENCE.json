@@ -1,0 +1,356 @@
+{
+  "schema": "drupal-core-lab/form-error-association/evidence/1",
+  "generated": "2026-12-01T10:55:00Z",
+  "status": "DRAFT - not reviewed by a person; nothing posted or pushed",
+  "provenance": {
+    "lab_checkout": "/Users/mgifford/drupal-core-lab",
+    "lab_branch": "3083103-error-association-evaluation",
+    "lab_head_at_start": "da58f3ec",
+    "core_repository": "envs/core.git",
+    "core_commit_used": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "core_commit_date": "2026-11-25",
+    "origin_main_at_start": "c706424d7efb",
+    "worktree_created": "envs/form-error-base (clone of envs/baseline-3083103, DDEV project form-error-base, performance_mode none)",
+    "php": "8.5.7",
+    "phpunit": "12.5.44",
+    "drupal": "12.0-dev"
+  },
+  "upstream_state_fetched": "2026-12-01T09:51:02.855Z (last intake fetch, #3589057); earlier fetches 08:52 (#3635418) and 09:02 (#3557245)",
+  "access_notes": [
+    "git.drupalcode.org API v4 answers HTTP 401 for /discussions and HTTP 404 for the project resource without a token.",
+    "The web JSON endpoint /-/merge_requests/<iid>/discussions.json answers HTTP 200 without a token and WAS used to read the review threads. This closes the historical 'threads unread (401)' gap.",
+    "Pipelines: /-/merge_requests/<iid>/pipelines.json returns pipeline records with a status under details.status, not a top-level status field."
+  ],
+  "issues": {
+    "3635418": {
+      "title": "Inline form error summary link is broken on textarea/textfield widgets",
+      "status": 13,
+      "status_label": "Needs work",
+      "priority": 200,
+      "category": 1,
+      "component": "text.module",
+      "branch": "main",
+      "created": "2026-11-05",
+      "last_changed": "2026-11-06",
+      "comments_fetched": 5,
+      "merge_requests": [
+        {
+          "iid": 17698,
+          "source_project": "issue/drupal-3635418",
+          "source_branch": "3635418-inline-form-error",
+          "target_branch": "main",
+          "head_sha": "6da2b96fee12ecf29860e6fce714cdfb5e85fc02",
+          "merge_base": "ced1e2636622be0c1197a7cadeba13a7c9bbc8a8",
+          "updated": "2026-11-06T15:06:05.716Z",
+          "pipeline": "passed with warnings (pipeline 1031758, 2026-11-05T00:20:28Z)",
+          "review_threads": [
+            {
+              "note": 4683062,
+              "author": "smustgrave",
+              "at": "2026-11-06T15:06:05.403Z",
+              "resolvable": true,
+              "resolved": false,
+              "text": "Don't we use _ for our helper functions much anymore. And as a helper don't think it should be public. Also missing the @param docs,"
+            },
+            {
+              "note": 4683063,
+              "author": "smustgrave",
+              "at": "2026-11-06T15:06:05.696Z",
+              "resolvable": false,
+              "resolved": false,
+              "text": "left review comments"
+            }
+          ]
+        }
+      ],
+      "related": [
+        "3557245",
+        "3589057"
+      ]
+    },
+    "3557245": {
+      "title": "Use $element['#attributes]['id'] instead of $element['#id'] to create a link anchor",
+      "status": 13,
+      "status_label": "Needs work",
+      "priority": 200,
+      "category": 1,
+      "component": "inline_form_errors.module",
+      "branch": "main",
+      "created": "2025-11-11",
+      "last_changed": "2026-11-20",
+      "comments_fetched": 29,
+      "merge_requests": [
+        {
+          "iid": 16520,
+          "source_project": "issue/drupal-3557245",
+          "source_branch": "3557245-inline-form-use-attribute-id",
+          "target_branch": "main",
+          "head_sha": "4627ee349194",
+          "merge_base": "3fb1c69d36927265f30e4dbc418828f5b884b73f",
+          "updated": "2026-11-16T13:36:13.052Z",
+          "applies_to_0387": true,
+          "review_threads": [
+            {
+              "note": 1742067,
+              "author": "longwave",
+              "at": "2026-08-13T17:32:18.876Z",
+              "resolvable": true,
+              "resolved": false,
+              "text": "Minor nit, this will be FALSE for id `0`, although this was a pre-existing bug."
+            },
+            {
+              "note": 4683227,
+              "author": "smustgrave",
+              "at": "2026-11-06T15:29:45.863Z",
+              "resolvable": true,
+              "resolved": false,
+              "text": "Addressed!"
+            },
+            {
+              "note": 5929504,
+              "author": "yorickohm",
+              "at": "2026-11-16T13:36:13.022Z",
+              "resolvable": true,
+              "resolved": false,
+              "text": "Should this not be ` || $id === 0;`? As far as I can see this will resolve to false || false when $id is 0."
+            }
+          ]
+        }
+      ],
+      "issue_comment": {
+        "number": 28,
+        "author": "dcam",
+        "at": "2026-11-20",
+        "text": "I tested the MR again and got the same result as I did in #19. I followed the steps to reproduce the issue. Then I applied the MR, but it doesn't fix the problem. There's still a mismatch between the error link fragment and the input's ID.",
+        "lab_result": "CONFIRMED - ERR-005 still fails with !16520 applied"
+      },
+      "related": [
+        "3589057",
+        "2980380"
+      ]
+    },
+    "3589057": {
+      "title": "setErrorByName uses wrong path to link",
+      "status": 16,
+      "status_label": "Postponed",
+      "priority": 200,
+      "category": 1,
+      "component": "inline_form_errors.module",
+      "branch": "main",
+      "created": "2026-05-07",
+      "last_changed": "2026-08-06",
+      "comments_fetched": 13,
+      "merge_requests": [
+        {
+          "iid": 16017,
+          "source_project": "issue/drupal-3589057",
+          "source_branch": "3589057-seterrorbyname-uses-wrong",
+          "target_branch": "main",
+          "head_sha": "8c583cd97de6",
+          "merge_base": "d507d794fd07",
+          "updated": "2026-06-10T05:41:12.582Z",
+          "applies_to_0387": false,
+          "review_threads": [],
+          "review_threads_note": "No human review notes (0 non-system notes)."
+        }
+      ],
+      "related": [
+        "3557245"
+      ]
+    },
+    "3083103": {
+      "title": "Programmatically associate error messages with inputs",
+      "status_from_existing_lab_evidence": null,
+      "merge_requests": [
+        {
+          "iid": 15692,
+          "source_project": "issue/drupal-3083103",
+          "source_branch": "3083103-improve-error-accessibility",
+          "target_branch": "main",
+          "head_sha": "ed60e948ec19",
+          "merge_base": "c6836648996c",
+          "updated": "2026-05-07",
+          "review_threads": [],
+          "review_threads_note": "No human review notes (0 non-system notes)."
+        },
+        {
+          "iid": 7080,
+          "review_threads": [
+            {
+              "note": 749579,
+              "author": "andrewfarq",
+              "text": "This call to any() needs to be removed or changed to something more specific."
+            },
+            {
+              "note": 749597,
+              "author": "andrewfarq",
+              "text": "Seems once() as replacement for any() is wrong."
+            },
+            {
+              "note": 749598,
+              "author": "andrewfarq",
+              "text": "There is also ->atLeastOnce()"
+            }
+          ]
+        },
+        {
+          "iid": 1063,
+          "review_threads": [
+            {
+              "note": 49858,
+              "author": "alexpott",
+              "text": "If this is correct then we can remove $has_id and put everything inside if (!empty($form_element['#id'])) ..."
+            },
+            {
+              "note": 662825,
+              "author": "kentr",
+              "text": "Is it possible for $form_element['#id'] to be an empty string?"
+            }
+          ]
+        }
+      ],
+      "existing_artifacts": {
+        "summary": "reports/issues/3083103/SUMMARY.md",
+        "source_review": "reports/issues/3083103/SOURCE-REVIEW.md",
+        "independent_comparison": "reports/issues/3083103/INDEPENDENT-COMPARISON.md",
+        "acceptance_poc": "reports/issues/3083103/ACCEPTANCE-TEST-poc.md",
+        "id_source": "reports/issues/3083103/ID-SOURCE-3557245.md",
+        "branch_patches": "reports/issues/3083103/BRANCHES.md"
+      },
+      "concurrent_edit_note": "During this session another session added reports/issues/3083103/branches/3083103-candidate-describedby.patch and 3083103-candidate-tests.patch and changed tests-proposal/.../ErrorAssociationTest.php from 7 to 9 tests. Those files were NOT modified by this session. The 7-test committed version (git show HEAD:...) was used for the PoC re-check.",
+      "refetched": "2026-12-01T13:26:36Z",
+      "status": 13,
+      "status_label": "Needs work",
+      "priority": 200,
+      "category": 3,
+      "component": "forms system",
+      "branch": "main",
+      "last_changed": "2026-11-26",
+      "comments_fetched": 85,
+      "latest_comment": {
+        "id": 16854813,
+        "author": "martijn snapper",
+        "at": "2026-11-26",
+        "summary": "Reports the infinite recursion caused by setElementInlineErrors() recursing into #groups; proposes Element::children() and a unit test testGroupReferencesDoNotRecurse(); asks whether setTableElementInlineErrors() is needed (it is never called).",
+        "lab_note": "Corroborates this session's independent diagnosis and fix."
+      },
+      "newest_merge_request": {
+        "iid": 7080,
+        "source_branch": "3083103-programmatically-associate-error-11",
+        "target_branch": "main",
+        "head_sha": "32d4ece44541",
+        "merge_base": "496796e0a3e9",
+        "updated": "2026-11-26T21:18:58.653Z",
+        "applies_to_0387": "no - only the FormTest.php hunk conflicts, but the result is a fatal error with inline_form_errors enabled",
+        "lab_result": "FATAL: Type of Drupal\\inline_form_errors\\FormErrorHandler::$renderer must be omitted to match the parent definition in class Drupal\\Core\\Form\\FormErrorHandler",
+        "architecture": "core-level: injects RendererInterface into Core\\Form\\FormErrorHandler and renders each error as HTML with an id; no setElementInlineErrors traversal"
+      },
+      "evaluated_head_note": "The Lab's 2026-11-26 comparison evaluated !15692 (ed60e948) and the August 6 patch, both now superseded by !7080 (32d4ece, 2026-11-26)."
+    }
+  },
+  "results": {
+    "one_shared_baseline": true,
+    "sequential_testing": "Each candidate patch was applied to envs/form-error-base, tested, then reverse-applied. No separate Drupal installation per issue.",
+    "environment_reuse": "Cloned from envs/baseline-3083103 rather than rebuilt; SQLite database is file-backed, so the clone served immediately.",
+    "runs": [
+      {
+        "variant": "pristine",
+        "functional": "6 fail / 4 pass",
+        "unit": "4 fail / 7 pass",
+        "evidence": "evidence/contract-pristine.txt, evidence/unit-pristine.txt"
+      },
+      {
+        "variant": "mr17698",
+        "functional": "4 fail / 6 pass",
+        "evidence": "evidence/contract-17698.txt"
+      },
+      {
+        "variant": "mr16520",
+        "functional": "3 fail / 7 pass",
+        "unit": "4 fail / 7 pass (disjoint from pristine)",
+        "evidence": "evidence/contract-16520.txt, evidence/unit-16520.txt"
+      },
+      {
+        "variant": "mr16017_ported",
+        "functional": "7 fail / 3 pass",
+        "evidence": "evidence/contract-16017-ported.txt"
+      },
+      {
+        "variant": "aug6",
+        "grouped": "TIMEOUT at 180s",
+        "ungrouped": "PASS in 27s",
+        "evidence": "evidence/recursion-aug6-grouped-timeout.txt, evidence/recursion-aug6-ungrouped-pass.txt"
+      },
+      {
+        "variant": "poc",
+        "grouped": "PASS in 17s",
+        "association": "6 pass / 1 fail",
+        "evidence": "evidence/poc-grouped-pass.txt, evidence/poc-association-historical.txt"
+      },
+      {
+        "variant": "combined_17698_16520",
+        "functional": "1 fail / 9 pass",
+        "evidence": "evidence/contract-combined-17698-16520.txt"
+      }
+    ],
+    "artifacts": {
+      "fixture_v2": "fixture/fixture-v2.patch",
+      "tests": [
+        "tests/core/modules/system/tests/src/Functional/Form/FormErrorSummaryLinkTest.php",
+        "tests/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerIdSourceTest.php"
+      ],
+      "ported_16017": "patches/3589057-mr16017-ported-0387fb948f7.patch"
+    },
+    "browser_runs": [
+      {
+        "variant": "pristine",
+        "tool": "Playwright 1.59.1, headless Chromium 159.0.8154.6, 1280x900",
+        "result": "ERR-003/007/008 dangle (0 matches); ERR-004/009/010 resolve; focus reaches the control only for ERR-009/010; ERR-011 no summary links",
+        "evidence": "evidence/browser-pristine.json",
+        "captured": "2026-12-01T20:24Z"
+      },
+      {
+        "variant": "mr16520",
+        "tool": "same",
+        "result": "ERR-003/007/008 now resolve; focus moves to the input only for ERR-003; ERR-007/008 land on <body> (container); ERR-004 unchanged",
+        "evidence": "evidence/browser-mr16520.json",
+        "captured": "2026-12-01T20:25Z"
+      },
+      {
+        "variant": "widgets-pristine",
+        "tool": "Playwright 1.59.1, headless Chromium 159.0.8154.6, default_admin",
+        "result": "required image field: fragment #edit-field-lab-image-0 matches 0 elements, focus stays on the link. required file field: fragment #edit-field-lab-file-0 matches 1 <div>, focus goes to body.",
+        "evidence": "evidence/browser-widgets-pristine.json",
+        "captured": "2026-12-01T13:45Z"
+      },
+      {
+        "variant": "widgets-mr16520",
+        "tool": "same",
+        "result": "identical to pristine for both widgets; !16520 changes neither fragment",
+        "evidence": "evidence/browser-widgets-mr16520.json",
+        "captured": "2026-12-01T13:46Z"
+      },
+      {
+        "variant": "stark",
+        "tool": "same, default theme stark",
+        "result": "every fixture fragment, match count and focus destination identical to default_admin: the summary-link defects are theme-independent",
+        "evidence": "evidence/browser-stark.json",
+        "captured": "2026-12-01T13:52Z"
+      }
+    ],
+    "live_site_note": "The live site (form-error-base) had form_test and inline_form_errors enabled for the browser runs, then form_test was left enabled. The checkout was restored to fixture-only tracked state and caches rebuilt.",
+    "provisioning": "browser/provision-fields.php created a lab_page content type with field_lab_text (text_long, cardinality 2, text_test UniqueField constraint), field_lab_image (required image) and field_lab_file (required file) on the live site. browser/set-theme.php switched the default theme for the comparison."
+  },
+  "not_verified": [
+    "No real VoiceOver or NVDA pass; all accessibility evidence is DOM/focus measurement in headless Chromium.",
+    "The text widgets (#3635418) were not captured in a browser: CKEditor 5 replaces the textarea, and delta 1 is not user-visible in the default widget state. Covered by Functional tests only.",
+    "Media reference widget, multi-value image and AJAX rebuild were not tested.",
+    "Forced colours and dark scheme were not tested; only default_admin and stark.",
+    "No axe scan: axe does not detect a summary link that points at the wrong valid element.",
+    "#3083103's own acceptance run was not repeated against !15692; the 7-test contract was run against the PoC only.",
+    "!7080 (#3083103's newest head) cannot be evaluated on current main: it is a fatal error with inline_form_errors enabled.",
+    "The August 6 recursion was bounded (180s, 240s) but no PHP stack trace was captured; the recursion runs in the web container.",
+    "Review threads were read from discussions.json, which may omit notes hidden by GitLab permissions or pagination.",
+    "ERR-012..ERR-015 (identical errors on independent controls, correction, AJAX) were not re-run in the browser."
+  ]
+}

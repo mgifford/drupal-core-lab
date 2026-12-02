@@ -1,0 +1,169 @@
+diff --git a/core/modules/system/tests/modules/form_test/form_test.routing.yml b/core/modules/system/tests/modules/form_test/form_test.routing.yml
+index 9f4c55d5092..e9826785139 100644
+--- a/core/modules/system/tests/modules/form_test/form_test.routing.yml
++++ b/core/modules/system/tests/modules/form_test/form_test.routing.yml
+@@ -622,3 +622,13 @@ form_test.button_attribute:
+     _controller: '\Drupal\form_test\Controller\FormTestController::buttonWithFormAttribute'
+   requirements:
+     _access: 'TRUE'
++
++form_test.error_link:
++  path: '/form-test/error-link/{variant}/{target}'
++  defaults:
++    _form: '\Drupal\form_test\Form\FormTestErrorLinkForm'
++    variant: 'group'
++    target: 'leaf'
++    _title: 'Error link test form'
++  requirements:
++    _access: 'TRUE'
+diff --git a/core/modules/system/tests/modules/form_test/src/Form/FormTestErrorLinkForm.php b/core/modules/system/tests/modules/form_test/src/Form/FormTestErrorLinkForm.php
+new file mode 100644
+index 00000000000..a3919508be5
+--- /dev/null
++++ b/core/modules/system/tests/modules/form_test/src/Form/FormTestErrorLinkForm.php
+@@ -0,0 +1,145 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\form_test\Form;
++
++use Drupal\Core\Form\FormBase;
++use Drupal\Core\Form\FormStateInterface;
++
++/**
++ * Forms for evaluating error-summary links and error ownership.
++ *
++ * One form per reported shape, selected by the route's `variant` argument:
++ * - group: vertical tabs with a details group and a #group-assigned field.
++ * - attr-id: #id and #attributes['id'] both set, and different.
++ * - upload: a required managed_file, whose upload input is the rendered ID.
++ * - paths: nested containers where the error is set by name.
++ *
++ * @internal
++ */
++class FormTestErrorLinkForm extends FormBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  public function getFormId() {
++    return 'form_test_error_link_form';
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function buildForm(array $form, FormStateInterface $form_state) {
++    // Read the route parameters directly: they are not reliably positional in
++    // the arguments a _form route passes.
++    $route = \Drupal::routeMatch();
++    $variant = (string) ($route->getParameter('variant') ?? 'group');
++    $target = (string) ($route->getParameter('target') ?? 'leaf');
++    $form_state->set('lab_target', $target);
++
++    switch ($variant) {
++      case 'attr-id':
++        // Both identifiers set, and different. #attributes['id'] is the one
++        // ThemeManager merges into the rendered element.
++        $form['attr'] = [
++          '#type' => 'textfield',
++          '#title' => 'Attribute ID',
++          '#id' => 'lab-fapi-id',
++          '#attributes' => ['id' => 'lab-rendered-id'],
++          '#required' => TRUE,
++        ];
++        break;
++
++      case 'upload':
++        $form['upload'] = [
++          '#type' => 'managed_file',
++          '#title' => 'Upload a file',
++          '#required' => TRUE,
++        ];
++        break;
++
++      case 'paths':
++        $form['wrapper'] = [
++          '#type' => 'container',
++          '#tree' => TRUE,
++          '#attributes' => ['id' => 'lab-wrapper'],
++        ];
++        $form['wrapper']['nested'] = [
++          '#type' => 'container',
++          '#tree' => TRUE,
++          '#attributes' => ['id' => 'lab-nested'],
++        ];
++        $form['wrapper']['nested']['leaf'] = [
++          '#type' => 'textfield',
++          '#title' => 'Leaf',
++        ];
++        break;
++
++      case 'group':
++      default:
++        // Vertical tabs: a details element grouped into the tab set, and a
++        // field assigned to that details element with #group. Core stores the
++        // group elements by reference in #groups, so a traversal that follows
++        // every array key (rather than Element::children()) does not finish.
++        $form['tabs'] = [
++          '#type' => 'vertical_tabs',
++          '#default_tab' => 'edit-tab-one',
++        ];
++        $form['tab_one'] = [
++          '#type' => 'details',
++          '#title' => 'First tab',
++          '#group' => 'tabs',
++        ];
++        $form['tab_one']['inside'] = [
++          '#type' => 'textfield',
++          '#title' => 'Inside the tab',
++          '#required' => TRUE,
++        ];
++        $form['assigned'] = [
++          '#type' => 'textfield',
++          '#title' => 'Assigned to the tab',
++          '#group' => 'tab_one',
++          '#required' => TRUE,
++        ];
++        break;
++    }
++
++    $form['actions'] = ['#type' => 'actions'];
++    $form['actions']['submit'] = [
++      '#type' => 'submit',
++      '#value' => 'Submit',
++    ];
++
++    return $form;
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function validateForm(array &$form, FormStateInterface $form_state) {
++    $target = $form_state->get('lab_target') ?? 'leaf';
++    switch ($target) {
++      case 'parent':
++        $form_state->setErrorByName('wrapper', 'This group has an error.');
++        break;
++
++      case 'nested':
++        $form_state->setErrorByName('wrapper][nested', 'This nested group has an error.');
++        break;
++
++      case 'leaf':
++      default:
++        $form_state->setErrorByName('wrapper][nested][leaf', 'This field has an error.');
++        break;
++    }
++  }
++
++  /**
++   * {@inheritdoc}
++   */
++  public function submitForm(array &$form, FormStateInterface $form_state) {
++    $this->messenger()->addStatus('Submitted.');
++  }
++
++}

@@ -1,0 +1,53 @@
+Clearing old webdriver sessions
+PHPUnit 12.5.44 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.5.7
+Configuration: /var/www/html/core/phpunit.xml
+
+[41;37mF[0m[41;37mF[0m....[41;37mF[0m[41;37mF[0m...                                                       11 / 11 (100%)
+
+Time: 00:00.055, Memory: 8.00 MB
+
+There were 4 failures:
+
+1) Drupal\Tests\inline_form_errors\Unit\FormErrorHandlerIdSourceTest::testNoIdentifierProducesNoSummaryLink
+An element with no #id and no #attributes[id] gets no summary link.
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    0 => null,
++]
+
+/var/www/html/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerIdSourceTest.php:106
+
+2) Drupal\Tests\inline_form_errors\Unit\FormErrorHandlerIdSourceTest::testEmptyIdentifiersProduceNoSummaryLink
+An empty #id gets no summary link.
+Failed asserting that two arrays are identical.
+--- Expected
++++ Actual
+@@ @@
+-Array &0 []
++Array &0 [
++    0 => '',
++]
+
+/var/www/html/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerIdSourceTest.php:113
+
+3) Drupal\Tests\inline_form_errors\Unit\FormErrorHandlerIdSourceTest::testIdentifierGuard@null with data (null, false)
+An #id of NULL produces a link: no.
+Failed asserting that true is identical to false.
+
+/var/www/html/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerIdSourceTest.php:179
+
+4) Drupal\Tests\inline_form_errors\Unit\FormErrorHandlerIdSourceTest::testIdentifierGuard@empty string with data ('', false)
+An #id of '' produces a link: no.
+Failed asserting that true is identical to false.
+
+/var/www/html/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerIdSourceTest.php:179
+
+[37;41mFAILURES![0m
+[37;41mTests: 11[0m[37;41m, Assertions: 14[0m[37;41m, Failures: 4[0m[37;41m.[0m
+Failed to run phpunit core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerIdSourceTest.php: exit status 1

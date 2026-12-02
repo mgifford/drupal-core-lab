@@ -1,0 +1,483 @@
+{
+  "schema": "drupal-core-lab/form-error-association/scenarios/1",
+  "generated": "2026-12-01T10:50:00Z",
+  "status": "DRAFT - not reviewed by a person",
+  "note": "Single source for the scenario catalogue. COMPATIBILITY.md is generated from this file by hand; keep them in step.",
+  "environment": {
+    "baseline_env": "envs/form-error-base",
+    "core_commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "core_commit_short": "0387fb948f7",
+    "core_commit_date": "2026-11-25",
+    "drupal_version": "12.0-dev",
+    "php": "8.5.7",
+    "phpunit": "12.5.44",
+    "theme": "default_admin",
+    "test_driver": "Functional (Mink + Goutte, server-rendered HTML over HTTP); NOT a browser and NOT a real screen reader",
+    "fixture": [
+      "reports/issues/3083103/branches/3083103-fixture.patch",
+      "reports/investigations/form-error-association/fixture/fixture-v2.patch"
+    ],
+    "db": "SQLite, file-backed under sites/default/files"
+  },
+  "variants": {
+    "pristine": {
+      "label": "Pristine core",
+      "core": "0387fb948f7",
+      "patches": [],
+      "evidence": "evidence/contract-pristine.txt, evidence/unit-pristine.txt"
+    },
+    "mr17698": {
+      "label": "#3635418 MR !17698",
+      "mr": "https://git.drupalcode.org/project/drupal/-/merge_requests/17698",
+      "head_sha": "6da2b96fee12ecf29860e6fce714cdfb5e85fc02",
+      "merge_base": "ced1e2636622be0c1197a7cadeba13a7c9bbc8a8",
+      "target": "main",
+      "applies_to_0387": true,
+      "evidence": "evidence/contract-17698.txt"
+    },
+    "mr16520": {
+      "label": "#3557245 MR !16520",
+      "mr": "https://git.drupalcode.org/project/drupal/-/merge_requests/16520",
+      "head_sha": "4627ee349194",
+      "merge_base": "3fb1c69d36927265f30e4dbc418828f5b884b73f",
+      "target": "main",
+      "applies_to_0387": true,
+      "evidence": "evidence/contract-16520.txt, evidence/unit-16520.txt"
+    },
+    "mr16017_ported": {
+      "label": "#3589057 MR !16017, lab port (3-way; one semantic conflict resolved)",
+      "mr": "https://git.drupalcode.org/project/drupal/-/merge_requests/16017",
+      "head_sha": "8c583cd97de6",
+      "merge_base": "d507d794fd07",
+      "target": "main",
+      "applies_to_0387": false,
+      "port_patch": "patches/3589057-mr16017-ported-0387fb948f7.patch",
+      "port_changes": [
+        "3-way merge of FormErrorHandler.php",
+        "restored the ['value' => ...] wrapper around each error link; current core wraps #error_links items and the MR predates that change, so a naive apply empties every summary item"
+      ],
+      "evidence": "evidence/contract-16017-ported.txt"
+    },
+    "aug6": {
+      "label": "#3083103 August 6 proposal, lab port",
+      "patch": "reports/issues/3083103/branches/3083103-aria-error-association-main.patch",
+      "base_branch_of_original": "11.4.x b2ce2022",
+      "evidence": "evidence/recursion-aug6-grouped-timeout.txt, evidence/recursion-aug6-ungrouped-pass.txt"
+    },
+    "poc": {
+      "label": "#3083103 Lab proof of concept",
+      "patch": "reports/issues/3083103/branches/3083103-poc-content-id.patch",
+      "evidence": "evidence/poc-grouped-pass.txt, evidence/poc-association-historical.txt"
+    },
+    "combined_17698_16520": {
+      "label": "!17698 + !16520, applied 17698 then 16520",
+      "components": [
+        "mr17698",
+        "mr16520"
+      ],
+      "evidence": "evidence/contract-combined-17698-16520.txt"
+    }
+  },
+  "result_vocabulary": [
+    "PASS",
+    "FAIL",
+    "BLOCKED",
+    "NOT_APPLICABLE",
+    "NOT_TESTED",
+    "INCONCLUSIVE",
+    "TIMEOUT"
+  ],
+  "scenarios": [
+    {
+      "id": "ERR-001",
+      "title": "Required textfield widget (Field API)",
+      "issues": [
+        "3635418"
+      ],
+      "route": "node/add/page after creating a text field (cardinality 2) and enabling the UniqueField test constraint",
+      "steps": "Log in. Submit the node form with the same value in both deltas and a title.",
+      "expected": "Every summary link fragment resolves to exactly one element that is, or contains, a focusable control.",
+      "assertions": [
+        "summary has >= 1 anchor",
+        "fragment non-empty",
+        "fragment matches exactly 1 element",
+        "target is a control or contains one"
+      ],
+      "actual": "Fragment #edit-field-lab-textfield-1 matches 0 elements; the input is #edit-field-lab-textfield-1-value.",
+      "php": [
+        "Drupal\\text\\Plugin\\Field\\FieldWidget\\TextfieldWidget::errorElement()",
+        "Drupal\\inline_form_errors\\FormErrorHandler::displayErrorMessages()"
+      ],
+      "results": {
+        "pristine": "FAIL",
+        "mr17698": "PASS",
+        "mr16520": "FAIL",
+        "mr16017_ported": "FAIL",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "Error triggered by a core test constraint (UniqueField) via text_test; not a user-authored constraint."
+    },
+    {
+      "id": "ERR-002",
+      "title": "Required textarea widget (Field API)",
+      "issues": [
+        "3635418"
+      ],
+      "route": "node/add/page with a text_long field (cardinality 2, summary enabled) and the UniqueField test constraint",
+      "expected": "As ERR-001.",
+      "assertions": [
+        "as ERR-001"
+      ],
+      "actual": "Fragment #edit-field-lab-textarea-1 matches 0 elements; the textarea is #edit-field-lab-textarea-1-value.",
+      "php": [
+        "Drupal\\text\\Plugin\\Field\\FieldWidget\\TextareaWidget::errorElement()"
+      ],
+      "results": {
+        "pristine": "FAIL",
+        "mr17698": "PASS",
+        "mr16520": "FAIL",
+        "mr16017_ported": "FAIL",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "Same as ERR-001."
+    },
+    {
+      "id": "ERR-003",
+      "title": "Explicit #attributes['id'] differs from #id",
+      "issues": [
+        "3557245"
+      ],
+      "route": "/form-test/error-link/attr-id/leaf",
+      "expected": "The summary link uses the id that is actually in the DOM.",
+      "assertions": [
+        "fragment resolves",
+        "fragment equals lab-rendered-id"
+      ],
+      "actual": "Fragment #lab-fapi-id matches 0 elements; the DOM has lab-rendered-id.",
+      "php": [
+        "Drupal\\inline_form_errors\\FormErrorHandler::displayErrorMessages()",
+        "Drupal\\Core\\Theme\\ThemeManager::render()"
+      ],
+      "results": {
+        "pristine": "FAIL",
+        "mr17698": "FAIL",
+        "mr16520": "PASS",
+        "mr16017_ported": "FAIL",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "Does not assert that the target is focusable beyond the shared assertion.",
+      "browser_focus": {
+        "pristine": {
+          "matches": 0,
+          "focus": "stays on the link"
+        },
+        "mr16520": {
+          "matches": 1,
+          "focus": "input#lab-rendered-id"
+        }
+      },
+      "browser_focus_note": "Matches on the functional assertion are not focus: a container target resolves but focus stays on <body>."
+    },
+    {
+      "id": "ERR-004",
+      "title": "Required managed_file element (the --upload rendered control)",
+      "issues": [
+        "3557245",
+        "3589057"
+      ],
+      "route": "/form-test/error-link/upload/leaf",
+      "expected": "Link resolves to the rendered element.",
+      "actual": "PASSES on pristine: the managed_file container prints its own id (edit-upload), so the fragment resolves.",
+      "results": {
+        "pristine": "PASS",
+        "mr17698": "PASS",
+        "mr16520": "PASS",
+        "mr16017_ported": "PASS",
+        "aug6": "PASS",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "A bare managed_file element is NOT the reported image-widget case; see ERR-005.",
+      "browser_focus": {
+        "pristine": {
+          "matches": 1,
+          "target": "div",
+          "focus": "body"
+        },
+        "mr16520": {
+          "matches": 1,
+          "target": "div",
+          "focus": "body"
+        }
+      },
+      "browser_focus_note": "Matches on the functional assertion are not focus: a container target resolves but focus stays on <body>."
+    },
+    {
+      "id": "ERR-005",
+      "title": "Required image field widget",
+      "issues": [
+        "3557245"
+      ],
+      "route": "node/add/page with a required image field, submitted with no upload",
+      "expected": "Link resolves to the upload control or a container that contains it.",
+      "actual": "Fragment #edit-field-lab-image-0 matches 0 elements; the control is #edit-field-lab-image-0-upload.",
+      "php": [
+        "Drupal\\file\\Plugin\\Field\\FieldWidget\\FileWidget",
+        "Drupal\\inline_form_errors\\FormErrorHandler"
+      ],
+      "results": {
+        "pristine": "FAIL",
+        "mr17698": "FAIL",
+        "mr16520": "FAIL",
+        "mr16017_ported": "FAIL",
+        "combined_17698_16520": "FAIL"
+      },
+      "limitation": "No uploaded file and no multi-value image; the single-delta required case only. This is the reproduction dcam reports in #3557245 comment #28.",
+      "browser_focus": {
+        "pristine": {
+          "fragment": "#edit-field-lab-image-0",
+          "matches": 0,
+          "target": null,
+          "focus": "stays on the link"
+        },
+        "mr16520": {
+          "fragment": "#edit-field-lab-image-0",
+          "matches": 0,
+          "target": null,
+          "focus": "stays on the link"
+        },
+        "note": "Reported #3557245 shape, reproduced in a browser; !16520 changes nothing."
+      }
+    },
+    {
+      "id": "ERR-006",
+      "title": "Required file field widget",
+      "issues": [
+        "3557245",
+        "3589057"
+      ],
+      "route": "node/add/page with a required file field, submitted with no upload",
+      "expected": "Link resolves.",
+      "actual": "Passes on pristine and on !16520; !16017 redirects it to #edit-field-lab-file, which matches 0 elements.",
+      "results": {
+        "pristine": "PASS",
+        "mr17698": "PASS",
+        "mr16520": "PASS",
+        "mr16017_ported": "FAIL",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "Single delta only.",
+      "browser_focus": {
+        "pristine": {
+          "fragment": "#edit-field-lab-file-0",
+          "matches": 1,
+          "target": "div",
+          "focus": "body"
+        },
+        "mr16520": {
+          "fragment": "#edit-field-lab-file-0",
+          "matches": 1,
+          "target": "div",
+          "focus": "body"
+        },
+        "note": "Functional PASS is 'resolves to a container that contains a control'; focus never reaches the control."
+      }
+    },
+    {
+      "id": "ERR-007",
+      "title": "setErrorByName() on a nested container",
+      "issues": [
+        "3589057"
+      ],
+      "route": "/form-test/error-link/paths/nested",
+      "expected": "The link reaches the container or a control inside it.",
+      "actual": "Fragment #edit-wrapper-nested matches 0 elements; the container renders lab-nested via #attributes['id'].",
+      "php": [
+        "Drupal\\Core\\Form\\FormState::setErrorByName()",
+        "Drupal\\Core\\Form\\FormElementHelper::getElementByName()"
+      ],
+      "results": {
+        "pristine": "FAIL",
+        "mr17698": "FAIL",
+        "mr16520": "PASS",
+        "mr16017_ported": "FAIL",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "Container uses #tree to make #parents and #array_parents comparable; a real Field API widget has an extra 'widget' segment.",
+      "browser_focus": {
+        "pristine": {
+          "matches": 0,
+          "focus": "stays on the link"
+        },
+        "mr16520": {
+          "matches": 1,
+          "target": "div",
+          "focus": "body"
+        }
+      },
+      "browser_focus_note": "Matches on the functional assertion are not focus: a container target resolves but focus stays on <body>."
+    },
+    {
+      "id": "ERR-008",
+      "title": "setErrorByName() on a parent container",
+      "issues": [
+        "3589057"
+      ],
+      "route": "/form-test/error-link/paths/parent",
+      "expected": "As ERR-007.",
+      "actual": "Fragment #edit-wrapper matches 0 elements; the container renders lab-wrapper.",
+      "results": {
+        "pristine": "FAIL",
+        "mr17698": "FAIL",
+        "mr16520": "PASS",
+        "mr16017_ported": "FAIL",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "As ERR-007.",
+      "browser_focus": {
+        "pristine": {
+          "matches": 0,
+          "focus": "stays on the link"
+        },
+        "mr16520": {
+          "matches": 1,
+          "target": "div",
+          "focus": "body"
+        }
+      },
+      "browser_focus_note": "Matches on the functional assertion are not focus: a container target resolves but focus stays on <body>."
+    },
+    {
+      "id": "ERR-009",
+      "title": "setErrorByName() on a leaf textfield",
+      "issues": [
+        "3589057"
+      ],
+      "route": "/form-test/error-link/paths/leaf",
+      "expected": "Link resolves to the leaf input.",
+      "actual": "Passes on pristine: the leaf is a real input, so its id is printed.",
+      "results": {
+        "pristine": "PASS",
+        "mr17698": "PASS",
+        "mr16520": "PASS",
+        "mr16017_ported": "PASS",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "None noted.",
+      "browser_focus": {
+        "pristine": {
+          "matches": 1,
+          "focus": "input#edit-wrapper-nested-leaf"
+        },
+        "mr16520": {
+          "matches": 1,
+          "focus": "input#edit-wrapper-nested-leaf"
+        }
+      },
+      "browser_focus_note": "Matches on the functional assertion are not focus: a container target resolves but focus stays on <body>."
+    },
+    {
+      "id": "ERR-010",
+      "title": "Vertical tabs with #group and a required field",
+      "issues": [
+        "3083103",
+        "3635418",
+        "3589057"
+      ],
+      "route": "/form-test/error-link/group/leaf",
+      "expected": "The form completes and its summary links resolve.",
+      "actual": "Completes on pristine, !16520, !17698, !16017 and the PoC. The August 6 proposal does not complete: >180 s with no output, and the ungrouped form with the same patch completes in 27 s.",
+      "results": {
+        "pristine": "PASS",
+        "mr17698": "PASS",
+        "mr16520": "PASS",
+        "mr16017_ported": "PASS",
+        "aug6": "TIMEOUT",
+        "poc": "PASS",
+        "combined_17698_16520": "PASS"
+      },
+      "limitation": "Bounded at 180 s and 240 s; the crawler was not captured because the recursion runs in the web container, not the CLI process.",
+      "browser_focus": {
+        "pristine": {
+          "matches": 1,
+          "focus": "input#edit-inside"
+        },
+        "mr16520": {
+          "matches": 1,
+          "focus": "input#edit-inside"
+        }
+      },
+      "browser_focus_note": "Matches on the functional assertion are not focus: a container target resolves but focus stays on <body>."
+    },
+    {
+      "id": "ERR-011",
+      "title": "Inline Form Errors disabled per form",
+      "issues": [
+        "3083103"
+      ],
+      "route": "/form-test/error-association/no-ife (fixture v1)",
+      "expected": "Errors appear as plain messages; any association must still resolve.",
+      "results": {
+        "pristine": "PASS",
+        "mr17698": "NOT_TESTED",
+        "mr16520": "NOT_TESTED",
+        "mr16017_ported": "NOT_TESTED",
+        "poc": "NOT_TESTED"
+      },
+      "limitation": "Checks the control configuration only; the #3083103 association proposals are the ones that add anything here, and they were not re-run for this scenario.",
+      "browser_focus": {
+        "pristine": {
+          "summary_links": 0,
+          "note": "Inline Form Errors disabled per form: no summary links, as expected"
+        }
+      },
+      "browser_focus_note": "Matches on the functional assertion are not focus: a container target resolves but focus stays on <body>.",
+      "actual": "Pristine, headless Chromium: zero summary links, as expected when Inline Form Errors is disabled per form; no IDREF was produced to dangle."
+    },
+    {
+      "id": "ERR-012",
+      "title": "Multiple instances of the same form",
+      "issues": [
+        "3083103"
+      ],
+      "route": "/form-test/error-association/two (fixture v1)",
+      "expected": "No cross-references between instances; every IDREF unique per reference.",
+      "results": {
+        "pristine": "NOT_TESTED",
+        "poc": "FAIL"
+      },
+      "actual": "On the PoC: reference lab-custom-id--error-message resolves to 2 elements, because the fixture hard-codes #id and the PoC derives the error id from it.",
+      "limitation": "Fixture hard-codes an id that is duplicated across two instances; part of this is an author error the historical test already carves out."
+    },
+    {
+      "id": "ERR-016",
+      "title": "Unit: identifier guard (null, empty string, 0, '0')",
+      "issues": [
+        "3557245"
+      ],
+      "route": "n/a - unit test FormErrorHandlerIdSourceTest",
+      "expected": "No summary link when there is no usable identifier; #attributes[id] preferred; #id as fallback.",
+      "results": {
+        "pristine": "FAIL",
+        "mr16520": "FAIL"
+      },
+      "actual": "Pristine fails on attribute preference and on '0'; !16520 fails on NULL, '' and 'no identifier', each producing a link with an empty fragment.",
+      "limitation": "Unit test asserts the intermediate render array, not the DOM."
+    }
+  ],
+  "browser_evidence": {
+    "captured": "2026-12-01T20:24Z",
+    "tool": "Playwright 1.59.1, headless Chromium 159.0.8154.6, viewport 1280x900, ignoreHTTPSErrors",
+    "site": "https://form-error-base.ddev.site (same checkout, form_test installed on the live site)",
+    "method": "real click on the summary link, then document.activeElement 350 ms later",
+    "files": [
+      "evidence/browser-pristine.json",
+      "evidence/browser-mr16520.json",
+      "evidence/browser-stark.json",
+      "evidence/browser-widgets-pristine.json",
+      "evidence/browser-widgets-mr16520.json"
+    ],
+    "note": "Headless Chromium is not a screen reader. This measures focus and scrolling only.",
+    "theme_comparison": "The same fixture scenarios under stark produced identical fragments, matches and focus: the summary-link defects are theme-independent.",
+    "limitation": "The text widgets were not captured in a browser: Standard's text format loads CKEditor 5, which hides the textarea, and delta 1 is not user-visible in the default widget state. They remain covered by Functional tests."
+  }
+}

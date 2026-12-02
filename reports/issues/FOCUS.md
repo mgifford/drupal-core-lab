@@ -113,10 +113,10 @@ No status.json yet.
 | Issue | Next action |
 |---|---|
 | [#2158943](2158943/) | Run `node scripts/issue-status.mjs 2158943 --write` |
-| [#3557245](3557245/) | Run `node scripts/issue-status.mjs 3557245 --write` |
+| [#3557245](3557245/SUMMARY.md) | Run `node scripts/issue-status.mjs 3557245 --write` |
 | [#3566687](3566687/SUMMARY.md) | Run `node scripts/issue-status.mjs 3566687 --write` |
-| [#3589057](3589057/) | Run `node scripts/issue-status.mjs 3589057 --write` |
-| [#3635418](3635418/) | Run `node scripts/issue-status.mjs 3635418 --write` |
+| [#3589057](3589057/SUMMARY.md) | Run `node scripts/issue-status.mjs 3589057 --write` |
+| [#3635418](3635418/SUMMARY.md) | Run `node scripts/issue-status.mjs 3635418 --write` |
 | [#3636990](3636990/) | Run `node scripts/issue-status.mjs 3636990 --write` |
 | [#3637246](3637246/) | Run `node scripts/issue-status.mjs 3637246 --write` |
 | [#3640810](3640810/) | Run `node scripts/issue-status.mjs 3640810 --write` |

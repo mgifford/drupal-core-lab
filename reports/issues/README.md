@@ -77,10 +77,10 @@ No `status.json` yet: the next weekly check fills these in, or `node scripts/iss
 | Issue | What | Lab tested |
 |---|---|---|
 | [2158943](2158943/) | (see folder) | no BRANCHES.md |
-| [3557245](3557245/) | (see folder) | `4627ee34` |
+| [3557245](3557245/SUMMARY.md) | Use the rendered element ID for error-summary links | `4627ee34` |
 | [3566687](3566687/SUMMARY.md) | automatic table header scope (MR !14474) | `3f333cb1` ([how](3566687/REPRODUCE.md)) |
-| [3589057](3589057/) | (see folder) | `8c583cd9` |
-| [3635418](3635418/) | (see folder) | `6da2b96f` |
+| [3589057](3589057/SUMMARY.md) | setErrorByName uses wrong path to link | `8c583cd9` |
+| [3635418](3635418/SUMMARY.md) | Broken error-summary links for textarea and textfield widgets | `6da2b96f` |
 | [3636990](3636990/) | (see folder) | no BRANCHES.md |
 | [3637246](3637246/) | (see folder) | no BRANCHES.md |
 | [3640810](3640810/) | (see folder) | no BRANCHES.md |
