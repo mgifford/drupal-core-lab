@@ -1,0 +1,980 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T13:28:31.810Z",
+  "generator": {
+    "name": "scripts/simplicity.mjs",
+    "version": "0.3.0",
+    "deterministic": true
+  },
+  "subject": {
+    "issue": {
+      "nid": "3083103",
+      "title": "Programmatically associate error messages with inputs",
+      "url": "https://www.drupal.org/project/drupal/issues/3083103",
+      "component": "forms system",
+      "status": "Needs work",
+      "tags": [
+        "Accessibility",
+        "Needs issue summary update",
+        "Needs tests",
+        "wcag331",
+        "Needs steps to reproduce",
+        "Needs rebase"
+      ],
+      "category": "Feature request"
+    },
+    "slug": "3083103-patch",
+    "variant": null,
+    "core": {
+      "base": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+      "head": null,
+      "ref": null
+    },
+    "patches": [
+      {
+        "path": "reports/issues/3083103/branches/3083103-aria-error-association-main.patch",
+        "sha256": "71402ae25b1e38e8995c090e21ba780d942e3c2dbb7e4f6cd6c44e27dbcd8602",
+        "files": 7
+      }
+    ],
+    "reproduce": [
+      "node scripts/simplicity.mjs profile --patch=reports/issues/3083103/branches/3083103-aria-error-association-main.patch --issue=3083103 --base-commit=0387fb948f786bc344a5cc54aa0d98b8f552e378 --write"
+    ],
+    "base_available": true,
+    "components": [
+      "core/Form",
+      "modules/inline_form_errors",
+      "modules/system"
+    ]
+  },
+  "baseline": {
+    "tested": null,
+    "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "source": "core 0387fb948f78"
+  },
+  "candidate": {
+    "tested": null,
+    "commit": null,
+    "source": "patch applied in memory"
+  },
+  "metrics": {
+    "lines": {
+      "production": {
+        "added": 140,
+        "removed": 3,
+        "files": 7,
+        "byType": {
+          "php": {
+            "added": 137,
+            "removed": 0,
+            "files": 4
+          },
+          "twig": {
+            "added": 3,
+            "removed": 3,
+            "files": 3
+          }
+        }
+      },
+      "tests": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "docs": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "config": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "assets": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "generated": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      }
+    },
+    "files": {
+      "production": 7,
+      "tests": 0,
+      "config": 0,
+      "assets": 0,
+      "docs": 0,
+      "changed": 7
+    },
+    "symbols": {
+      "functions_added": 0,
+      "methods_added": 5,
+      "classes_added": 0,
+      "interfaces_added": 0,
+      "traits_added": 0,
+      "enums_added": 0,
+      "public_methods_added": 2,
+      "hooks_added": 0,
+      "services_added": 0,
+      "routes_added": 0,
+      "libraries_added": 0,
+      "js_behaviours_added": 0,
+      "behaviours_added": 0,
+      "properties_added": 0,
+      "render_properties_added": 0,
+      "template_variables_added": 0,
+      "twig_macros_added": 0,
+      "symbols_removed": 0
+    },
+    "complexity": {
+      "added": [
+        {
+          "file": "core/lib/Drupal/Core/Form/FormErrorHandler.php",
+          "name": "getErrorId",
+          "className": "FormErrorHandler",
+          "kind": "method",
+          "type": "php",
+          "lines": 11,
+          "cyclomatic": 5,
+          "cognitive": 4,
+          "nesting": 0,
+          "publicApi": true
+        },
+        {
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "name": "handleFormErrors",
+          "className": "FormErrorHandler",
+          "kind": "method",
+          "type": "php",
+          "lines": 9,
+          "cyclomatic": 3,
+          "cognitive": 2,
+          "nesting": 0,
+          "publicApi": true
+        },
+        {
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "name": "setElementInlineErrors",
+          "className": "FormErrorHandler",
+          "kind": "method",
+          "type": "php",
+          "lines": 25,
+          "cyclomatic": 5,
+          "cognitive": 6,
+          "nesting": 1,
+          "publicApi": false
+        },
+        {
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "name": "setTableElementInlineErrors",
+          "className": "FormErrorHandler",
+          "kind": "method",
+          "type": "php",
+          "lines": 29,
+          "cyclomatic": 11,
+          "cognitive": 19,
+          "nesting": 2,
+          "publicApi": false
+        },
+        {
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "name": "prependErrorToDescribedby",
+          "className": "FormErrorHandler",
+          "kind": "method",
+          "type": "php",
+          "lines": 10,
+          "cyclomatic": 3,
+          "cognitive": 2,
+          "nesting": 0,
+          "publicApi": false
+        }
+      ],
+      "changed": [
+        {
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "name": "preprocessFormElement",
+          "className": "FormPreprocess",
+          "kind": "method",
+          "type": "php",
+          "lines": 70,
+          "cyclomatic": 15,
+          "cognitive": 16,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 15,
+            "cognitive": 16,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 1
+          }
+        },
+        {
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "name": "preprocessFieldset",
+          "className": "FormPreprocess",
+          "kind": "method",
+          "type": "php",
+          "lines": 44,
+          "cyclomatic": 15,
+          "cognitive": 16,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 15,
+            "cognitive": 16,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "else",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 1
+          }
+        },
+        {
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "name": "preprocessDetails",
+          "className": "FormPreprocess",
+          "kind": "method",
+          "type": "php",
+          "lines": 27,
+          "cyclomatic": 11,
+          "cognitive": 11,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 11,
+            "cognitive": 11,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 1
+          }
+        },
+        {
+          "file": "core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php",
+          "name": "setErrors",
+          "className": "InlineFormErrorsThemeHooks",
+          "kind": "method",
+          "type": "php",
+          "lines": 8,
+          "cyclomatic": 3,
+          "cognitive": 2,
+          "nesting": 0,
+          "baseline": {
+            "cyclomatic": 3,
+            "cognitive": 2,
+            "nesting": 0,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 1
+          }
+        }
+      ],
+      "totals": {
+        "addedCyclomatic": 27,
+        "addedCognitive": 33,
+        "changedCyclomaticDelta": 0,
+        "changedCognitiveDelta": 0,
+        "maxNesting": 2
+      },
+      "approximate": true
+    },
+    "dependencies": {
+      "composer": [],
+      "npm": [],
+      "libraries": [],
+      "module_dependencies": [],
+      "imports": [
+        "Drupal\\Core\\Form\\FormErrorHandler"
+      ]
+    },
+    "contracts": {
+      "render_properties": [],
+      "template_variables": [],
+      "twig_macros": []
+    },
+    "state": {
+      "properties": [],
+      "mechanisms": [],
+      "architecture": [],
+      "removed_properties": []
+    },
+    "traversal": {
+      "recursive_functions": [
+        {
+          "name": "handleFormErrors",
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "status": "added"
+        },
+        {
+          "name": "setElementInlineErrors",
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "status": "added"
+        },
+        {
+          "name": "setTableElementInlineErrors",
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "status": "added"
+        }
+      ],
+      "dom_queries": {
+        "total": 0,
+        "repeated_selectors": [],
+        "samples": []
+      }
+    },
+    "duplication": {
+      "internal": [],
+      "existing_symbols": [
+        {
+          "added": "handleFormErrors",
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "existingFile": "core/lib/Drupal/Core/Form/FormErrorHandler.php",
+          "existingLine": 19,
+          "existingKind": "function",
+          "existingSignature": "public function handleFormErrors(array &$form, FormStateInterface $form_state) {",
+          "score": 0.9,
+          "reason": "same function name already exists in Core"
+        },
+        {
+          "added": "handleFormErrors",
+          "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+          "existingFile": "core/lib/Drupal/Core/Form/FormErrorHandlerInterface.php",
+          "existingLine": 20,
+          "existingKind": "function",
+          "existingSignature": "public function handleFormErrors(array &$form, FormStateInterface $form_state);",
+          "score": 0.9,
+          "reason": "same function name already exists in Core"
+        }
+      ],
+      "repeated_selectors": []
+    },
+    "assets": {
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "known": false,
+      "deltaBytes": null,
+      "percent": null,
+      "files": [],
+      "file_count": 0
+    },
+    "resource": {
+      "measured": false,
+      "reason": "no reports/issues/<nid>/resources/ measurement found; reuse scripts/measure-resources.mjs"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "change": "method FormErrorHandler::getErrorId",
+      "file": "core/lib/Drupal/Core/Form/FormErrorHandler.php",
+      "symbol": "getErrorId",
+      "className": "FormErrorHandler",
+      "lines": 11,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": true,
+      "status": "added"
+    },
+    {
+      "id": "R02",
+      "change": "method FormErrorHandler::handleFormErrors",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "symbol": "handleFormErrors",
+      "className": "FormErrorHandler",
+      "lines": 9,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": true,
+      "status": "added"
+    },
+    {
+      "id": "R03",
+      "change": "method FormErrorHandler::setElementInlineErrors",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "symbol": "setElementInlineErrors",
+      "className": "FormErrorHandler",
+      "lines": 25,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": false,
+      "status": "added"
+    },
+    {
+      "id": "R04",
+      "change": "method FormErrorHandler::setTableElementInlineErrors",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "symbol": "setTableElementInlineErrors",
+      "className": "FormErrorHandler",
+      "lines": 29,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": false,
+      "status": "added"
+    },
+    {
+      "id": "R05",
+      "change": "method FormErrorHandler::prependErrorToDescribedby",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "symbol": "prependErrorToDescribedby",
+      "className": "FormErrorHandler",
+      "lines": 10,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": false,
+      "status": "added"
+    },
+    {
+      "id": "R06",
+      "change": "file-level code core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "symbol": "FormPreprocess.php",
+      "className": null,
+      "lines": 3,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R07",
+      "change": "file-level code core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php",
+      "file": "core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php",
+      "symbol": "InlineFormErrorsThemeHooks.php",
+      "className": null,
+      "lines": 2,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R08",
+      "change": "markup core/modules/system/templates/details.html.twig",
+      "file": "core/modules/system/templates/details.html.twig",
+      "symbol": "details.html.twig",
+      "className": null,
+      "lines": 2,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R09",
+      "change": "markup core/modules/system/templates/fieldset.html.twig",
+      "file": "core/modules/system/templates/fieldset.html.twig",
+      "symbol": "fieldset.html.twig",
+      "className": null,
+      "lines": 2,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R10",
+      "change": "markup core/modules/system/templates/form-element.html.twig",
+      "file": "core/modules/system/templates/form-element.html.twig",
+      "symbol": "form-element.html.twig",
+      "className": null,
+      "lines": 2,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    }
+  ],
+  "abstractions": [
+    {
+      "kind": "public-method",
+      "name": "FormErrorHandler::getErrorId",
+      "file": "core/lib/Drupal/Core/Form/FormErrorHandler.php",
+      "lines": 11,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "public-method",
+      "name": "FormErrorHandler::handleFormErrors",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "lines": 9,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "recursion",
+      "name": "handleFormErrors",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "lines": 0,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "recursion",
+      "name": "setElementInlineErrors",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "lines": 0,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    },
+    {
+      "kind": "recursion",
+      "name": "setTableElementInlineErrors",
+      "file": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "lines": 0,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    }
+  ],
+  "reuse": [
+    {
+      "mechanism": "call serialize()",
+      "existing": "core/lib/Drupal/Component/Utility/DeprecatedArray.php:76 public function serialize(): string {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call handleFormErrors()",
+      "existing": "core/lib/Drupal/Core/Form/FormErrorHandler.php:19 public function handleFormErrors(array &$form, FormStateInterface $form_state) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call getErrors()",
+      "existing": "core/lib/Drupal/Component/Datetime/DateTimePlus.php:455 public function getErrors() {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call Attribute()",
+      "existing": "core/lib/Drupal/Component/Annotation/Doctrine/Annotation/Attribute.php:35 final class Attribute",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "call setAttributes()",
+      "existing": "core/lib/Drupal/Core/Render/Element.php:173 public static function setAttributes(array &$element, array $map) {",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "handleFormErrors",
+      "existing": "core/lib/Drupal/Core/Form/FormErrorHandler.php:19 public function handleFormErrors(array &$form, FormStateInterface $form_state) {",
+      "evidence": "same function name already exists in Core",
+      "confirmed": false
+    },
+    {
+      "mechanism": "handleFormErrors",
+      "existing": "core/lib/Drupal/Core/Form/FormErrorHandlerInterface.php:20 public function handleFormErrors(array &$form, FormStateInterface $form_state);",
+      "evidence": "same function name already exists in Core",
+      "confirmed": false
+    }
+  ],
+  "alternatives": [],
+  "subtractive": {
+    "baseline_tests": [],
+    "candidates": [],
+    "attempts": []
+  },
+  "review": {
+    "status": "not-run",
+    "reviewer": null,
+    "at": null,
+    "findings": [],
+    "simplest_alternative": null,
+    "verdict": null
+  },
+  "gates": {
+    "summary": {
+      "total": 6,
+      "info": 1,
+      "warning": 5,
+      "review_required": true,
+      "not_a_verdict": true
+    },
+    "items": [
+      {
+        "id": "duplicate-helper-candidate",
+        "severity": "warning",
+        "title": "New helpers have names that already exist in Core",
+        "detail": "2 added symbol(s) share a name with an existing Core symbol: handleFormErrors (core/lib/Drupal/Core/Form/FormErrorHandler.php:19), handleFormErrors (core/lib/Drupal/Core/Form/FormErrorHandlerInterface.php:20). Check for an override, an existing helper, or a genuine duplicate.",
+        "trigger": "an added function or method name matches a Core symbol in another file",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "unrelated-components",
+        "severity": "warning",
+        "title": "Several components change together",
+        "detail": "Production changes touch 3 components: core/Form, modules/inline_form_errors, modules/system. Check that each is required by the demonstrated problem and not unrelated cleanup.",
+        "trigger": "production changes touch >= 3 top-level components",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "new-recursion",
+        "severity": "warning",
+        "title": "The change introduces or extends recursion",
+        "detail": "handleFormErrors (added), setElementInlineErrors (added), setTableElementInlineErrors (added). Check the termination argument, depth limits and whether an existing traversal already does this.",
+        "trigger": "an added function calls itself, or a changed function becomes recursive",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "production-without-tests",
+        "severity": "warning",
+        "title": "Production code grows without a regression test change",
+        "detail": "140 production line(s) added and 0 test line(s) added. Existing tests may cover it; say which, or add a test.",
+        "trigger": "production additions >= 20 AND test additions == 0",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "defensive-code-unproven",
+        "severity": "info",
+        "title": "Defensive code is added without a test change",
+        "detail": "Error handling or a defensive branch was added. Confirm whether the guarded case is part of the supported API contract and whether a test records it.",
+        "trigger": "a significant change is classed as error-handling AND no test lines are added",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "requirements-unmapped",
+        "severity": "warning",
+        "title": "No production change is mapped to a requirement yet",
+        "detail": "10 significant production change(s) have no stated purpose. Complete the requirements table before accepting the implementation.",
+        "trigger": "every significant production change has mapped=false",
+        "review_required": true,
+        "not_a_verdict": true
+      }
+    ]
+  },
+  "evidence": {
+    "tests": [
+      {
+        "label": "playwright 2026-11-26T06-49-21-012Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T06-49-21-012Z-chromium-light-1280x900/results.json"
+      },
+      {
+        "label": "playwright 2026-11-26T06-47-46-613Z-chromium-light-1280x900",
+        "path": "playwright/2026-11-26T06-47-46-613Z-chromium-light-1280x900/results.json"
+      }
+    ],
+    "lint": [],
+    "resources": [],
+    "links": [
+      {
+        "label": "EVIDENCE",
+        "path": "EVIDENCE.md"
+      },
+      {
+        "label": "COVERAGE",
+        "path": "COVERAGE.md"
+      },
+      {
+        "label": "SOURCE-REVIEW",
+        "path": "SOURCE-REVIEW.md"
+      },
+      {
+        "label": "ACCEPTANCE-TEST",
+        "path": "ACCEPTANCE-TEST.md"
+      },
+      {
+        "label": "CONSOLIDATED-2026-12-01",
+        "path": "CONSOLIDATED-2026-12-01.md"
+      }
+    ]
+  },
+  "unknowns": [
+    "Complexity is an approximation from masked source: not a PHPStan, PHPCS or SonarQube result.",
+    "Requirements mapping, alternatives and review decisions are filled by a reviewer, not inferred here."
+  ],
+  "limitations": [
+    "No score is calculated: metrics are compared, not combined.",
+    "A passing gate is not approval; a warning is not rejection.",
+    "No code is removed, no branch is pushed and no upstream review is posted by this tool."
+  ],
+  "problems": [],
+  "files": [
+    {
+      "path": "core/lib/Drupal/Core/Form/FormErrorHandler.php",
+      "role": "production",
+      "type": "php",
+      "added": 25,
+      "removed": 0
+    },
+    {
+      "path": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "role": "production",
+      "type": "php",
+      "added": 3,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/inline_form_errors/src/FormErrorHandler.php",
+      "role": "production",
+      "type": "php",
+      "added": 107,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php",
+      "role": "production",
+      "type": "php",
+      "added": 2,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/system/templates/details.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/modules/system/templates/fieldset.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/modules/system/templates/form-element.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 1,
+      "removed": 1
+    }
+  ]
+}

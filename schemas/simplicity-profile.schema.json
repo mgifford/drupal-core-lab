@@ -1,0 +1,509 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mgifford.github.io/drupal-core-lab/schemas/simplicity-profile.schema.json",
+  "title": "Drupal Core Lab simplicity profile",
+  "description": "A revision-bound, deterministic complexity and requirements profile for one proposed Drupal core change. It is evidence for a review, not a quality score. Every metric is optional or nullable: an unavailable measurement is recorded as unavailable, never as zero.",
+  "type": "object",
+  "required": ["schema_version", "generated_at", "generator", "subject", "baseline", "candidate", "metrics", "requirements", "abstractions", "reuse", "alternatives", "subtractive", "review", "gates", "evidence", "unknowns", "limitations"],
+  "properties": {
+    "schema_version": { "type": "string", "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+$" },
+    "generated_at": { "type": "string", "format": "date-time" },
+    "generator": {
+      "type": "object",
+      "required": ["name", "version", "deterministic"],
+      "properties": {
+        "name": { "type": "string" },
+        "version": { "type": "string" },
+        "deterministic": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "subject": {
+      "type": "object",
+      "required": ["issue", "slug", "core", "patches", "base_available", "components"],
+      "properties": {
+        "issue": { "$ref": "#/$defs/issue" },
+        "slug": { "type": ["string", "null"] },
+        "variant": { "type": ["string", "null"] },
+        "core": { "$ref": "#/$defs/core" },
+        "patches": { "type": "array", "items": { "$ref": "#/$defs/patch" } },
+        "base_available": { "type": "boolean" },
+        "components": { "type": "array", "items": { "type": "string" } }
+      },
+      "additionalProperties": true
+    },
+    "baseline": {
+      "type": "object",
+      "required": ["tested", "commit", "source"],
+      "properties": {
+        "tested": { "type": ["boolean", "null"] },
+        "commit": { "type": ["string", "null"] },
+        "source": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["tested", "commit", "source"],
+      "properties": {
+        "tested": { "type": ["boolean", "null"] },
+        "commit": { "type": ["string", "null"] },
+        "source": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "metrics": { "$ref": "#/$defs/metrics" },
+    "requirements": { "type": "array", "items": { "$ref": "#/$defs/requirement" } },
+    "abstractions": { "type": "array", "items": { "$ref": "#/$defs/abstraction" } },
+    "reuse": { "type": "array", "items": { "$ref": "#/$defs/reuse" } },
+    "alternatives": { "type": "array", "items": { "$ref": "#/$defs/alternative" } },
+    "subtractive": { "$ref": "#/$defs/subtractive" },
+    "review": { "$ref": "#/$defs/review" },
+    "gates": {
+      "type": "object",
+      "required": ["summary", "items"],
+      "properties": {
+        "summary": {
+          "type": "object",
+          "required": ["total", "warning", "info", "review_required", "not_a_verdict"],
+          "properties": {
+            "total": { "type": "integer", "minimum": 0 },
+            "warning": { "type": "integer", "minimum": 0 },
+            "info": { "type": "integer", "minimum": 0 },
+            "review_required": { "type": "boolean" },
+            "not_a_verdict": { "const": true }
+          },
+          "additionalProperties": true
+        },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/gate" } }
+      },
+      "additionalProperties": false
+    },
+    "evidence": { "$ref": "#/$defs/evidence" },
+    "unknowns": { "type": "array", "items": { "type": "string" } },
+    "limitations": { "type": "array", "items": { "type": "string" } },
+    "problems": {
+      "type": "array",
+      "description": "Hunks or files that could not be replayed exactly. Each problem means the corresponding metric is partial or patch-only.",
+      "items": {
+        "type": "object",
+        "required": ["path", "reason"],
+        "properties": { "path": { "type": "string" }, "reason": { "type": "string" }, "patch": { "type": "string" } },
+        "additionalProperties": true
+      }
+    },
+    "files": {
+      "type": "array",
+      "description": "Changed-file table used by the review packet. Not part of the canonical metrics.",
+      "items": {
+        "type": "object",
+        "properties": {
+          "path": { "type": "string" },
+          "role": { "enum": ["production", "test", "docs", "config", "asset", "generated", "other"] },
+          "type": { "type": "string" },
+          "added": { "type": "integer", "minimum": 0 },
+          "removed": { "type": "integer", "minimum": 0 }
+        },
+        "additionalProperties": true
+      }
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "issue": {
+      "type": ["object", "null"],
+      "properties": {
+        "nid": { "type": ["string", "null"] },
+        "title": { "type": ["string", "null"] },
+        "url": { "type": ["string", "null"] },
+        "component": { "type": ["string", "null"] },
+        "status": { "type": ["string", "null"] },
+        "tags": { "type": "array", "items": { "type": "string" } },
+        "category": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "core": {
+      "type": ["object", "null"],
+      "properties": {
+        "base": { "type": ["string", "null"] },
+        "head": { "type": ["string", "null"] },
+        "ref": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "patch": {
+      "type": "object",
+      "required": ["path", "sha256", "files"],
+      "properties": {
+        "path": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "files": { "type": "integer", "minimum": 0 }
+      },
+      "additionalProperties": true
+    },
+    "metrics": {
+      "type": "object",
+      "required": ["lines", "files", "symbols", "complexity", "dependencies", "contracts", "state", "traversal", "duplication", "assets", "resource"],
+      "properties": {
+        "lines": {
+          "type": "object",
+          "required": ["production", "tests", "docs", "config", "assets", "generated"],
+          "properties": {
+            "production": { "$ref": "#/$defs/lineCount" },
+            "tests": { "$ref": "#/$defs/lineCount" },
+            "docs": { "$ref": "#/$defs/lineCount" },
+            "config": { "$ref": "#/$defs/lineCount" },
+            "assets": { "$ref": "#/$defs/lineCount" },
+            "generated": { "$ref": "#/$defs/lineCount" }
+          },
+          "additionalProperties": true
+        },
+        "files": {
+          "type": "object",
+          "required": ["production", "tests", "config", "assets", "docs", "changed"],
+          "properties": {
+            "production": { "type": "integer", "minimum": 0 },
+            "tests": { "type": "integer", "minimum": 0 },
+            "config": { "type": "integer", "minimum": 0 },
+            "assets": { "type": "integer", "minimum": 0 },
+            "docs": { "type": "integer", "minimum": 0 },
+            "changed": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "symbols": {
+          "type": "object",
+          "required": ["functions_added", "methods_added", "classes_added", "interfaces_added", "traits_added", "enums_added", "public_methods_added", "hooks_added", "services_added", "routes_added", "libraries_added", "js_behaviours_added", "properties_added", "symbols_removed"],
+          "properties": {
+            "functions_added": { "type": "integer", "minimum": 0 },
+            "methods_added": { "type": "integer", "minimum": 0 },
+            "classes_added": { "type": "integer", "minimum": 0 },
+            "interfaces_added": { "type": "integer", "minimum": 0 },
+            "traits_added": { "type": "integer", "minimum": 0 },
+            "enums_added": { "type": "integer", "minimum": 0 },
+            "public_methods_added": { "type": "integer", "minimum": 0 },
+            "hooks_added": { "type": "integer", "minimum": 0 },
+            "services_added": { "type": "integer", "minimum": 0 },
+            "routes_added": { "type": "integer", "minimum": 0 },
+            "libraries_added": { "type": "integer", "minimum": 0 },
+            "js_behaviours_added": { "type": "integer", "minimum": 0 },
+            "behaviours_added": { "type": "integer", "minimum": 0 },
+            "properties_added": { "type": "integer", "minimum": 0 },
+            "symbols_removed": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "complexity": { "$ref": "#/$defs/complexity" },
+        "contracts": {
+          "type": "object",
+          "required": ["render_properties", "template_variables", "twig_macros"],
+          "properties": {
+            "render_properties": { "type": "array", "items": { "type": "object" } },
+            "template_variables": { "type": "array", "items": { "type": "object" } },
+            "twig_macros": { "type": "array", "items": { "type": "object" } }
+          },
+          "additionalProperties": true
+        },
+        "dependencies": {
+          "type": "object",
+          "required": ["composer", "npm", "libraries", "module_dependencies", "imports"],
+          "properties": {
+            "composer": { "type": "array", "items": { "type": "object" } },
+            "npm": { "type": "array", "items": { "type": "object" } },
+            "libraries": { "type": "array", "items": { "type": "object" } },
+            "module_dependencies": { "type": "array", "items": { "type": "object" } },
+            "imports": { "type": "array", "items": { "type": "string" } }
+          },
+          "additionalProperties": true
+        },
+        "state": {
+          "type": "object",
+          "required": ["properties", "mechanisms", "architecture", "removed_properties"],
+          "properties": {
+            "properties": { "type": "array", "items": { "type": "object" } },
+            "mechanisms": { "type": "array", "items": { "type": "object" } },
+            "architecture": { "type": "array", "items": { "type": "object" } },
+            "removed_properties": { "type": "array", "items": { "type": "object" } }
+          },
+          "additionalProperties": true
+        },
+        "traversal": {
+          "type": "object",
+          "required": ["recursive_functions", "dom_queries"],
+          "properties": {
+            "recursive_functions": { "type": "array", "items": { "type": "object" } },
+            "dom_queries": {
+              "type": "object",
+              "required": ["total", "repeated_selectors", "samples"],
+              "properties": {
+                "total": { "type": "integer", "minimum": 0 },
+                "repeated_selectors": { "type": "array", "items": { "type": "object" } },
+                "samples": { "type": "array", "items": { "type": "object" } }
+              },
+              "additionalProperties": true
+            }
+          },
+          "additionalProperties": true
+        },
+        "duplication": {
+          "type": "object",
+          "required": ["internal", "existing_symbols", "repeated_selectors"],
+          "properties": {
+            "internal": { "type": "array", "items": { "type": "object" } },
+            "existing_symbols": { "type": "array", "items": { "type": "object" } },
+            "repeated_selectors": { "type": "array", "items": { "type": "object" } }
+          },
+          "additionalProperties": true
+        },
+        "assets": {
+          "type": "object",
+          "required": ["files", "beforeBytes", "afterBytes", "known", "deltaBytes", "percent"],
+          "properties": {
+            "files": { "type": "array", "items": { "$ref": "#/$defs/asset" } },
+            "beforeBytes": { "type": "integer", "minimum": 0 },
+            "afterBytes": { "type": "integer", "minimum": 0 },
+            "known": { "type": "boolean" },
+            "deltaBytes": { "type": ["integer", "null"] },
+            "percent": { "type": ["number", "null"] }
+          },
+          "additionalProperties": true
+        },
+        "resource": { "$ref": "#/$defs/resource" }
+      },
+      "additionalProperties": true
+    },
+    "lineCount": {
+      "type": "object",
+      "required": ["added", "removed"],
+      "properties": {
+        "added": { "type": "integer", "minimum": 0 },
+        "removed": { "type": "integer", "minimum": 0 },
+        "files": { "type": "integer", "minimum": 0 },
+        "byType": { "type": "object", "additionalProperties": { "type": "object" } }
+      },
+      "additionalProperties": true
+    },
+    "complexity": {
+      "type": "object",
+      "required": ["added", "changed", "totals", "approximate"],
+      "properties": {
+        "added": { "type": "array", "items": { "$ref": "#/$defs/symbolComplexity" } },
+        "changed": { "type": "array", "items": { "$ref": "#/$defs/symbolComplexity" } },
+        "totals": {
+          "type": "object",
+          "required": ["addedCyclomatic", "addedCognitive", "changedCyclomaticDelta", "changedCognitiveDelta", "maxNesting"],
+          "properties": {
+            "addedCyclomatic": { "type": "integer" },
+            "addedCognitive": { "type": "integer" },
+            "changedCyclomaticDelta": { "type": "integer" },
+            "changedCognitiveDelta": { "type": "integer" },
+            "maxNesting": { "type": "integer", "minimum": 0 }
+          },
+          "additionalProperties": true
+        },
+        "approximate": { "const": true }
+      },
+      "additionalProperties": true
+    },
+    "symbolComplexity": {
+      "type": "object",
+      "required": ["file", "name", "kind", "lines", "cyclomatic", "cognitive", "nesting"],
+      "properties": {
+        "file": { "type": "string" },
+        "name": { "type": "string" },
+        "className": { "type": ["string", "null"] },
+        "kind": { "type": "string" },
+        "lines": { "type": "integer", "minimum": 0 },
+        "cyclomatic": { "type": "integer", "minimum": 0 },
+        "cognitive": { "type": "integer", "minimum": 0 },
+        "nesting": { "type": "integer", "minimum": 0 },
+        "publicApi": { "type": "boolean" },
+        "baseline": { "type": ["object", "null"] },
+        "delta": { "type": ["object", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "asset": {
+      "type": "object",
+      "required": ["path", "type", "beforeBytes", "afterBytes", "deltaBytes", "optimized"],
+      "properties": {
+        "path": { "type": "string" },
+        "type": { "type": "string" },
+        "beforeBytes": { "type": ["integer", "null"] },
+        "afterBytes": { "type": ["integer", "null"] },
+        "deltaBytes": { "type": ["integer", "null"] },
+        "optimized": {
+          "type": "object",
+          "required": ["state"],
+          "properties": {
+            "state": { "enum": ["measured", "not-measured", "unavailable"] },
+            "path": { "type": "string" },
+            "beforeBytes": { "type": ["integer", "null"] },
+            "afterBytes": { "type": ["integer", "null"] },
+            "deltaBytes": { "type": ["integer", "null"] },
+            "reason": { "type": "string" }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "resource": {
+      "type": "object",
+      "required": ["measured"],
+      "properties": {
+        "measured": { "type": "boolean" },
+        "measured_at": { "type": ["string", "null"] },
+        "path": { "type": "string" },
+        "reason": { "type": "string" },
+        "page": { "type": ["string", "null"] },
+        "summary": { "type": "array", "items": { "type": "object" } }
+      },
+      "additionalProperties": true
+    },
+    "requirement": {
+      "type": "object",
+      "required": ["id", "change", "file", "symbol", "lines", "category", "purpose", "evidence", "necessary", "mapped", "notes", "publicApi", "status"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^R[0-9]+$" },
+        "change": { "type": "string" },
+        "file": { "type": "string" },
+        "symbol": { "type": "string" },
+        "className": { "type": ["string", "null"] },
+        "lines": { "type": "integer", "minimum": 0 },
+        "category": {
+          "enum": ["essential-functionality", "backward-compatibility", "regression-prevention", "error-handling", "performance-optimization", "refactoring", "speculative-functionality", "unrelated-cleanup", "unclassified"]
+        },
+        "purpose": { "type": "string" },
+        "evidence": { "type": "string" },
+        "necessary": { "type": ["boolean", "null"] },
+        "mapped": { "type": "boolean" },
+        "notes": { "type": "string" },
+        "publicApi": { "type": "boolean" },
+        "status": { "enum": ["added", "changed"] }
+      },
+      "additionalProperties": true
+    },
+    "abstraction": {
+      "type": "object",
+      "required": ["kind", "name", "file", "lines", "justification", "simplerAlternative", "verdict"],
+      "properties": {
+        "kind": { "type": "string" },
+        "name": { "type": "string" },
+        "file": { "type": "string" },
+        "lines": { "type": "integer", "minimum": 0 },
+        "justification": { "type": "string" },
+        "simplerAlternative": { "type": "string" },
+        "verdict": { "enum": ["unreviewed", "justified", "remove", "replace"] }
+      },
+      "additionalProperties": true
+    },
+    "reuse": {
+      "type": "object",
+      "required": ["mechanism", "existing", "evidence", "confirmed"],
+      "properties": {
+        "mechanism": { "type": "string" },
+        "existing": { "type": "string" },
+        "evidence": { "type": "string" },
+        "confirmed": { "type": "boolean" }
+      },
+      "additionalProperties": true
+    },
+    "alternative": {
+      "type": "object",
+      "required": ["id", "description", "mechanism", "credible", "why", "evidence"],
+      "properties": {
+        "id": { "type": "string" },
+        "description": { "type": "string" },
+        "mechanism": { "type": "string" },
+        "credible": { "type": ["boolean", "null"] },
+        "why": { "type": "string" },
+        "evidence": { "type": "string" }
+      },
+      "additionalProperties": true
+    },
+    "subtractive": {
+      "type": "object",
+      "required": ["baseline_tests", "candidates", "attempts"],
+      "properties": {
+        "baseline_tests": { "type": "array", "items": { "type": "string" } },
+        "candidates": { "type": "array", "items": { "type": "string" } },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["candidate", "change", "tests", "result", "retained", "reason"],
+            "properties": {
+              "candidate": { "type": "string" },
+              "change": { "type": "string" },
+              "tests": { "type": "string" },
+              "result": { "type": "string" },
+              "retained": { "type": ["boolean", "null"] },
+              "reason": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    },
+    "review": {
+      "type": "object",
+      "required": ["status", "reviewer", "at", "findings", "simplest_alternative", "verdict"],
+      "properties": {
+        "status": { "enum": ["not-run", "requested", "done"] },
+        "reviewer": { "type": ["string", "null"] },
+        "at": { "type": ["string", "null"] },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "severity", "evidence", "status"],
+            "properties": {
+              "title": { "type": "string" },
+              "severity": { "enum": ["info", "warning", "blocking"] },
+              "evidence": { "type": "string" },
+              "status": { "type": "string" }
+            },
+            "additionalProperties": true
+          }
+        },
+        "simplest_alternative": { "type": ["string", "null"] },
+        "verdict": { "type": ["string", "null"] }
+      },
+      "additionalProperties": true
+    },
+    "gate": {
+      "type": "object",
+      "required": ["id", "severity", "title", "detail", "trigger", "review_required", "not_a_verdict"],
+      "properties": {
+        "id": { "type": "string" },
+        "severity": { "enum": ["info", "warning"] },
+        "title": { "type": "string" },
+        "detail": { "type": "string" },
+        "trigger": { "type": "string" },
+        "review_required": { "const": true },
+        "not_a_verdict": { "const": true }
+      },
+      "additionalProperties": true
+    },
+    "evidence": {
+      "type": "object",
+      "required": ["tests", "lint", "resources", "links"],
+      "properties": {
+        "tests": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } },
+        "lint": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } },
+        "resources": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } },
+        "links": { "type": "array", "items": { "$ref": "#/$defs/evidenceItem" } }
+      },
+      "additionalProperties": true
+    },
+    "evidenceItem": {
+      "type": "object",
+      "required": ["label", "path"],
+      "properties": { "label": { "type": "string" }, "path": { "type": "string" } },
+      "additionalProperties": true
+    }
+  }
+}

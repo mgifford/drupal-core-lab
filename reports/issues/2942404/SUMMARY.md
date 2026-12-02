@@ -1,5 +1,7 @@
 # #2942404: System messages should be accessible
 
+**Simplicity review (DRAFT, AI-assisted):** [SIMPLICITY.md](SIMPLICITY.md) — deterministic complexity profile and gates; [independent review](simplicity/review-agent.json); [review packet](simplicity/review-packet.md). Nothing was posted or pushed.
+
 **DRAFT, AI-assisted. Implementation and scripted evidence; no person has reviewed it.**
 
 Issue: https://www.drupal.org/project/drupal/issues/2942404

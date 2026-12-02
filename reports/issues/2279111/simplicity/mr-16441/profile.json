@@ -1,0 +1,737 @@
+{
+  "schema_version": "0.1.0",
+  "generated_at": "2026-12-01T13:28:32.109Z",
+  "generator": {
+    "name": "scripts/simplicity.mjs",
+    "version": "0.3.0",
+    "deterministic": true
+  },
+  "subject": {
+    "issue": {
+      "nid": "2279111",
+      "title": "Form API 'item' elements should not use the 'for' attribute",
+      "url": "https://www.drupal.org/project/drupal/issues/2279111",
+      "component": "forms system",
+      "status": "Needs work",
+      "tags": [
+        "Accessibility",
+        "label",
+        "Bug Smash Initiative"
+      ],
+      "category": "Bug report"
+    },
+    "slug": "2279111-patch",
+    "variant": null,
+    "core": {
+      "base": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+      "head": null,
+      "ref": null
+    },
+    "patches": [
+      {
+        "path": "reports/issues/2279111/branches/2279111-mr16441.patch",
+        "sha256": "359c7322b73665747f4169663c7df1baff941bed095109856a940f181b31eda2",
+        "files": 19
+      }
+    ],
+    "reproduce": [
+      "node scripts/simplicity.mjs profile --patch=reports/issues/2279111/branches/2279111-mr16441.patch --issue=2279111 --base-commit=0387fb948f786bc344a5cc54aa0d98b8f552e378 --write"
+    ],
+    "base_available": false,
+    "components": [
+      "core/Form",
+      "core/Render",
+      "modules/system",
+      "profiles/demo_umami",
+      "themes/claro",
+      "themes/default_admin",
+      "themes/starterkit_theme"
+    ]
+  },
+  "baseline": {
+    "tested": null,
+    "commit": "0387fb948f786bc344a5cc54aa0d98b8f552e378",
+    "source": "core 0387fb948f78"
+  },
+  "candidate": {
+    "tested": null,
+    "commit": null,
+    "source": "patch applied in memory"
+  },
+  "metrics": {
+    "lines": {
+      "production": {
+        "added": 62,
+        "removed": 11,
+        "files": 7,
+        "byType": {
+          "php": {
+            "added": 27,
+            "removed": 6,
+            "files": 2
+          },
+          "twig": {
+            "added": 35,
+            "removed": 5,
+            "files": 5
+          }
+        }
+      },
+      "tests": {
+        "added": 93,
+        "removed": 16,
+        "files": 11
+      },
+      "docs": {
+        "added": 1,
+        "removed": 0,
+        "files": 1
+      },
+      "config": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "assets": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      },
+      "generated": {
+        "added": 0,
+        "removed": 0,
+        "files": 0
+      }
+    },
+    "files": {
+      "production": 7,
+      "tests": 11,
+      "config": 0,
+      "assets": 0,
+      "docs": 1,
+      "changed": 19
+    },
+    "symbols": {
+      "functions_added": 0,
+      "methods_added": 0,
+      "classes_added": 0,
+      "interfaces_added": 0,
+      "traits_added": 0,
+      "enums_added": 0,
+      "public_methods_added": 0,
+      "hooks_added": 0,
+      "services_added": 0,
+      "routes_added": 0,
+      "libraries_added": 0,
+      "js_behaviours_added": 0,
+      "behaviours_added": 0,
+      "properties_added": 0,
+      "render_properties_added": 1,
+      "template_variables_added": 0,
+      "twig_macros_added": 0,
+      "symbols_removed": 0
+    },
+    "complexity": {
+      "added": [],
+      "changed": [
+        {
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "name": "preprocessFormElement",
+          "className": "FormPreprocess",
+          "kind": "method",
+          "type": "php",
+          "lines": 75,
+          "cyclomatic": 16,
+          "cognitive": 17,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 15,
+            "cognitive": 16,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "??",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 1,
+            "cognitive": 1,
+            "nesting": 0,
+            "lines": 6
+          }
+        },
+        {
+          "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+          "name": "preprocessFormElementLabel",
+          "className": "FormPreprocess",
+          "kind": "method",
+          "type": "php",
+          "lines": 40,
+          "cyclomatic": 12,
+          "cognitive": 12,
+          "nesting": 1,
+          "baseline": {
+            "cyclomatic": 7,
+            "cognitive": 7,
+            "nesting": 1,
+            "decisions": [
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 0
+              },
+              {
+                "kind": "if",
+                "nesting": 1
+              },
+              {
+                "kind": "elseif",
+                "nesting": 0
+              },
+              {
+                "kind": "&&",
+                "nesting": 0
+              },
+              {
+                "kind": "ternary",
+                "nesting": 0
+              }
+            ]
+          },
+          "delta": {
+            "cyclomatic": 5,
+            "cognitive": 5,
+            "nesting": 0,
+            "lines": 12
+          }
+        },
+        {
+          "file": "core/lib/Drupal/Core/Render/Element/Item.php",
+          "name": "getInfo",
+          "className": "Item",
+          "kind": "method",
+          "type": "php",
+          "lines": 16,
+          "cyclomatic": 1,
+          "cognitive": 0,
+          "nesting": 0,
+          "baseline": {
+            "cyclomatic": 1,
+            "cognitive": 0,
+            "nesting": 0,
+            "decisions": []
+          },
+          "delta": {
+            "cyclomatic": 0,
+            "cognitive": 0,
+            "nesting": 0,
+            "lines": 3
+          }
+        }
+      ],
+      "totals": {
+        "addedCyclomatic": 0,
+        "addedCognitive": 0,
+        "changedCyclomaticDelta": 6,
+        "changedCognitiveDelta": 6,
+        "maxNesting": 1
+      },
+      "approximate": true
+    },
+    "dependencies": {
+      "composer": [],
+      "npm": [],
+      "libraries": [],
+      "module_dependencies": [],
+      "imports": []
+    },
+    "contracts": {
+      "render_properties": [
+        {
+          "name": "#non_labelable",
+          "file": "core/lib/Drupal/Core/Render/Element/Item.php",
+          "line": 31,
+          "files": [
+            "core/lib/Drupal/Core/Render/Element/Item.php"
+          ]
+        }
+      ],
+      "template_variables": [],
+      "twig_macros": []
+    },
+    "state": {
+      "properties": [],
+      "mechanisms": [],
+      "architecture": [],
+      "removed_properties": []
+    },
+    "traversal": {
+      "recursive_functions": [],
+      "dom_queries": {
+        "total": 0,
+        "repeated_selectors": [],
+        "samples": []
+      }
+    },
+    "duplication": {
+      "internal": [],
+      "existing_symbols": [],
+      "repeated_selectors": []
+    },
+    "assets": {
+      "beforeBytes": 0,
+      "afterBytes": 0,
+      "known": false,
+      "deltaBytes": null,
+      "percent": null,
+      "files": [],
+      "file_count": 0
+    },
+    "resource": {
+      "measured": false,
+      "reason": "no reports/issues/<nid>/resources/ measurement found; reuse scripts/measure-resources.mjs"
+    }
+  },
+  "requirements": [
+    {
+      "id": "R01",
+      "change": "method FormPreprocess::preprocessFormElement",
+      "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "symbol": "preprocessFormElement",
+      "className": "FormPreprocess",
+      "lines": 75,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": true,
+      "status": "changed"
+    },
+    {
+      "id": "R02",
+      "change": "method FormPreprocess::preprocessFormElementLabel",
+      "file": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "symbol": "preprocessFormElementLabel",
+      "className": "FormPreprocess",
+      "lines": 40,
+      "category": "error-handling",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "",
+      "publicApi": true,
+      "status": "changed"
+    },
+    {
+      "id": "R03",
+      "change": "file-level code core/lib/Drupal/Core/Render/Element/Item.php",
+      "file": "core/lib/Drupal/Core/Render/Element/Item.php",
+      "symbol": "Item.php",
+      "className": null,
+      "lines": 3,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R04",
+      "change": "markup core/modules/system/templates/form-element-label.html.twig",
+      "file": "core/modules/system/templates/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 8,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R05",
+      "change": "markup core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig",
+      "file": "core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 8,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R06",
+      "change": "markup core/themes/claro/templates/form-element-label.html.twig",
+      "file": "core/themes/claro/templates/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 8,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R07",
+      "change": "markup core/themes/default_admin/templates/form/form-element-label.html.twig",
+      "file": "core/themes/default_admin/templates/form/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 8,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R08",
+      "change": "markup core/themes/starterkit_theme/templates/form/form-element-label.html.twig",
+      "file": "core/themes/starterkit_theme/templates/form/form-element-label.html.twig",
+      "symbol": "form-element-label.html.twig",
+      "className": null,
+      "lines": 8,
+      "category": "unclassified",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "No function or class was added or changed; classify the markup or configuration change itself.",
+      "publicApi": false,
+      "status": "changed"
+    },
+    {
+      "id": "R09",
+      "change": "render property #non_labelable",
+      "file": "core/lib/Drupal/Core/Render/Element/Item.php",
+      "symbol": "#non_labelable",
+      "className": null,
+      "lines": 1,
+      "category": "essential-functionality",
+      "purpose": "",
+      "evidence": "",
+      "necessary": null,
+      "mapped": false,
+      "notes": "A new render-array key is a contract; map it to the requirement and its test.",
+      "publicApi": true,
+      "status": "added"
+    }
+  ],
+  "abstractions": [
+    {
+      "kind": "render-property",
+      "name": "#non_labelable",
+      "file": "core/lib/Drupal/Core/Render/Element/Item.php",
+      "lines": 0,
+      "justification": "",
+      "simplerAlternative": "",
+      "verdict": "unreviewed"
+    }
+  ],
+  "reuse": [
+    {
+      "mechanism": "call Attribute()",
+      "existing": "core/lib/Drupal/Component/Annotation/Doctrine/Annotation/Attribute.php:35 final class Attribute",
+      "evidence": "the added or changed code calls a name that already exists in Core",
+      "confirmed": false
+    }
+  ],
+  "alternatives": [],
+  "subtractive": {
+    "baseline_tests": [],
+    "candidates": [],
+    "attempts": []
+  },
+  "review": {
+    "status": "not-run",
+    "reviewer": null,
+    "at": null,
+    "findings": [],
+    "simplest_alternative": null,
+    "verdict": null
+  },
+  "gates": {
+    "summary": {
+      "total": 3,
+      "info": 0,
+      "warning": 3,
+      "review_required": true,
+      "not_a_verdict": true
+    },
+    "items": [
+      {
+        "id": "unrelated-components",
+        "severity": "warning",
+        "title": "Several components change together",
+        "detail": "Production changes touch 7 components: core/Form, core/Render, modules/system, profiles/demo_umami, themes/claro, themes/default_admin, themes/starterkit_theme. Check that each is required by the demonstrated problem and not unrelated cleanup.",
+        "trigger": "production changes touch >= 3 top-level components",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "requirements-unmapped",
+        "severity": "warning",
+        "title": "No production change is mapped to a requirement yet",
+        "detail": "9 significant production change(s) have no stated purpose. Complete the requirements table before accepting the implementation.",
+        "trigger": "every significant production change has mapped=false",
+        "review_required": true,
+        "not_a_verdict": true
+      },
+      {
+        "id": "new-render-contract",
+        "severity": "warning",
+        "title": "The change adds a render-array or template contract",
+        "detail": "1 render propert(ies), 0 template variable(s), 0 macro(s). A render key or template variable is relied on by themes and other modules; state its consumer, default and test.",
+        "trigger": "a new # render key, Twig set variable or macro is added",
+        "review_required": true,
+        "not_a_verdict": true
+      }
+    ]
+  },
+  "evidence": {
+    "tests": [],
+    "lint": [],
+    "resources": [],
+    "links": []
+  },
+  "unknowns": [
+    "Some hunks did not replay exactly; line counts come from the patch, not from a full file.",
+    "Complexity is an approximation from masked source: not a PHPStan, PHPCS or SonarQube result.",
+    "Requirements mapping, alternatives and review decisions are filled by a reviewer, not inferred here."
+  ],
+  "limitations": [
+    "No score is calculated: metrics are compared, not combined.",
+    "A passing gate is not approval; a warning is not rejection.",
+    "No code is removed, no branch is pushed and no upstream review is posted by this tool."
+  ],
+  "problems": [
+    {
+      "path": "core/misc/cspell/dictionary.txt",
+      "reason": "hunk @@ -238,6 does not match the base at or near line 238",
+      "patch": "reports/issues/2279111/branches/2279111-mr16441.patch"
+    },
+    {
+      "path": "core/modules/config_translation/tests/src/Functional/ConfigTranslationUiTest.php",
+      "reason": "hunk @@ -138,10 does not match the base at or near line 138",
+      "patch": "reports/issues/2279111/branches/2279111-mr16441.patch"
+    },
+    {
+      "path": "core/themes/claro/templates/form-element-label.html.twig",
+      "reason": "base file unavailable: measured on the patch post-image only",
+      "patch": "reports/issues/2279111/branches/2279111-mr16441.patch"
+    }
+  ],
+  "files": [
+    {
+      "path": "core/lib/Drupal/Core/Form/FormPreprocess.php",
+      "role": "production",
+      "type": "php",
+      "added": 24,
+      "removed": 6
+    },
+    {
+      "path": "core/lib/Drupal/Core/Render/Element/Item.php",
+      "role": "production",
+      "type": "php",
+      "added": 3,
+      "removed": 0
+    },
+    {
+      "path": "core/misc/cspell/dictionary.txt",
+      "role": "docs",
+      "type": "text",
+      "added": 1,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/config_translation/tests/src/Functional/ConfigTranslationUiTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "core/modules/content_moderation/tests/src/Functional/WorkspaceContentModerationIntegrationTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "core/modules/image/tests/modules/image_module_test/src/Plugin/ImageEffect/AjaxTestImageEffect.php",
+      "role": "test",
+      "type": "php",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/modules/image/tests/src/FunctionalJavascript/ImageAdminStylesTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "core/modules/system/templates/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 7,
+      "removed": 1
+    },
+    {
+      "path": "core/modules/system/tests/modules/form_test/src/Form/FormTestLabelForm.php",
+      "role": "test",
+      "type": "php",
+      "added": 7,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/system/tests/src/Kernel/Common/FormElementsRenderTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "core/modules/system/tests/src/Kernel/Form/ElementsLabelsTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 5,
+      "removed": 0
+    },
+    {
+      "path": "core/modules/taxonomy/tests/src/Functional/TermTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 1,
+      "removed": 1
+    },
+    {
+      "path": "core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 7,
+      "removed": 1
+    },
+    {
+      "path": "core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 4,
+      "removed": 4
+    },
+    {
+      "path": "core/tests/Drupal/KernelTests/Core/Theme/ClaroItemLabelTest.php",
+      "role": "test",
+      "type": "php",
+      "added": 65,
+      "removed": 0
+    },
+    {
+      "path": "core/tests/Drupal/Nightwatch/Tests/statesTest.js",
+      "role": "test",
+      "type": "js",
+      "added": 2,
+      "removed": 2
+    },
+    {
+      "path": "core/themes/claro/templates/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 7,
+      "removed": 1
+    },
+    {
+      "path": "core/themes/default_admin/templates/form/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 7,
+      "removed": 1
+    },
+    {
+      "path": "core/themes/starterkit_theme/templates/form/form-element-label.html.twig",
+      "role": "production",
+      "type": "twig",
+      "added": 7,
+      "removed": 1
+    }
+  ]
+}

@@ -1,5 +1,7 @@
 # #3083103: Programmatically associate error messages with inputs
 
+**Simplicity review (DRAFT, AI-assisted):** [SIMPLICITY.md](SIMPLICITY.md) — deterministic complexity profile and gates; [independent review](simplicity/review-agent.json); [review packet](simplicity/review-packet.md). Nothing was posted or pushed.
+
 **Standalone demonstration (no Drupal or DDEV needed):** <https://mgifford.github.io/drupal-core-lab/issues/3083103/>
 (source [demo/](demo/)). It shows the same invalid form with no association, `aria-describedby`, the
 `aria-errormessage` alternative and a group-level error.

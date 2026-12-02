@@ -1,0 +1,361 @@
+diff --git a/core/lib/Drupal/Core/Form/FormPreprocess.php b/core/lib/Drupal/Core/Form/FormPreprocess.php
+index 3908989cd64283a6df5e7af914e59768c92d0c06..5a463010113cc33ac853c59e7ead211f3c29e4de 100644
+--- a/core/lib/Drupal/Core/Form/FormPreprocess.php
++++ b/core/lib/Drupal/Core/Form/FormPreprocess.php
+@@ -98,11 +98,12 @@ public function preprocessFormElement(array &$variables): void {
+       '#wrapper_attributes' => [],
+       '#label_attributes' => [],
+       '#label_for' => NULL,
++      '#labelable' => TRUE,
+     ];
+     $variables['attributes'] = $element['#wrapper_attributes'];
+ 
+-    // Add element #id for #type 'item'.
+-    if (isset($element['#markup']) && !empty($element['#id'])) {
++    // A non-labelable element exposes its #id on the wrapping div.
++    if (!$element['#labelable'] && !empty($element['#id'])) {
+       $variables['attributes']['id'] = $element['#id'];
+     }
+ 
+@@ -127,6 +128,17 @@ public function preprocessFormElement(array &$variables): void {
+ 
+     $variables['title_display'] = $element['#title_display'];
+ 
++    // Reference the title only when the label template will render it.
++    if (!$element['#labelable'] && !empty($element['#id'])
++      && in_array($element['#title_display'], ['before', 'after', 'invisible'], TRUE)
++      && (($element['#title'] ?? '') !== '' || !empty($element['#required']))) {
++      $describedby = $variables['attributes']['aria-describedby'] ?? '';
++      $describedby = is_array($describedby) ? implode(' ', $describedby) : (string) $describedby;
++      $ids = preg_split('/\s+/', trim($describedby), -1, PREG_SPLIT_NO_EMPTY);
++      $ids[] = $element['#id'] . '--label';
++      $variables['attributes']['aria-describedby'] = implode(' ', array_unique($ids));
++    }
++
+     $variables['prefix'] = $element['#field_prefix'] ?? NULL;
+     $variables['suffix'] = $element['#field_suffix'] ?? NULL;
+ 
+@@ -144,9 +156,10 @@ public function preprocessFormElement(array &$variables): void {
+     // Add label_display and label variables to template.
+     $variables['label_display'] = $element['#title_display'];
+     $variables['label'] = ['#theme' => 'form_element_label'];
+-    $variables['label'] += array_intersect_key($element, array_flip(['#id', '#required', '#title', '#title_display']));
++    $properties = ['#id', '#labelable', '#required', '#title', '#title_display'];
++    $variables['label'] += array_intersect_key($element, array_flip($properties));
+     $variables['label']['#attributes'] = $element['#label_attributes'];
+-    if (!empty($element['#label_for'])) {
++    if ($element['#labelable'] && !empty($element['#label_for'])) {
+       $variables['label']['#for'] = $element['#label_for'];
+       if (!empty($element['#id'])) {
+         $variables['label']['#id'] = $element['#id'] . '--label';
+@@ -179,7 +192,8 @@ public function preprocessFormElement(array &$variables): void {
+    * @param array $variables
+    *   An associative array containing:
+    *   - element: An associative array containing the properties of the element.
+-   *     Properties used: #required, #title, #id, #value, #description, #for.
++   *     Properties used: #for, #id, #labelable, #required, #title,
++   *     #title_display.
+    */
+   public function preprocessFormElementLabel(array &$variables): void {
+     $element = $variables['element'];
+@@ -188,11 +202,15 @@ public function preprocessFormElementLabel(array &$variables): void {
+       $variables['title'] = ['#markup' => $element['#title']];
+     }
+ 
++    // Use a label only for elements that support native label associations.
++    $labelable = $element['#labelable'] ?? TRUE;
++    $variables['tag'] = $labelable ? 'label' : 'span';
++
+     // Pass elements title_display to template.
+     $variables['title_display'] = $element['#title_display'];
+ 
+     // A #for property of a dedicated #type 'label' element as precedence.
+-    if (!empty($element['#for'])) {
++    if (!empty($element['#for']) && $variables['tag'] === 'label') {
+       $variables['attributes']['for'] = $element['#for'];
+       // A custom #id allows the referenced form input element to refer back to
+       // the label element; e.g., in the 'aria-labelledby' attribute.
+@@ -201,9 +219,13 @@ public function preprocessFormElementLabel(array &$variables): void {
+       }
+     }
+     // Otherwise, point to the #id of the form input element.
+-    elseif (!empty($element['#id'])) {
++    elseif (!empty($element['#id']) && $variables['tag'] === 'label') {
+       $variables['attributes']['for'] = $element['#id'];
+     }
++    // Provide an id so the wrapping div can reference it with aria-describedby.
++    elseif (!$labelable && !empty($element['#id'])) {
++      $variables['attributes']['id'] = $element['#id'] . '--label';
++    }
+ 
+     // Pass elements required to template.
+     $variables['required'] = !empty($element['#required']) ? $element['#required'] : NULL;
+diff --git a/core/lib/Drupal/Core/Render/Element/Item.php b/core/lib/Drupal/Core/Render/Element/Item.php
+index 6d00dabcd69c4a0c0caa4d6315e84697bf35c7e0..8f8b54e84ac86211587a5027e8a161b64b48b5bd 100644
+--- a/core/lib/Drupal/Core/Render/Element/Item.php
++++ b/core/lib/Drupal/Core/Render/Element/Item.php
+@@ -26,6 +26,9 @@ public function getInfo() {
+       // assigned by Form API based on the #default_value or #value properties.
+       '#input' => TRUE,
+       '#markup' => '',
++      // Item wrappers are not label targets; their titles are referenced
++      // through aria-describedby instead of label[for].
++      '#labelable' => FALSE,
+       '#theme_wrappers' => ['form_element'],
+     ];
+   }
+diff --git a/core/lib/Drupal/Core/Render/ElementInfoManager.php b/core/lib/Drupal/Core/Render/ElementInfoManager.php
+index 84a966886e07de72988241717556bf048c68dfa1..9a91c494ab175152073eb27e5659e046f455da04 100644
+--- a/core/lib/Drupal/Core/Render/ElementInfoManager.php
++++ b/core/lib/Drupal/Core/Render/ElementInfoManager.php
+@@ -122,6 +122,7 @@ protected function buildInfo($theme_name) {
+       // element's own getInfo() already declared one.
+       if ($element instanceof FormElementInterface) {
+         $element_info['#input'] = TRUE;
++        $element_info['#labelable'] ??= TRUE;
+         $element_info['#value_callback'] ??= [$definition['class'], 'valueCallback'];
+       }
+       $info[$element_type] = $element_info;
+diff --git a/core/misc/cspell/dictionary.txt b/core/misc/cspell/dictionary.txt
+index 34ad1e03845cc1b39422a55c6f51170de5813ecf..546fbf1094605a36f08bd8cd65b952075b930b87 100644
+--- a/core/misc/cspell/dictionary.txt
++++ b/core/misc/cspell/dictionary.txt
+@@ -215,6 +215,7 @@ justinrainbow
+ keypresses
+ kinberg
+ kolkata
++labelable
+ lamoids
+ libc
+ lified
+diff --git a/core/modules/system/templates/form-element-label.html.twig b/core/modules/system/templates/form-element-label.html.twig
+index c3ba47b2433eae4441b2e25cbc254902707e91b9..84022a6d90efd88f69d10671b9d6971a43a429ea 100644
+--- a/core/modules/system/templates/form-element-label.html.twig
++++ b/core/modules/system/templates/form-element-label.html.twig
+@@ -8,6 +8,7 @@
+  * - title_display: Elements title_display setting.
+  * - required: An indicator for whether the associated form element is required.
+  * - attributes: A list of HTML attributes for the label.
++ * - tag: The HTML element tag to use for rendering the title.
+  *
+  * @see \Drupal\Core\Form\FormPreprocess::preprocessFormElementLabel()
+  *
+@@ -23,5 +24,5 @@
+   ]
+ %}
+ {% if title is not empty or required -%}
+-  <label{{ attributes.addClass(classes) }}>{{ title }}</label>
++  <{{ tag }}{{ attributes.addClass(classes) }}>{{ title }}</{{ tag }}>
+ {%- endif %}
+diff --git a/core/modules/system/tests/modules/form_test/src/Form/FormTestLabelForm.php b/core/modules/system/tests/modules/form_test/src/Form/FormTestLabelForm.php
+index bbbf97247da2410d939e23cc83d9980df861e836..9982b32cbf5c689533535b887ea05469535c501e 100644
+--- a/core/modules/system/tests/modules/form_test/src/Form/FormTestLabelForm.php
++++ b/core/modules/system/tests/modules/form_test/src/Form/FormTestLabelForm.php
+@@ -120,6 +120,45 @@ public function buildForm(array $form, FormStateInterface $form_state) {
+     $form['form_textfield_test_title_no_show'] = [
+       '#type' => 'textfield',
+     ];
++    // Item test. Do not use a label element since the wrapper references the
++    // title through aria-describedby.
++    $form['form_item_test_no_label'] = [
++      '#type' => 'item',
++      '#title' => $this->t('Item test'),
++      '#markup' => $this->t('An item element should not use a label element.'),
++    ];
++    // Non-labelable elements with different title display settings.
++    foreach (['before', 'after', 'invisible', 'none', 'attribute'] as $display) {
++      $form['form_item_test_' . $display] = [
++        '#type' => 'item',
++        '#labelable' => FALSE,
++        '#title' => $this->t('Item test'),
++        '#title_display' => $display,
++        '#markup' => $this->t('Item content'),
++      ];
++    }
++    $form['form_item_test_empty_title'] = [
++      '#type' => 'item',
++      '#title' => '',
++      '#markup' => $this->t('Item content'),
++    ];
++    $form['form_item_test_missing_title'] = [
++      '#type' => 'item',
++      '#markup' => $this->t('Item content'),
++    ];
++    $form['form_item_test_description'] = [
++      '#type' => 'item',
++      '#title' => $this->t('Item test'),
++      '#markup' => '<span id="existing-item-description">Item content</span>',
++      '#wrapper_attributes' => [
++        'aria-describedby' => 'existing-item-description',
++      ],
++    ];
++    $form['form_textfield_test_labelable'] = [
++      '#type' => 'textfield',
++      '#labelable' => TRUE,
++      '#title' => $this->t('Labelable textfield'),
++    ];
+     // Checkboxes & radios with title as attribute.
+     $form['form_checkboxes_title_attribute'] = [
+       '#type' => 'checkboxes',
+diff --git a/core/modules/system/tests/src/Kernel/Common/FormElementsRenderTest.php b/core/modules/system/tests/src/Kernel/Common/FormElementsRenderTest.php
+index 257c235f27cdc8aa015861a15f1a61450ef0ba09..db0b0a8441b984885df7a1a45141dd7cd8ec569a 100644
+--- a/core/modules/system/tests/src/Kernel/Common/FormElementsRenderTest.php
++++ b/core/modules/system/tests/src/Kernel/Common/FormElementsRenderTest.php
+@@ -88,7 +88,7 @@ public function testDrupalRenderFormElements(): void {
+       '#title' => $this->randomMachineName(),
+       '#markup' => $this->randomMachineName(),
+     ];
+-    $this->assertRenderedElement($element, '//div[contains(@class, :class) and contains(., :markup)]/label[contains(., :label)]', [
++    $this->assertRenderedElement($element, '//div[contains(@class, :class) and contains(., :markup)]/span[contains(., :label)]', [
+       ':class' => 'js-form-type-item',
+       ':markup' => $element['#markup'],
+       ':label' => $element['#title'],
+diff --git a/core/modules/system/tests/src/Kernel/Form/ElementsLabelsTest.php b/core/modules/system/tests/src/Kernel/Form/ElementsLabelsTest.php
+index 6fa0b835eebf4a9afec03dea2452a7648bfc667c..171888bb932cf38e965bd087503094e6723555b9 100644
+--- a/core/modules/system/tests/src/Kernel/Form/ElementsLabelsTest.php
++++ b/core/modules/system/tests/src/Kernel/Form/ElementsLabelsTest.php
+@@ -88,6 +88,36 @@ protected function testFormLabels(): void {
+     // Verify that no label tag exists when title set not to display.
+     $this->assertSession()->elementNotExists('xpath', '//label[@for="edit-form-textfield-test-title-no-show"]');
+ 
++    // Verify that a #type 'item' uses a non-label title referenced by
++    // aria-describedby on its wrapper.
++    $this->assertSession()->elementNotExists('xpath', '//div[@id="edit-form-item-test-no-label"]//label');
++    $this->assertSession()->elementExists('xpath', '//div[@id="edit-form-item-test-no-label" and @aria-describedby="edit-form-item-test-no-label--label"]/span[@id="edit-form-item-test-no-label--label"]');
++
++    // A rendered item title has a matching description reference.
++    foreach (['before', 'after', 'invisible'] as $display) {
++      $id = 'edit-form-item-test-' . $display;
++      $this->assertSession()->elementExists('xpath', "//div[@id='$id' and @aria-describedby='$id--label']/span[@id='$id--label']");
++      $this->assertSession()->elementNotExists('xpath', "//div[@id='$id']//label");
++    }
++
++    // Suppressed or missing titles must not create dangling references.
++    foreach (['none', 'attribute', 'empty-title', 'missing-title'] as $display) {
++      $id = 'edit-form-item-test-' . $display;
++      $this->assertSession()->elementExists('xpath', "//div[@id='$id']");
++      $this->assertSession()->elementNotExists('xpath', "//div[@id='$id' and @aria-describedby]");
++      $this->assertSession()->elementNotExists('xpath', "//*[@id='$id--label']");
++    }
++
++    // Existing description references are preserved.
++    $id = 'edit-form-item-test-description';
++    $this->assertSession()->elementExists('xpath', "//div[@id='$id' and @aria-describedby='existing-item-description $id--label']");
++    $this->assertSession()->elementExists('xpath', "//*[@id='existing-item-description']");
++    $this->assertSession()->elementExists('xpath', "//*[@id='$id--label']");
++
++    // Explicitly labelable elements retain native label associations.
++    $this->assertSession()->elementExists('xpath', '//label[@for="edit-form-textfield-test-labelable"]');
++    $this->assertSession()->elementExists('xpath', '//input[@id="edit-form-textfield-test-labelable"]');
++
+     // Verify that field class is form-no-label when there is no label.
+     $this->assertSession()->elementExists('xpath', '//div[contains(@class, "js-form-item-form-textfield-test-title-invisible") and contains(@class, "form-no-label")]');
+ 
+diff --git a/core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig b/core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig
+index f1c55684554e9edd6fce343c19d6cc2a14a041db..258ef2d1c1f6f2209a324552b4ad9bfb7f6a0e55 100644
+--- a/core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig
++++ b/core/profiles/demo_umami/themes/umami/templates/components/form/form-element-label.html.twig
+@@ -8,6 +8,7 @@
+  * - title_display: Elements title_display setting.
+  * - required: An indicator for whether the associated form element is required.
+  * - attributes: A list of HTML attributes for the label.
++ * - tag: The HTML element tag to use for rendering the title.
+  *
+  * @see \Drupal\Core\Form\FormPreprocess::preprocessFormElementLabel()
+  */
+@@ -22,5 +23,5 @@
+   ]
+ %}
+ {% if title is not empty or required -%}
+-  <label{{ attributes.addClass(classes) }}>{{ title }}</label>
++  <{{ tag }}{{ attributes.addClass(classes) }}>{{ title }}</{{ tag }}>
+ {%- endif %}
+diff --git a/core/tests/Drupal/Tests/Core/Render/ElementInfoManagerTest.php b/core/tests/Drupal/Tests/Core/Render/ElementInfoManagerTest.php
+index 069dbf4ba5b97f128e3102d46fdc5e50cde45ecb..5a7c0ee4011e9e4695acb453a01ab8a9664abb94 100644
+--- a/core/tests/Drupal/Tests/Core/Render/ElementInfoManagerTest.php
++++ b/core/tests/Drupal/Tests/Core/Render/ElementInfoManagerTest.php
+@@ -29,7 +29,7 @@ class ElementInfoManagerTest extends UnitTestCase {
+    * @see ::buildInfo
+    */
+   #[DataProvider('providerTestGetInfoElementPlugin')]
+-  public function testGetInfoElementPlugin(string $plugin_class, $expected_info): void {
++  public function testGetInfoElementPlugin(string $plugin_class, array $expected_info, array $plugin_info = []): void {
+     // Override the module handler to set expectations.
+     $moduleHandler = $this->createMock(ModuleHandlerInterface::class);
+     $moduleHandler->expects($this->once())
+@@ -42,7 +42,7 @@ public function testGetInfoElementPlugin(string $plugin_class, $expected_info):
+       ->method('getInfo')
+       ->willReturn([
+         '#theme' => 'page',
+-      ]);
++      ] + $plugin_info);
+ 
+     $themeManager = $this->createStub(ThemeManagerInterface::class);
+ 
+@@ -97,10 +97,20 @@ public static function providerTestGetInfoElementPlugin(): array {
+         '#type' => 'page',
+         '#theme' => 'page',
+         '#input' => TRUE,
++        '#labelable' => TRUE,
+         '#value_callback' => ['TestElementPlugin', 'valueCallback'],
+         '#defaults_loaded' => TRUE,
+       ],
+     ];
++    // Explicitly labelable form elements retain their declared value.
++    $data['labelable'] = $data[1];
++    $data['labelable'][] = ['#labelable' => TRUE];
++
++    // Non-labelable form elements must not have their value overwritten.
++    $data['non-labelable'] = $data[1];
++    $data['non-labelable'][1]['#labelable'] = FALSE;
++    $data['non-labelable'][] = ['#labelable' => FALSE];
++
+     return $data;
+   }
+ 
+@@ -153,6 +163,7 @@ public function testGetInfoElementPluginRespectsDeclaredValueCallback(): void {
+       '#theme' => 'page',
+       '#value_callback' => 'custom_value_callback',
+       '#input' => TRUE,
++      '#labelable' => TRUE,
+       '#defaults_loaded' => TRUE,
+     ], $element_info->getInfo('page'));
+   }
+diff --git a/core/themes/default_admin/templates/form/form-element-label.html.twig b/core/themes/default_admin/templates/form/form-element-label.html.twig
+index b7dfcc95e4da1854cf41e5239cdf6e1e0a8e1b3d..2f473581a0066683f199262db052d060f2a2f706 100644
+--- a/core/themes/default_admin/templates/form/form-element-label.html.twig
++++ b/core/themes/default_admin/templates/form/form-element-label.html.twig
+@@ -8,6 +8,7 @@
+  * - title_display: Elements title_display setting.
+  * - required: An indicator for whether the associated form element is required.
+  * - attributes: A list of HTML attributes for the label.
++ * - tag: The HTML element tag to use for rendering the title.
+  *
+  * @see \Drupal\Core\Form\FormPreprocess::preprocessFormElementLabel()
+  */
+@@ -22,5 +23,5 @@
+   ]
+ %}
+ {% if title is not empty or required -%}
+-  <label{{ attributes.addClass(classes) }}>{{ title }}</label>
++  <{{ tag }}{{ attributes.addClass(classes) }}>{{ title }}</{{ tag }}>
+ {%- endif %}
+diff --git a/core/themes/starterkit_theme/templates/form/form-element-label.html.twig b/core/themes/starterkit_theme/templates/form/form-element-label.html.twig
+index f325ee5ca87a274e2063c8e6fd00528078fd39d9..72149a3e9e1cb741cb160a8d30546510b6451aea 100644
+--- a/core/themes/starterkit_theme/templates/form/form-element-label.html.twig
++++ b/core/themes/starterkit_theme/templates/form/form-element-label.html.twig
+@@ -8,6 +8,7 @@
+  * - title_display: Elements title_display setting.
+  * - required: An indicator for whether the associated form element is required.
+  * - attributes: A list of HTML attributes for the label.
++ * - tag: The HTML element tag to use for rendering the title.
+  *
+  * @see \Drupal\Core\Form\FormPreprocess::preprocessFormElementLabel()
+  */
+@@ -21,5 +22,5 @@
+   ]
+ %}
+ {% if title is not empty or required -%}
+-  <label{{ attributes.addClass(classes) }}>{{ title }}</label>
++  <{{ tag }}{{ attributes.addClass(classes) }}>{{ title }}</{{ tag }}>
+ {%- endif %}

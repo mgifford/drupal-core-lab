@@ -2,14 +2,14 @@
 
 Built from the local `status.json` snapshots, `BRANCHES.md` and `ARCHIVED.md` by `node scripts/focus-issues.mjs`. No model was called and nothing here posts to drupal.org. The status and MR data can be stale; open the issue before acting.
 
-**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 12 need review, 3 are RTBC, 13 need work.
+**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 12 need review, 3 are RTBC, 14 need work.
 
 | Tier | Count |
 |---|---|
 | P0 · Reopened archive | 0 |
 | P0 · Review now | 12 |
 | P1 · Final verification | 3 |
-| P2 · Unblock / refresh | 13 |
+| P2 · Unblock / refresh | 14 |
 | P3 · Watch | 11 |
 | P4 · Postponed | 1 |
 | P5 · Close out | 7 |
@@ -45,7 +45,7 @@ RTBC: one final run on current core main.
 | [#3619154](3619154/) | Accessibility fixes for Admin theme's node add/edit sidebar toggle control | Normal | [!16911](https://git.drupalcode.org/project/drupal/-/merge_requests/16911) opened at `9c72867b` | `175e6f17` | `node scripts/test-mr.mjs 3619154` on current core main — MR !16911 is at 9c72867b; the lab tested 175e6f17; if green, confirm with maintainers |
 | [#3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions… | Normal | [!17622](https://git.drupalcode.org/project/drupal/-/merge_requests/17622) opened at `090a74cd` | `090a74cd` | `node scripts/test-mr.mjs 3630425` on current core main; if green, confirm with maintainers |
 
-## P2 · Unblock / refresh — Needs work (13)
+## P2 · Unblock / refresh — Needs work (14)
 
 Needs work: review the queue and decide whether a patch or test can move it. Queue review means reading the recent comments, tags and MR before deciding; it is not a request to bump the issue.
 
@@ -59,6 +59,7 @@ Needs work: review the queue and decide whether a patch or test can move it. Que
 | [#3604037](3604037/SUMMARY.md) | Indicate that grouping elements have child element errors for UX and a11y | Major | [!17078](https://git.drupalcode.org/project/drupal/-/merge_requests/17078) opened at `c3c52b00` | not recorded | No tested revision: record it | Accessibility, wcag331 | Record the tested revision; review recent comments/tags and the patch |
 | [#3370946](3370946/SUMMARY.md) | Page title should contextualize the local navigation | Normal | [!4479](https://git.drupalcode.org/project/drupal/-/merge_requests/4479) opened at `1ff37e70` | not recorded | No tested revision: record it | wcag242, wcag246, Accessibility | Record the tested revision; review recent comments/tags and the patch |
 | [#2942404](2942404/SUMMARY.md) | System messages should be accessible | Normal | [!6112](https://git.drupalcode.org/project/drupal/-/merge_requests/6112) opened at `7dc95633` | `7dc95633` | Queue review | Accessibility, wcag131 | `node scripts/issue-intake.mjs fetch 2942404`; review recent comments/tags and decide whether to update |
+| [#2279111](2279111/SUMMARY.md) | Form API 'item' elements should not use the 'for' attribute | Normal | [!16464](https://git.drupalcode.org/project/drupal/-/merge_requests/16464) opened at `4d2928e2` | `4d2928e2` | Queue review | Accessibility | `node scripts/issue-intake.mjs fetch 2279111`; review recent comments/tags and decide whether to update |
 | [#3466040](3466040/SUMMARY.md) | Modal dialog does not adjust to increased inner height (pushes buttons out… | Normal | [!9088](https://git.drupalcode.org/project/drupal/-/merge_requests/9088) opened at `aed1df5e` | `aed1df5e` | Queue review | Accessibility | `node scripts/issue-intake.mjs fetch 3466040`; review recent comments/tags and decide whether to update |
 | [#3419891](3419891/SUMMARY.md) | Increase size of alternative text field in Image dialog | Normal | [!16984](https://git.drupalcode.org/project/drupal/-/merge_requests/16984) opened at `1931822c` | `1931822c` | Queue review | Accessibility | `node scripts/issue-intake.mjs fetch 3419891`; review recent comments/tags and decide whether to update |
 | [#3083103](3083103/SUMMARY.md) | Programmatically associate error messages with inputs | Normal | [!15692](https://git.drupalcode.org/project/drupal/-/merge_requests/15692) opened at `ed60e948` | `ed60e948` | Queue review | Accessibility, wcag331 | `node scripts/issue-intake.mjs fetch 3083103`; review recent comments/tags and decide whether to update |

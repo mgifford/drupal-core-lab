@@ -1,0 +1,54 @@
+{
+  "review": {
+    "status": "done",
+    "reviewer": "independent reviewer (subagent review-2279111; AI-assisted, read-only)",
+    "at": "2026-12-01",
+    "simplest_alternative": "Keep !16464's #labelable property, guarded tag/aria-describedby and four template overrides, but drop ElementInfoManager::buildInfo()'s default and restore the original wrapper-#id condition: same fixed output, one fewer production line, no password_confirm regression.",
+    "verdict": "simpler-viable",
+    "findings": [
+      {"title": "Remove the ElementInfoManager #labelable default: it has no runtime consumer and only its own new test asserts it", "severity": "warning", "evidence": "core/lib/Drupal/Core/Render/ElementInfoManager.php:125; ElementInfoManagerTest.php:100-112,166; FormBuilder.php:893-895; FormPreprocess.php:101,206", "status": "open"},
+      {"title": "Restore the base wrapper-#id condition: the !$labelable rewrite changes password_confirm and is not needed for item", "severity": "warning", "evidence": "FormPreprocess.php:105-107; PasswordConfirm.php:36-41; FormBuilder.php:958-960; base-vs-patched preprocess probe (base wrapper id edit-pass, patched none, label for edit-pass retained)", "status": "open"},
+      {"title": "Justify the aria-describedby target: it references the title span, not the item's #id--description, and the wrapper div is not focusable or role-bearing; no AT evidence exists", "severity": "warning", "evidence": "FormPreprocess.php:131-140; FormBuilder.php:973-977; ElementsLabelsTest.php:107-117", "status": "open"},
+      {"title": "Document #labelable (default TRUE, effect on wrapper id and span/aria-describedby) in FormElementBase's property list and preprocessFormElement's docblock", "severity": "info", "evidence": "FormElementBase.php:29-76; FormPreprocess.php:84-89,195; Item.php:30-31", "status": "open"},
+      {"title": "Document or preserve #label_for on non-labelable elements; it is currently dropped silently", "severity": "info", "evidence": "FormPreprocess.php:213; ManagedFile.php:356 (only core #label_for user)", "status": "open"},
+      {"title": "Add coverage for the default_admin, starterkit_theme and umami template overrides", "severity": "warning", "evidence": "Four templates changed; only the system template is rendered by ElementsLabelsTest/FormElementsRenderTest; no equivalent of !16441's ClaroItemLabelTest", "status": "open"}
+    ]
+  },
+  "requirements": [
+    {"id": "R01", "category": "essential-functionality", "purpose": "preprocessFormElement builds the wrapper aria-describedby and passes #labelable to the label render array", "necessary": true, "evidence": "ElementsLabelsTest item/description/title-display assertions", "notes": "Also contains the wrapper-#id hunk that should be reverted."},
+    {"id": "R02", "category": "essential-functionality", "purpose": "preprocessFormElementLabel chooses label vs span, suppresses for for non-labelable elements and sets the span id", "necessary": true, "evidence": "ElementsLabelsTest; FormElementsRenderTest; FormElementLabelTest (label and #type label default path)", "notes": "The #labelable ?? TRUE fallback at :206 is load-bearing for direct form_element_label rendering."},
+    {"id": "R03", "category": "speculative-functionality", "purpose": "Default #labelable to TRUE in all form-element plugin info", "necessary": false, "evidence": "No core consumer reads #labelable from element info; only ElementInfoManagerTest asserts it; Item's FALSE already arrives via FormBuilder.php:893-895", "notes": "Remove the line and its test hunk."},
+    {"id": "R04", "category": "backward-compatibility", "purpose": "Move the wrapper #id to non-labelable elements instead of elements with #markup", "necessary": false, "evidence": "PasswordConfirm.php:36-41 has #markup and loses id=edit-pass while keeping for=edit-pass; Item already satisfied the base isset(#markup) condition", "notes": "Restore isset($element['#markup']) && !empty($element['#id'])."},
+    {"id": "R05", "category": "backward-compatibility", "purpose": "Default #labelable TRUE so every existing element keeps its label element", "necessary": true, "evidence": "Existing label tests; the guard at :106 dereferences the key", "notes": "One default would be enough; see R03."},
+    {"id": "R06", "category": "essential-functionality", "purpose": "Declare #type item non-labelable", "necessary": true, "evidence": "ElementsLabelsTest; FormElementsRenderTest", "notes": ""},
+    {"id": "R07", "category": "essential-functionality", "purpose": "System form-element-label template renders the tag variable", "necessary": true, "evidence": "ElementsLabelsTest; FormElementsRenderTest", "notes": ""},
+    {"id": "R08", "category": "essential-functionality", "purpose": "default_admin template override renders the tag variable", "necessary": true, "evidence": "No test (F6)", "notes": "Required once the base template changes."},
+    {"id": "R09", "category": "essential-functionality", "purpose": "starterkit_theme template override renders the tag variable", "necessary": true, "evidence": "No test (F6)", "notes": ""},
+    {"id": "R10", "category": "essential-functionality", "purpose": "Umami template override renders the tag variable", "necessary": true, "evidence": "No test (F6)", "notes": ""},
+    {"id": "R11", "category": "regression-prevention", "purpose": "Spellcheck dictionary accepts the new word labelable", "necessary": true, "evidence": "core/misc/cspell/dictionary.txt; cspell CI", "notes": ""}
+  ],
+  "alternatives": [
+    {"id": "A1", "description": "Use an existing signal (#input, #markup, or #type string) instead of a new render property", "mechanism": "existing-api", "credible": false, "why": "#input is TRUE for item by design, #markup is also set on password_confirm, and a #type check hard-codes one element and blocks module-defined non-labelable elements", "evidence": "Item.php:24-30; PasswordConfirm.php:36-41"},
+    {"id": "A2", "description": "Change only the Twig template to render a span", "mechanism": "markup", "credible": false, "why": "The template has no element-type information; an unconditional span would remove the label from every control", "evidence": "core/modules/system/templates/form-element-label.html.twig"},
+    {"id": "A3", "description": "Keep all logic inside the two existing preprocess callbacks", "mechanism": "existing-function", "credible": true, "why": "Selected: no functions, methods or classes added", "evidence": "FormPreprocess.php:90-161,184-231; profile symbols_added 0"},
+    {"id": "A4", "description": "Reuse the existing form_element/form_element_label theme hooks and initial preprocess", "mechanism": "lifecycle", "credible": true, "why": "Selected: no new hook, JS behaviour, library or event subscriber", "evidence": "ThemeCommonElements.php:244-250"},
+    {"id": "A5", "description": "Avoid element-info-wide state; keep the boolean only where the element declares it", "mechanism": "state-removal", "credible": true, "why": "Removes R03 and its test with no behaviour change", "evidence": "ElementInfoManager.php:125; ElementInfoManagerTest.php:100-112"},
+    {"id": "A6", "description": "Avoid additional DOM traversal", "mechanism": "traversal-removal", "credible": true, "why": "No traversal was added; the change is a single conditional per element", "evidence": "profile traversal.recursive_functions and dom_queries empty"},
+    {"id": "A7", "description": "Reuse the established <{{ tag }}> template pattern and existing array helpers", "mechanism": "helper-reuse", "credible": true, "why": "No new helper; the tag-variable pattern already exists in core templates", "evidence": "core/modules/system/templates/item-list.html.twig:33; FormPreprocess.php:159-161"},
+    {"id": "A8", "description": "Reduce scope by dropping the element-info default and restoring the wrapper-#id rule", "mechanism": "scope-reduction", "credible": true, "why": "Meets the item requirement, keeps all new tests except the test of the removed line, and preserves password_confirm", "evidence": "Item.php:37; PasswordConfirm.php:36-41; FormPreprocess.php:105-107"},
+    {"id": "A9", "description": "Use !16441's opt-in #non_labelable and rename item wrapper ids to -wrapper", "mechanism": "state-removal", "credible": false, "why": "Smaller property default, but changes every item wrapper id, forcing a test-module AJAX command change and six extra test-file changes, and its aria-describedby is not guarded against suppressed titles", "evidence": "reports/issues/2279111/branches/2279111-mr16441.patch"}
+  ],
+  "reuse": [
+    {"mechanism": "<{{ tag }}> tag variable", "existing": "core template tag-variable pattern (item-list, pager, table)", "evidence": "core/modules/system/templates/item-list.html.twig:33", "confirmed": true},
+    {"mechanism": "$element += defaults and array_intersect_key label properties", "existing": "existing FormPreprocess pattern", "evidence": "FormPreprocess.php:159-161", "confirmed": true},
+    {"mechanism": "merge whitespace-separated aria-describedby tokens", "existing": "none found in core/lib or core/modules", "evidence": "FormPreprocess.php:135-139 (bespoke preg_split/array_unique/implode)", "confirmed": false}
+  ],
+  "subtractive": {
+    "baseline_tests": ["Drupal\\Tests\\system\\Kernel\\Form\\ElementsLabelsTest", "Drupal\\Tests\\system\\Kernel\\Common\\FormElementsRenderTest", "Drupal\\Tests\\system\\Kernel\\Form\\FormElementLabelTest", "Drupal\\Tests\\Core\\Render\\ElementInfoManagerTest"],
+    "candidates": ["R03", "R04"],
+    "attempts": [
+      {"candidate": "R03", "change": "Remove ElementInfoManager.php:125 and the ElementInfoManagerTest hunks", "tests": "the four kernel classes above", "result": "not-run", "retained": null, "reason": "Expected: all pass except the added #labelable expectations; the line is redundant, not the tests."},
+      {"candidate": "R04", "change": "Restore the base isset($element['#markup']) wrapper condition", "tests": "the same tests plus password_confirm markup", "result": "not-run", "retained": null, "reason": "Expected: item assertions unchanged; password_confirm regains its wrapper id."}
+    ]
+  }
+}

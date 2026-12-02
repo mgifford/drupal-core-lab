@@ -72,6 +72,14 @@ for (const [name, list] of [['unit tests: lab tools', glob('tests/lab')], ['unit
   record(name, summary.ok ? 'ok' : 'FAIL', summary.detail);
 }
 
+// 2b. the simplicity profiler's own deterministic checks (parser, metrics, schema, no-score invariants). Its unit
+// tests are already covered by tests/lab above; this also checks the CLI contract and the schema itself.
+{
+  const r = run('node', ['scripts/simplicity.mjs', 'self-test'], { timeout: 120000 });
+  const detail = `${r.stdout || ''}${r.stderr || ''}`.trim().split('\n').filter(Boolean).slice(-2).join(' / ');
+  record('simplicity self-test (scripts/simplicity.mjs self-test)', r.status === 0 ? 'ok' : 'FAIL', detail || `exit ${r.status}`);
+}
+
 // 3. variants: each resolves, its patches and recipe exist, After has a change to test, slugs are unique, any coverage matrix is valid
 {
   const problems = []; const raw = rawVariants(); const seen = new Set();

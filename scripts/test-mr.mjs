@@ -217,4 +217,5 @@ console.log(`\n${bar}\n Before/After for #${v.issue} (${slug}) is running.\n\n  
   `${status === 3 ? ' The smoke check could not run every check (see NOT RUN above); confirm both frames load by eye.\n' : ''}` +
   `${fs.existsSync(path.join(labRoot, evaluator)) ? ` Scripted Before/After: node ${evaluator} ${slug}   (add --forced-colors for forced colours)\n` : ''}` +
   ` Accessibility tree, ARIA and screen reader speech, Before/After: node tools/playwright/tree-diff.mjs ${slug}\n` +
+  ` Simplicity profile and review packet (no site needed): node scripts/simplicity.mjs profile ${slug} --write && node scripts/simplicity.mjs packet ${slug} --write\n` +
   `${fs.existsSync(path.join(labRoot, 'tools/playwright/node_modules/@playwright/test')) ? '' : ' (both need, once: cd tools/playwright && npm install && npx playwright install' + (inCoder ? ' --with-deps' : '') + ' chromium)\n'}${bar}`);

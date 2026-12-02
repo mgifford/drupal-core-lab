@@ -44,12 +44,13 @@ Something changed upstream, or a reviewable change is ready; act on these first.
 | [3637163](3637163/SUMMARY.md) | The custom accent color field is in lack of a form validation check | Needs review, updated 2026-11-26 | !17965 opened at `e0b34483` | no MR commit recorded ([how](3637163/REPRODUCE.md)) | Test MR !17965 (at e0b34483): BRANCHES.md records no MR commit the lab tested |
 | [3637339](3637339/SUMMARY.md) | Skip to main content link is not using the selected focus color in light and… | Needs review, updated 2026-11-24 | !17818 opened at `3a86954d` | `8c4a0e70` ([how](3637339/REPRODUCE.md)) | Re-test: MR !17818 is at 3a86954d; the lab tested 8c4a0e70 |
 
-## Waiting (18)
+## Waiting (19)
 
 Nothing for the lab to do until the issue moves.
 
 | Issue | What | drupal.org | Merge request | Lab tested | Next step |
 |---|---|---|---|---|---|
+| [2279111](2279111/SUMMARY.md) | Form API 'item' elements should not use the 'for' attribute | Needs work, updated 2026-11-29 | !16464 opened at `4d2928e2` | `4d2928e2` | Needs work: waiting on the MR |
 | [2942404](2942404/SUMMARY.md) | System messages should be accessible | Needs work, updated 2026-11-29 | !6112 opened at `7dc95633` | `7dc95633` ([how](2942404/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3046089](3046089/SUMMARY.md) | Accessibility of Main toolbar items and internal editing | Active, updated 2026-10-14 | none found | no BRANCHES.md ([how](3046089/REPRODUCE.md)) | Active; no MR found |
 | [3083103](3083103/SUMMARY.md) | Programmatically associate error messages with inputs | Needs work, updated 2026-11-26 | !15692 opened at `ed60e948` | `ed60e948` ([how](3083103/REPRODUCE.md)) | Needs work: waiting on the MR |
@@ -76,10 +77,10 @@ No `status.json` yet: the next weekly check fills these in, or `node scripts/iss
 | Issue | What | Lab tested |
 |---|---|---|
 | [2158943](2158943/) | (see folder) | no BRANCHES.md |
-| [3557245](3557245/SUMMARY.md) | Use the rendered element ID for error-summary links | no BRANCHES.md |
+| [3557245](3557245/SUMMARY.md) | Use the rendered element ID for error-summary links | `4627ee34` |
 | [3566687](3566687/SUMMARY.md) | automatic table header scope (MR !14474) | `3f333cb1` ([how](3566687/REPRODUCE.md)) |
-| [3589057](3589057/SUMMARY.md) | setErrorByName uses wrong path to link | no BRANCHES.md |
-| [3635418](3635418/SUMMARY.md) | Broken error-summary links for textarea and textfield widgets | no BRANCHES.md |
+| [3589057](3589057/SUMMARY.md) | setErrorByName uses wrong path to link | `8c583cd9` |
+| [3635418](3635418/SUMMARY.md) | Broken error-summary links for textarea and textfield widgets | `6da2b96f` |
 | [3636990](3636990/) | (see folder) | no BRANCHES.md |
 | [3637246](3637246/) | (see folder) | no BRANCHES.md |
 | [3640810](3640810/) | (see folder) | no BRANCHES.md |

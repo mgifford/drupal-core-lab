@@ -15,6 +15,7 @@ import { installedBrowsers, openBrowser, noWindowReason } from './browser-launch
 // checks such as tools/playwright/forced-window.mjs) needs no display.
 const noWindow = () => (process.env.LAB_EMULATION_HEADLESS ? '' : noWindowReason());
 import { labRoot, variants, issueMeta, envInfo, envInfoAsync, loginPathAsync, envDir, reportsDir } from './lib.mjs';
+import { latestSimplicity } from './simplicity-summary.mjs';
 
 const PAGE = Number(process.env.PORT || 8100);
 const AXE = path.join(labRoot, 'tools/compare/.deps/node_modules/axe-core/axe.min.js');
@@ -341,6 +342,8 @@ http.createServer((req, res) => {
     res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(job));
   } else if (u.pathname === '/api/resources/latest') {
     res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(latestResources()));
+  } else if (u.pathname === '/api/simplicity') {
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(latestSimplicity(current())));
   } else if (u.pathname === '/api/cache') {
     const v = current();
     const run = (env) => new Promise((resolve) => execFile('ddev', ['drupal', 'cache'], { cwd: envDir(env), timeout: 120000 }, (err, so, se) => resolve(err ? `failed: ${String(se || err.message).trim().slice(0, 200)}` : 'cleared')));
