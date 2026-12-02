@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>An error message with no identity to reference — Drupal core lab demonstration</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.6 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; }
+  code, .frag { font-family: ui-monospace, monospace; }
+  .pair { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .card { flex: 1 1 18rem; border: 1px solid CanvasText; border-radius: .4rem; padding: 1rem; }
+  .card.bad { border-width: 3px; }
+  .card.good { border-width: 3px; }
+  .label { font-weight: 700; }
+  .missing { outline: 3px dashed currentColor; padding: .5rem; }
+  .status { margin-top: 1rem; min-height: 1.5rem; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .note { border-left: 4px solid currentColor; padding-left: .75rem; }
+  table { border-collapse: collapse; } th, td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid; }
+</style>
+</head>
+<body>
+<a href="#main">Skip to the demonstration</a>
+<main id="main">
+<h1>An error message with no identity to reference</h1>
+<p><strong>Issue:</strong> <a href="https://www.drupal.org/project/drupal/issues/3083103">#3083103</a>.
+<strong>Status:</strong> a rendered-HTML illustration from the Lab, not a Drupal site.</p>
+<p class="note">This page shows the HTML a Drupal form produces. It does <em>not</em> reproduce
+Drupal's server-side validation, its element lookup, or its theme pipeline. The fragments below are
+the ones the Lab measured; activating a broken link here has the same visible effect as in Drupal —
+nothing — but for illustration only.</p>
+<p>Two identical invalid controls. Only one is programmatically associated with its error text, because only one error container has an id.</p>
+
+<div class="pair">
+  <section class="card bad" aria-labelledby="3083103-before">
+    <h2 id="3083103-before">Before — what is rendered today</h2>
+    <p>Error containers rendered by the default admin theme carry no <code>id</code>:</p>
+<div class="missing">
+  <p><label for="name-a">Name</label>
+  <input id="name-a" name="name_a" aria-invalid="true"></p>
+  <div class="error-message">Name field is required.</div>
+</div>
+<p>The control has <code>aria-invalid="true"</code> and nothing else: there is no element to point
+<code>aria-describedby</code> at. This is the measured default-theme result (16 of 16 error
+containers with <code>id: null</code>).</p>
+  </section>
+  <section class="card good" aria-labelledby="3083103-after">
+    <h2 id="3083103-after">After — the intended target</h2>
+    <p>The error content carries the id, so the control can reference it:</p>
+<p><label for="name-b">Name</label>
+<input id="name-b" name="name_b" aria-invalid="true" aria-describedby="name-help name-b--error-message">
+<p id="name-help">Your full name.</p></p>
+<div id="name-b--error-message" class="error-message">Name field is required.</div>
+<p><a href="#name-b--error-message" data-demo>Check that the referenced error exists</a></p>
+  </section>
+</div>
+
+<h2>The control under test (rendered once)</h2>
+<p>Not applicable: this demonstration deliberately shows two controls, one without and one with an association.</p>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+
+<h2>Why the two differ</h2>
+<p>The id has to travel with the rendered error content. Both recorded proposals made it a template variable, which a theme can omit — and the default admin theme does. Carrying it with the content is what the Lab proof of concept does. Its open limitation: an app-supplied duplicate <code>#id</code> produces a duplicated derived id, so the two-instance case fails.</p>
+<table><caption>Bounded execution of the recursion report</caption>
+<thead><tr><th>Variant</th><th>Grouped form</th><th>Ungrouped form</th></tr></thead>
+<tbody>
+<tr><td>Pristine</td><td>PASS 6.6 s</td><td>—</td></tr>
+<tr><td>August 6 patch</td><td><strong>no completion at 180 s</strong></td><td>PASS 27.4 s</td></tr>
+<tr><td>Lab proof of concept</td><td>PASS 17.5 s</td><td>—</td></tr>
+</tbody></table>
+<p><a href="index.html">All demonstrations</a></p>
+</main>
+<script>
+  const status = document.getElementById('status');
+  document.querySelectorAll('a[data-demo]').forEach((a) => {
+    a.addEventListener('click', () => {
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const target = document.getElementById(id);
+      status.textContent = target
+        ? 'The fragment resolved to <' + target.tagName.toLowerCase() + ' id="' + id + '">.'
+        : 'The fragment ' + a.getAttribute('href') + ' matches no element on this page. Nothing moves.';
+    });
+  });
+</script>
+</body>
+</html>

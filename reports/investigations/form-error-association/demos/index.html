@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Form error association and navigation — demonstrations</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 1rem/1.6 system-ui, sans-serif; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+  h1 { font-size: 1.6rem; } h2 { font-size: 1.25rem; margin-top: 2rem; }
+  code, .frag { font-family: ui-monospace, monospace; }
+  .pair { display: flex; flex-wrap: wrap; gap: 1rem; }
+  .card { flex: 1 1 18rem; border: 1px solid CanvasText; border-radius: .4rem; padding: 1rem; }
+  .card.bad { border-width: 3px; }
+  .card.good { border-width: 3px; }
+  .label { font-weight: 700; }
+  .missing { outline: 3px dashed currentColor; padding: .5rem; }
+  .status { margin-top: 1rem; min-height: 1.5rem; }
+  a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+  .note { border-left: 4px solid currentColor; padding-left: .75rem; }
+  table { border-collapse: collapse; } th, td { text-align: left; padding: .25rem .5rem; border-bottom: 1px solid; }
+</style>
+</head>
+<body>
+<main id="main">
+<h1>Form error association and navigation: demonstrations</h1>
+<p class="note">These pages illustrate the rendered HTML measured by the Lab. They do not
+reproduce Drupal's server-side logic.</p>
+<p>Four issues, three of which produce the same visible symptom by different routes:</p>
+<ul>
+<li><a href="3635418.html">#3635418 — A summary link that points at a widget container</a></li>
+<li><a href="3557245.html">#3557245 — A logical id that is not the rendered id</a></li>
+<li><a href="3589057.html">#3589057 — An error owned by an element that is never printed</a></li>
+<li><a href="3083103.html">#3083103 — An error message with no identity to reference</a></li>
+</ul>
+<h2>The relationships in one table</h2>
+<table>
+<caption>Which stage each issue fails at</caption>
+<thead><tr><th>Issue</th><th>Fails at</th><th>Fixed by</th></tr></thead>
+<tbody>
+<tr><td>#3635418</td><td>Which element owns the error</td><td>MR !17698 (two lines)</td></tr>
+<tr><td>#3557245</td><td>Which id the link uses</td><td>MR !16520, partly</td></tr>
+<tr><td>#3589057</td><td>Whether the owning element's id is printed</td><td>No proposal yet</td></tr>
+<tr><td>#3083103</td><td>Whether the error text has an id to reference</td><td>Lab proof of concept, not ready</td></tr>
+</tbody>
+</table>
+<p>Read the analysis: <a href="../RELATIONSHIPS.md">RELATIONSHIPS.md</a>,
+<a href="../ARCHITECTURE.md">ARCHITECTURE.md</a>, <a href="../COMPATIBILITY.md">COMPATIBILITY.md</a>.</p>
+</main>
+</body>
+</html>
