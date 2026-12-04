@@ -1,0 +1,243 @@
+diff --git a/core/lib/Drupal/Core/Form/FormErrorHandler.php b/core/lib/Drupal/Core/Form/FormErrorHandler.php
+index a76a873eb54..b996e1059f5 100644
+--- a/core/lib/Drupal/Core/Form/FormErrorHandler.php
++++ b/core/lib/Drupal/Core/Form/FormErrorHandler.php
+@@ -2,9 +2,12 @@
+ 
+ namespace Drupal\Core\Form;
+ 
++use Drupal\Component\Render\MarkupInterface;
++use Drupal\Component\Utility\Html;
+ use Drupal\Component\Utility\NestedArray;
+ use Drupal\Core\Messenger\MessengerTrait;
+ use Drupal\Core\Render\Element;
++use Drupal\Core\Render\Markup;
+ 
+ /**
+  * Handles form errors.
+@@ -13,6 +16,132 @@ class FormErrorHandler implements FormErrorHandlerInterface {
+ 
+   use MessengerTrait;
+ 
++  /**
++   * Resolves the ID of an element's error message.
++   *
++   * The ID is derived from #id, which FormBuilder makes unique for the page
++   * before validation. #attributes['id'] is not used: it can be set later, can
++   * differ from the element ID, and can be author-supplied. The error target is
++   * a different destination from the control anchor used by summary links.
++   *
++   * @param array $element
++   *   The form element.
++   *
++   * @return string|null
++   *   The error container ID, or NULL when the element has no usable ID.
++   */
++  public static function getErrorId(array $element): ?string {
++    if (!empty($element['#error_id']) && is_string($element['#error_id'])) {
++      return $element['#error_id'];
++    }
++    $id = $element['#id'] ?? NULL;
++    if (!is_string($id) || $id === '' || preg_match('/\s/', $id)) {
++      return NULL;
++    }
++    return $id . '--error-message';
++  }
++
++  /**
++   * Returns the error message ID for an element that can carry one.
++   *
++   * Tables and tableselects render no inline error container (#2848307), and a
++   * suppressed message has no rendered target, so neither gets a reference.
++   *
++   * @param array $element
++   *   The form element.
++   * @param array $form
++   *   The complete form, when available.
++   *
++   * @return string|null
++   *   The error message ID, or NULL.
++   */
++  protected function getErrorMessageId(array $element, array $form = []): ?string {
++    if (empty($element['#id']) || !empty($element['#error_no_message'])) {
++      return NULL;
++    }
++    if (in_array($element['#type'] ?? '', ['table', 'tableselect', 'value', 'hidden', 'token'], TRUE)) {
++      return NULL;
++    }
++    if ($form !== [] && $this->isInsideTable($element, $form)) {
++      return NULL;
++    }
++    return static::getErrorId($element);
++  }
++
++  /**
++   * Checks whether an element is inside a table, tableselect or file.
++   *
++   * Tables render no inline error container (#2848307). Their generated child
++   * checkboxes can inherit the table's error through their parents, but they
++   * are not error destinations. A managed file's generated file input and
++   * upload button are handled by the parent, not by inheritance.
++   *
++   * @param array $element
++   *   The form element.
++   * @param array $form
++   *   The complete form.
++   *
++   * @return bool
++   *   TRUE when an ancestor is a table, tableselect or managed file.
++   */
++  protected function isInsideTable(array $element, array $form): bool {
++    $parents = $element['#array_parents'] ?? [];
++    array_pop($parents);
++    while ($parents !== []) {
++      $ancestor = NestedArray::getValue($form, $parents);
++      if (is_array($ancestor) && in_array($ancestor['#type'] ?? '', ['table', 'tableselect', 'managed_file'], TRUE)) {
++        return TRUE;
++      }
++      array_pop($parents);
++    }
++    return FALSE;
++  }
++
++  /**
++   * Prepends an error ID to an element's aria-describedby tokens.
++   *
++   * Existing tokens (help text, author descriptions) are preserved. The error
++   * is first so it is announced before the help.
++   *
++   * @param array $element
++   *   The element to update.
++   * @param string $error_id
++   *   The error message ID.
++   */
++  protected function addErrorDescription(array &$element, string $error_id): void {
++    $tokens = preg_split('/\s+/', trim((string) ($element['#attributes']['aria-describedby'] ?? '')), -1, PREG_SPLIT_NO_EMPTY);
++    if (!in_array($error_id, $tokens, TRUE)) {
++      array_unshift($tokens, $error_id);
++    }
++    $element['#attributes']['aria-describedby'] = implode(' ', $tokens);
++  }
++
++  /**
++   * Adds an error message, optionally with its own ID.
++   *
++   * Messenger accepts strings and MarkupInterface objects, not render arrays,
++   * so the ID is carried in a Markup object. The error text keeps its existing
++   * escaping: MarkupInterface is safe HTML; a plain string is escaped here.
++   *
++   * A distinct target per control is required for the association. Identical
++   * error text from two elements therefore produces two messages: the unique
++   * ID span prevents Messenger's value-based deduplication. This is documented
++   * as an intentional change.
++   *
++   * @param mixed $error
++   *   The error message.
++   * @param string|null $error_id
++   *   The error container ID, or NULL for a message without an association.
++   */
++  protected function addErrorMessage($error, ?string $error_id): void {
++    if ($error_id === NULL) {
++      $this->messenger()->addMessage($error, 'error');
++      return;
++    }
++    $text = $error instanceof MarkupInterface ? (string) $error : Html::escape((string) $error);
++    $this->messenger()->addMessage(Markup::create('<span id="' . Html::escape($error_id) . '">' . $text . '</span>'), 'error');
++  }
++
+   /**
+    * {@inheritdoc}
+    */
+@@ -40,9 +169,11 @@ public function handleFormErrors(array &$form, FormStateInterface $form_state) {
+   protected function displayErrorMessages(array $form, FormStateInterface $form_state) {
+     $errors = $form_state->getErrors();
+ 
+-    // Loop through all form errors and set an error message.
+-    foreach ($errors as $error) {
+-      $this->messenger()->addMessage($error, 'error');
++    // The message carries its own ID, so the association resolves even when
++    // Inline Form Errors is disabled and no inline error container is rendered.
++    foreach ($errors as $name => $error) {
++      $form_element = FormElementHelper::getElementByName($name, $form);
++      $this->addErrorMessage($error, $this->getErrorMessageId($form_element, $form));
+     }
+   }
+ 
+@@ -164,6 +295,23 @@ protected function setElementErrorsFromFormState(array &$form, FormStateInterfac
+ 
+     // Store the errors for this element on the element directly.
+     $elements['#errors'] = $form_state->getError($elements);
++
++    // Associate the element's own error with the control. #children_errors is
++    // not an own error: a grouping element that only contains invalid
++    // descendants must not inherit their association.
++    $error_id = $elements['#errors'] === NULL ? NULL : $this->getErrorMessageId($elements, $form);
++    if ($error_id !== NULL) {
++      $elements['#error_id'] = $error_id;
++      // A managed file's focusable control is the file input in its "file"
++      // child, not the container. The generated upload button gets no
++      // association of its own (the ancestor guard skips it).
++      if (($elements['#type'] ?? '') === 'managed_file' && isset($elements['upload'])) {
++        $this->addErrorDescription($elements['upload'], $error_id);
++      }
++      else {
++        $this->addErrorDescription($elements, $error_id);
++      }
++    }
+   }
+ 
+ }
+diff --git a/core/modules/inline_form_errors/src/FormErrorHandler.php b/core/modules/inline_form_errors/src/FormErrorHandler.php
+index e6cbef87299..35b3d39b0f5 100644
+--- a/core/modules/inline_form_errors/src/FormErrorHandler.php
++++ b/core/modules/inline_form_errors/src/FormErrorHandler.php
+@@ -97,9 +97,11 @@ protected function displayErrorMessages(array $form, FormStateInterface $form_st
+       }
+     }
+ 
+-    // Set normal error messages for all remaining errors.
+-    foreach ($errors as $error) {
+-      $this->messenger->addError($error);
++    // Remaining errors have no inline destination. Give each one a message ID
++    // when its element has a usable ID, so the control can reference it.
++    foreach ($errors as $name => $error) {
++      $form_element = FormElementHelper::getElementByName($name, $form);
++      $this->addErrorMessage($error, $this->getErrorMessageId($form_element, $form));
+     }
+ 
+     if (!empty($error_links)) {
+diff --git a/core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php b/core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php
+index 642d0313996..7f8916950c1 100644
+--- a/core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php
++++ b/core/modules/inline_form_errors/src/Hook/InlineFormErrorsThemeHooks.php
+@@ -2,6 +2,8 @@
+ 
+ namespace Drupal\inline_form_errors\Hook;
+ 
++use Drupal\Component\Utility\Html;
++use Drupal\Core\Form\FormErrorHandler;
+ use Drupal\Core\Hook\Attribute\Hook;
+ 
+ /**
+@@ -74,7 +76,20 @@ public function preprocessDatetimeWrapper(&$variables): void {
+   protected function setErrors(&$variables): void {
+     $element = $variables['element'];
+     if (!empty($element['#errors']) && empty($element['#error_no_message'])) {
+-      $variables['errors'] = $element['#errors'];
++      $error_id = $element['#error_id'] ?? FormErrorHandler::getErrorId($element);
++      if ($error_id !== NULL) {
++        // Carry the ID with the error content. Any theme that prints the
++        // errors also prints the target; no template variable and no
++        // template change are required.
++        $variables['errors'] = [
++          '#markup' => $element['#errors'],
++          '#prefix' => '<span id="' . Html::escape($error_id) . '">',
++          '#suffix' => '</span>',
++        ];
++      }
++      else {
++        $variables['errors'] = $element['#errors'];
++      }
+     }
+   }
+ 
