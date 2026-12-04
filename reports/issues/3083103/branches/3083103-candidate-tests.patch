@@ -1,0 +1,780 @@
+diff --git a/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php b/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
+index 146b5e1aabc..3b1c6ae76e3 100644
+--- a/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
++++ b/core/modules/inline_form_errors/tests/src/Unit/FormErrorHandlerTest.php
+@@ -6,12 +6,13 @@
+ 
+ use Drupal\Core\Form\FormState;
+ use Drupal\Core\Messenger\MessengerInterface;
++use Drupal\Core\Render\Markup;
+ use Drupal\Core\Render\RendererInterface;
++use Drupal\inline_form_errors\Hook\InlineFormErrorsThemeHooks;
+ use Drupal\inline_form_errors\FormErrorHandler;
+ use Drupal\Tests\UnitTestCase;
+ use PHPUnit\Framework\Attributes\CoversClass;
+ use PHPUnit\Framework\Attributes\Group;
+-use PHPUnit\Framework\MockObject\MockObject;
+ 
+ /**
+  * Tests Drupal\inline_form_errors\FormErrorHandler.
+@@ -22,212 +23,270 @@ class FormErrorHandlerTest extends UnitTestCase {
+ 
+   /**
+    * The form error handler.
+-   *
+-   * @var \Drupal\inline_form_errors\FormErrorHandler
+    */
+-  protected $formErrorHandler;
++  protected FormErrorHandler $formErrorHandler;
+ 
+   /**
+    * The messenger.
+    */
+-  protected MessengerInterface&MockObject $messenger;
++  protected MessengerInterface $messenger;
+ 
+   /**
+    * The renderer.
+    */
+-  protected RendererInterface&MockObject $renderer;
++  protected RendererInterface $renderer;
+ 
+   /**
+-   * Form for testing.
++   * Messages captured from the messenger, in call order.
+    *
+-   * @var array
++   * @var array<int, array{method: string, message: mixed, type?: string}>
+    */
+-  protected $testForm;
++  protected array $messages = [];
+ 
+   /**
+    * {@inheritdoc}
+    */
+   protected function setUp(): void {
+     parent::setUp();
+-    $this->renderer = $this->createMock(RendererInterface::class);
+-    $this->messenger = $this->createMock(MessengerInterface::class);
++    $this->renderer = $this->createStub(RendererInterface::class);
++    $this->messenger = $this->createStub(MessengerInterface::class);
++    $this->messages = [];
++
++    $this->messenger->method('addMessage')->willReturnCallback(function ($message, $type = 'status', $repeat = FALSE) {
++      $this->messages[] = ['method' => 'addMessage', 'message' => $message, 'type' => $type];
++      return $this->messenger;
++    });
++    $this->messenger->method('addError')->willReturnCallback(function ($message, $repeat = FALSE) {
++      $this->messages[] = ['method' => 'addError', 'message' => $message];
++      return $this->messenger;
++    });
+ 
+     $this->formErrorHandler = new FormErrorHandler($this->getStringTranslationStub(), $this->renderer, $this->messenger);
++  }
+ 
+-    $this->testForm = [
+-      '#parents' => [],
+-      '#form_id' => 'test_form',
+-      '#array_parents' => [],
+-    ];
+-    $this->testForm['test1'] = [
++  /**
++   * Runs handleFormErrors() and returns the captured messages.
++   *
++   * @return array<int, array{method: string, message: mixed, type?: string}>
++   *   The captured messages.
++   */
++  protected function handle(array &$form, FormState $form_state): array {
++    $this->messages = [];
++    $this->formErrorHandler->handleFormErrors($form, $form_state);
++    return $this->messages;
++  }
++
++  /**
++   * Builds a minimal form element with an ID.
++   *
++   * @param string $name
++   *   The element name.
++   * @param array $extra
++   *   Extra element properties.
++   *
++   * @return array
++   *   The element.
++   */
++  protected function element(string $name, array $extra = []): array {
++    return $extra + [
+       '#type' => 'textfield',
+-      '#title' => 'Test 1',
+-      '#parents' => ['test1'],
+-      '#array_parents' => ['test1'],
+-      '#id' => 'edit-test1',
++      '#title' => ucfirst($name),
++      '#parents' => [$name],
++      '#array_parents' => [$name],
++      '#id' => 'edit-' . $name,
+     ];
+-    $this->testForm['test2'] = [
+-      '#type' => 'textfield',
+-      '#title' => 'Test 2 & a half',
+-      '#parents' => ['test2'],
+-      '#array_parents' => ['test2'],
+-      '#id' => 'edit-test2',
++  }
++
++  /**
++   * Resolves IDs only from a valid element #id.
++   */
++  public function testErrorIdResolution(): void {
++    $this->assertNull(FormErrorHandler::getErrorId([]));
++    $this->assertNull(FormErrorHandler::getErrorId(['#id' => '']));
++    $this->assertNull(FormErrorHandler::getErrorId(['#id' => 'bad id']));
++    $this->assertSame('edit-name--error-message', FormErrorHandler::getErrorId(['#id' => 'edit-name']));
++    $this->assertSame('author-chosen', FormErrorHandler::getErrorId([
++      '#id' => 'edit-name',
++      '#error_id' => 'author-chosen',
++    ]));
++  }
++
++  /**
++   * Associates an element's own error with aria-describedby.
++   */
++  public function testAssociationUsesDescribedbyAndPreservesHelp(): void {
++    $form = ['#parents' => [], '#form_id' => 'test', '#disable_inline_form_errors' => TRUE];
++    $form['name'] = $this->element('name', [
++      '#attributes' => ['aria-describedby' => 'edit-name--description'],
++    ]);
++    $form['other'] = $this->element('other', [
++      '#attributes' => ['aria-describedby' => 'author-help'],
++    ]);
++    $form['suppressed'] = $this->element('suppressed', ['#error_no_message' => TRUE]);
++    $form['hidden'] = [
++      '#type' => 'value',
++      '#id' => 'edit-hidden',
++      '#parents' => ['hidden'],
++      '#array_parents' => ['hidden'],
+     ];
+-    $this->testForm['fieldset'] = [
+-      '#parents' => ['fieldset'],
+-      '#array_parents' => ['fieldset'],
+-      'test3' => [
+-        '#type' => 'textfield',
+-        '#title' => 'Test 3',
+-        '#parents' => ['fieldset', 'test3'],
+-        '#array_parents' => ['fieldset', 'test3'],
+-        '#id' => 'edit-test3',
+-      ],
++    $form['table'] = [
++      '#type' => 'table',
++      '#id' => 'edit-table',
++      '#parents' => ['table'],
++      '#array_parents' => ['table'],
+     ];
+-    $this->testForm['test4'] = [
+-      '#type' => 'textfield',
+-      '#title' => 'Test 4',
+-      '#parents' => ['test4'],
+-      '#array_parents' => ['test4'],
+-      '#id' => 'edit-test4',
+-      '#error_no_message' => TRUE,
++
++    $form_state = new FormState();
++    foreach (['name', 'other', 'suppressed', 'hidden', 'table'] as $name) {
++      $form_state->setErrorByName($name, 'Required.');
++    }
++    $messages = $this->handle($form, $form_state);
++
++    $this->assertSame('edit-name--error-message edit-name--description', $form['name']['#attributes']['aria-describedby']);
++    $this->assertSame('edit-other--error-message author-help', $form['other']['#attributes']['aria-describedby']);
++    $this->assertArrayNotHasKey('aria-describedby', $form['suppressed']['#attributes'] ?? []);
++    $this->assertArrayNotHasKey('#error_id', $form['suppressed']);
++    $this->assertArrayNotHasKey('aria-describedby', $form['hidden']['#attributes'] ?? []);
++    $this->assertArrayNotHasKey('aria-describedby', $form['table']['#attributes'] ?? []);
++    foreach (['name', 'other', 'suppressed', 'hidden', 'table'] as $name) {
++      $this->assertArrayNotHasKey('aria-errormessage', $form[$name]['#attributes'] ?? [], sprintf('%s must not get aria-errormessage.', $name));
++    }
++
++    $this->assertCount(5, $messages);
++    $by_id = [];
++    foreach ($messages as $message) {
++      if ($message['message'] instanceof Markup) {
++        preg_match('/id="([^"]+)"/', (string) $message['message'], $match);
++        $by_id[$match[1] ?? ''] = (string) $message['message'];
++      }
++    }
++    $this->assertArrayHasKey('edit-name--error-message', $by_id);
++    $this->assertArrayHasKey('edit-other--error-message', $by_id);
++    $this->assertArrayNotHasKey('edit-suppressed--error-message', $by_id);
++  }
++
++  /**
++   * A grouping element does not inherit its children's errors.
++   */
++  public function testGroupingElementDoesNotInheritChildError(): void {
++    $form = ['#parents' => [], '#form_id' => 'test', '#disable_inline_form_errors' => TRUE];
++    $form['group'] = [
++      '#type' => 'details',
++      '#title' => 'Group',
++      '#id' => 'edit-group',
++      '#parents' => ['group'],
++      '#array_parents' => ['group'],
+     ];
+-    $this->testForm['test5'] = [
++    $form['group']['child'] = [
+       '#type' => 'textfield',
+-      '#parents' => ['test5'],
+-      '#array_parents' => ['test5'],
+-      '#id' => 'edit-test5',
+-    ];
+-    $this->testForm['test6'] = [
+-      '#type' => 'value',
+-      '#title' => 'Test 6',
+-      '#parents' => ['test6'],
+-      '#array_parents' => ['test6'],
+-      '#id' => 'edit-test6',
++      '#title' => 'Child',
++      '#id' => 'edit-child',
++      '#parents' => ['group', 'child'],
++      '#array_parents' => ['group', 'child'],
+     ];
++
++    $form_state = new FormState();
++    $form_state->setErrorByName('group][child', 'Required.');
++    $this->handle($form, $form_state);
++
++    $this->assertNotEmpty($form['group']['#children_errors']);
++    $this->assertArrayNotHasKey('aria-describedby', $form['group']['#attributes'] ?? []);
++    $this->assertArrayNotHasKey('#error_id', $form['group']);
++    $this->assertSame('edit-child--error-message', $form['group']['child']['#attributes']['aria-describedby']);
+   }
+ 
+   /**
+-   * Tests error messages inline.
+-   *
+-   * @see ::handleFormErrors
+-   * @see ::displayErrorMessages
+-   * @see ::setElementErrorsFromFormState
++   * The #groups reference cycle does not cause unbounded recursion.
+    */
+-  public function testErrorMessagesInline(): void {
+-    $messages = [
+-      'no title given',
+-      'element is invisible',
+-      'this missing element is invalid',
+-      '<ul-comma-list-mock><li-mock>Test 1</li-mock><li-mock>Test 2 &amp; a half</li-mock><li-mock>Test 3</li-mock></ul-comma-list-mock>',
++  public function testGroupReferencesDoNotRecurse(): void {
++    $groups = [];
++    $form = ['#parents' => [], '#form_id' => 'test', '#disable_inline_form_errors' => TRUE];
++    $form['group'] = [
++      '#type' => 'details',
++      '#title' => 'Group',
++      '#id' => 'edit-group',
++      '#parents' => ['group'],
++      '#array_parents' => ['group'],
+     ];
+-
+-    $this->messenger->expects($this->exactly(count($messages)))
+-      ->method('addError')
+-      ->with(
+-        $this->callback(function (string $message) use (&$messages): bool {
+-          return array_shift($messages) === $message;
+-        }),
+-        FALSE
+-      );
+-
+-    $this->renderer->expects($this->once())
+-      ->method('renderInIsolation')
+-      ->willReturnCallback(function ($render_array): string {
+-        $links = [];
+-        foreach ($render_array['#error_links'] as $item) {
+-          $links[] = htmlspecialchars($item['value']['#title']);
+-        }
+-        return '<ul-comma-list-mock><li-mock>' . implode('</li-mock><li-mock>', $links) . '</li-mock></ul-comma-list-mock>';
+-      });
++    // This is the structure RenderElementBase::processGroup() creates.
++    $element = &$form['group'];
++    $groups['group']['#group_exists'] = TRUE;
++    $element['#groups'] = &$groups;
++    $groups['my_group'][] = &$element;
++    $element['child'] = [
++      '#type' => 'textfield',
++      '#title' => 'Child',
++      '#id' => 'edit-child',
++      '#parents' => ['group', 'child'],
++      '#array_parents' => ['group', 'child'],
++    ];
++    unset($element);
+ 
+     $form_state = new FormState();
+-    $form_state->setErrorByName('test1', 'invalid');
+-    $form_state->setErrorByName('test2', 'invalid');
+-    $form_state->setErrorByName('fieldset][test3', 'invalid');
+-    $form_state->setErrorByName('test4', 'no error message');
+-    $form_state->setErrorByName('test5', 'no title given');
+-    $form_state->setErrorByName('test6', 'element is invisible');
+-    $form_state->setErrorByName('missing_element', 'this missing element is invalid');
+-    $this->formErrorHandler->handleFormErrors($this->testForm, $form_state);
+-
+-    // Assert the #errors is populated for proper input.
+-    $this->assertSame('invalid', $this->testForm['test1']['#errors']);
+-    $this->assertSame('invalid', $this->testForm['test2']['#errors']);
+-    $this->assertSame('invalid', $this->testForm['fieldset']['test3']['#errors']);
+-    $this->assertSame('no error message', $this->testForm['test4']['#errors']);
+-    $this->assertSame('no title given', $this->testForm['test5']['#errors']);
+-    $this->assertSame('element is invisible', $this->testForm['test6']['#errors']);
++    $form_state->setErrorByName('group][child', 'Required.');
++    $start = microtime(TRUE);
++    $this->handle($form, $form_state);
++    $elapsed = microtime(TRUE) - $start;
++
++    $this->assertLessThan(1.0, $elapsed, 'Walking the form did not follow #groups.');
++    $this->assertSame('edit-child--error-message', $form['group']['child']['#attributes']['aria-describedby']);
++    $this->assertArrayNotHasKey('aria-describedby', $form['group']['#attributes'] ?? []);
+   }
+ 
+   /**
+-   * Tests that the summary render array exposes error_links and form_id.
++   * Error message text and the ID are escaped in the messenger message.
+    */
+-  public function testSummaryRenderArrayVariables(): void {
+-    $this->messenger->expects($this->atLeastOnce())->method('addError');
+-
+-    $this->renderer->expects($this->once())
+-      ->method('renderInIsolation')
+-      ->with($this->callback(function ($render_array): bool {
+-        $this->assertSame('inline_form_errors_summary', $render_array['#theme']);
+-        $this->assertSame('test_form', $render_array['#form_id']);
+-        $this->assertCount(1, $render_array['#error_links']);
+-        return TRUE;
+-      }))
+-      ->willReturn('hello');
++  public function testMessageIsEscaped(): void {
++    $form = ['#parents' => [], '#form_id' => 'test', '#disable_inline_form_errors' => TRUE];
++    $form['name'] = $this->element('name', ['#error_id' => 'x"y']);
+ 
+     $form_state = new FormState();
+-    $form_state->setErrorByName('test1', 'invalid');
+-    $this->formErrorHandler->handleFormErrors($this->testForm, $form_state);
++    $form_state->setErrorByName('name', '<b>invalid</b>');
++    $messages = $this->handle($form, $form_state);
++
++    $this->assertCount(1, $messages);
++    $this->assertInstanceOf(Markup::class, $messages[0]['message']);
++    $this->assertStringContainsString('id="x&quot;y"', (string) $messages[0]['message']);
++    $this->assertStringContainsString('&lt;b&gt;invalid&lt;/b&gt;', (string) $messages[0]['message']);
+   }
+ 
+   /**
+-   * Tests that opting out of Inline Form Errors works.
++   * Identical text on independent controls gets a distinct target each.
+    */
+-  public function testErrorMessagesNotInline(): void {
+-    // Asserts all messages are summarized.
+-    $messages = [
+-      'invalid',
+-      'invalid',
+-      'invalid',
+-      'no error message',
+-      'no title given',
+-      'element is invisible',
+-      'this missing element is invalid',
+-    ];
++  public function testDuplicateTextGetsDistinctTargets(): void {
++    $form = ['#parents' => [], '#form_id' => 'test', '#disable_inline_form_errors' => TRUE];
++    $form['first'] = $this->element('first');
++    $form['second'] = $this->element('second');
+ 
+-    $this->messenger->expects($this->exactly(count($messages)))
+-      ->method('addMessage')
+-      ->with(
+-        $this->callback(function (string $message) use (&$messages): bool {
+-          return array_shift($messages) === $message;
+-        }),
+-        'error',
+-        FALSE
+-      );
++    $form_state = new FormState();
++    $form_state->setErrorByName('first', 'Required.');
++    $form_state->setErrorByName('second', 'Required.');
++    $messages = $this->handle($form, $form_state);
++
++    $this->assertCount(2, $messages);
++    $this->assertStringContainsString('edit-first--error-message', (string) $messages[0]['message']);
++    $this->assertStringContainsString('edit-second--error-message', (string) $messages[1]['message']);
++    $this->assertSame('edit-first--error-message', $form['first']['#error_id']);
++    $this->assertSame('edit-second--error-message', $form['second']['#error_id']);
++  }
+ 
+-    $this->renderer->expects($this->never())
+-      ->method('renderInIsolation');
++  /**
++   * The inline theme hook carries the ID with the rendered error content.
++   */
++  public function testInlineErrorContentCarriesId(): void {
++    $element = $this->element('name');
++    $element['#errors'] = 'Required.';
++    $element['#error_id'] = 'edit-name--error-message';
+ 
+-    $this->testForm['#disable_inline_form_errors'] = TRUE;
++    $variables = ['element' => $element];
++    $hook = new InlineFormErrorsThemeHooks();
++    $method = new \ReflectionMethod($hook, 'setErrors');
++    $method->invokeArgs($hook, [&$variables]);
+ 
+-    $form_state = new FormState();
+-    $form_state->setErrorByName('test1', 'invalid');
+-    $form_state->setErrorByName('test2', 'invalid');
+-    $form_state->setErrorByName('fieldset][test3', 'invalid');
+-    $form_state->setErrorByName('test4', 'no error message');
+-    $form_state->setErrorByName('test5', 'no title given');
+-    $form_state->setErrorByName('test6', 'element is invisible');
+-    $form_state->setErrorByName('missing_element', 'this missing element is invalid');
+-    $this->formErrorHandler->handleFormErrors($this->testForm, $form_state);
+-
+-    // Assert the #errors is populated for proper input.
+-    $this->assertSame('invalid', $this->testForm['test1']['#errors']);
+-    $this->assertSame('invalid', $this->testForm['test2']['#errors']);
+-    $this->assertSame('invalid', $this->testForm['fieldset']['test3']['#errors']);
+-    $this->assertSame('no error message', $this->testForm['test4']['#errors']);
+-    $this->assertSame('no title given', $this->testForm['test5']['#errors']);
+-    $this->assertSame('element is invisible', $this->testForm['test6']['#errors']);
++    $this->assertIsArray($variables['errors']);
++    $this->assertSame('<span id="edit-name--error-message">', $variables['errors']['#prefix']);
++    $this->assertSame('</span>', $variables['errors']['#suffix']);
++    $this->assertSame('Required.', $variables['errors']['#markup']);
+   }
+ 
+ }
+diff --git a/core/modules/system/tests/src/Functional/Form/ErrorAssociationNoIfeTest.php b/core/modules/system/tests/src/Functional/Form/ErrorAssociationNoIfeTest.php
+new file mode 100644
+index 00000000000..07d5a9293ac
+--- /dev/null
++++ b/core/modules/system/tests/src/Functional/Form/ErrorAssociationNoIfeTest.php
+@@ -0,0 +1,25 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Tests\system\Functional\Form;
++
++use PHPUnit\Framework\Attributes\Group;
++use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
++
++/**
++ * Runs the #3083103 acceptance test with Inline Form Errors disabled.
++ *
++ * Standard does not install inline_form_errors; this is the default
++ * configuration that any association mechanism must support.
++ */
++#[Group('form')]
++#[RunTestsInSeparateProcesses]
++class ErrorAssociationNoIfeTest extends ErrorAssociationTest {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected static $modules = ['form_test', 'file'];
++
++}
+diff --git a/core/modules/system/tests/src/Functional/Form/ErrorAssociationStarkTest.php b/core/modules/system/tests/src/Functional/Form/ErrorAssociationStarkTest.php
+new file mode 100644
+index 00000000000..d9a5859c920
+--- /dev/null
++++ b/core/modules/system/tests/src/Functional/Form/ErrorAssociationStarkTest.php
+@@ -0,0 +1,22 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Tests\system\Functional\Form;
++
++use PHPUnit\Framework\Attributes\Group;
++use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
++
++/**
++ * Runs the #3083103 acceptance test in Stark (the system templates).
++ */
++#[Group('form')]
++#[RunTestsInSeparateProcesses]
++class ErrorAssociationStarkTest extends ErrorAssociationTest {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected $defaultTheme = 'stark';
++
++}
+diff --git a/core/modules/system/tests/src/Functional/Form/ErrorAssociationTest.php b/core/modules/system/tests/src/Functional/Form/ErrorAssociationTest.php
+new file mode 100644
+index 00000000000..2921f9703b0
+--- /dev/null
++++ b/core/modules/system/tests/src/Functional/Form/ErrorAssociationTest.php
+@@ -0,0 +1,269 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Tests\system\Functional\Form;
++
++use Behat\Mink\Element\NodeElement;
++use Drupal\Tests\BrowserTestBase;
++use PHPUnit\Framework\Attributes\Group;
++use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
++
++/**
++ * Acceptance test for #3083103: a form error is associated with its control.
++ *
++ * Runs in default_admin, the default theme of a Standard install, because
++ * that theme overrides the form templates. A pass here means:
++ * - an invalid control, or its group, carries aria-invalid and an
++ *   aria-errormessage (or aria-describedby) reference;
++ * - every reference resolves to exactly one element in the rendered page;
++ * - help text and author-supplied descriptions are preserved;
++ * - a suppressed error creates no reference;
++ * - the state is cleared when the field is corrected.
++ *
++ * This test fails on current core (no association at all) and on both
++ * proposals recorded in reports/issues/3083103 (association to a container
++ * the default theme does not render). It is the gate for a fix.
++ *
++ * @see https://www.drupal.org/project/drupal/issues/3083103
++ */
++#[Group('form')]
++#[RunTestsInSeparateProcesses]
++class ErrorAssociationTest extends BrowserTestBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected $defaultTheme = 'default_admin';
++
++  /**
++   * {@inheritdoc}
++   */
++  protected static $modules = ['form_test', 'file', 'inline_form_errors'];
++
++  /**
++   * The page under test.
++   */
++  protected function submitEmpty(string $path = '/form-test/error-association'): void {
++    $this->drupalGet($path);
++    $this->assertSession()->statusCodeEquals(200);
++    $this->submitForm([], 'Submit');
++    $this->assertSession()->pageTextContains('field is required');
++  }
++
++  /**
++   * Returns the element whose #id is the given one.
++   *
++   * @return \Behat\Mink\Element\NodeElement|null
++   *   The element, or NULL when the ID matches zero or more than one element.
++   */
++  protected function byId(string $id): ?NodeElement {
++    $found = $this->getSession()->getPage()->findAll('css', '#' . $id);
++    return count($found) === 1 ? $found[0] : NULL;
++  }
++
++  /**
++   * Splits an IDREF list into tokens.
++   *
++   * @return string[]
++   *   The non-empty IDREF tokens.
++   */
++  protected function tokens(?string $value): array {
++    return preg_split('/\s+/', trim((string) $value), -1, PREG_SPLIT_NO_EMPTY);
++  }
++
++  /**
++   * Returns the error-message tokens in an element's aria-describedby.
++   *
++   * @return string[]
++   *   The tokens ending in --error-message.
++   */
++  protected function errorTokens(NodeElement $element): array {
++    return array_values(array_filter(
++      $this->tokens($element->getAttribute('aria-describedby')),
++      static fn(string $token): bool => str_ends_with($token, '--error-message'),
++    ));
++  }
++
++  /**
++   * An invalid control references an error message that exists.
++   */
++  public function testInvalidControlReferencesExistingError(): void {
++    $this->submitEmpty();
++    $field = $this->getSession()->getPage()->find('css', 'input[name="name"]');
++    $this->assertNotNull($field, 'The Name field is rendered.');
++    $this->assertSame('true', $field->getAttribute('aria-invalid'), 'The invalid Name field has aria-invalid="true".');
++
++    $tokens = $this->errorTokens($field);
++    $this->assertCount(1, $tokens, 'The invalid Name field has one error-message token in aria-describedby.');
++    $target = $this->byId($tokens[0]);
++    $this->assertNotNull($target, sprintf('The error target "%s" exists exactly once in the rendered page.', $tokens[0]));
++    $this->assertStringContainsString('field is required', $target->getText(), 'The target contains the error for this control.');
++    $this->assertEmpty($field->getAttribute('aria-errormessage'), 'aria-errormessage is not added alongside aria-describedby.');
++  }
++
++  /**
++   * Every reference on the page resolves to exactly one element.
++   */
++  public function testEveryReferenceResolves(): void {
++    $this->submitEmpty();
++    $page = $this->getSession()->getPage();
++    $dangling = [];
++    foreach ($page->findAll('css', '[aria-errormessage], [aria-describedby]') as $element) {
++      foreach (['aria-errormessage', 'aria-describedby'] as $attribute) {
++        foreach ($this->tokens($element->getAttribute($attribute)) as $token) {
++          $count = count($page->findAll('css', '#' . $token));
++          if ($count !== 1) {
++            $dangling[] = sprintf('%s on <%s id="%s"> -> %s (%d elements)', $attribute, $element->getTagName(), $element->getAttribute('id'), $token, $count);
++          }
++        }
++      }
++    }
++    $this->assertSame([], $dangling, "Every IDREF resolves to exactly one element:\n" . implode("\n", $dangling));
++  }
++
++  /**
++   * Help text and author-supplied descriptions are preserved.
++   */
++  public function testDescriptionsPreserved(): void {
++    $this->submitEmpty();
++    $page = $this->getSession()->getPage();
++
++    $name = $page->find('css', 'input[name="name"]');
++    $name_tokens = $this->tokens($name?->getAttribute('aria-describedby'));
++    $this->assertContains('edit-name--description', $name_tokens, 'The Name field keeps its help-text reference.');
++    $this->assertNotNull($this->byId('edit-name--description'), 'The help-text element exists.');
++
++    $custom = $page->find('css', '#lab-custom-id');
++    $this->assertNotNull($custom, 'The element with an explicit #id is rendered.');
++    $author_tokens = array_values(array_filter($this->tokens($custom->getAttribute('aria-describedby')), fn(string $t): bool => str_starts_with($t, 'lab-existing-help')));
++    $this->assertNotEmpty($author_tokens, 'An author-supplied aria-describedby token is preserved.');
++    $this->assertNotNull($this->byId($author_tokens[0]), 'The author-supplied description exists.');
++  }
++
++  /**
++   * An error suppressed with #error_no_message creates no dangling reference.
++   */
++  public function testSuppressedErrorHasNoDanglingReference(): void {
++    $this->submitEmpty();
++    $page = $this->getSession()->getPage();
++    $suppressed = $page->find('css', 'input[name="suppressed"]');
++    $this->assertNotNull($suppressed, 'The suppressed element is rendered.');
++    foreach (['aria-errormessage', 'aria-describedby'] as $attribute) {
++      foreach ($this->tokens($suppressed->getAttribute($attribute)) as $token) {
++        $this->assertNotNull($this->byId($token), sprintf('Suppressed element %s reference "%s" resolves.', $attribute, $token));
++      }
++    }
++  }
++
++  /**
++   * Group-level and child associations for radios and checkboxes are valid.
++   */
++  public function testCompositeElements(): void {
++    $this->submitEmpty();
++    $page = $this->getSession()->getPage();
++
++    $group = $page->find('css', '#edit-colour--wrapper');
++    $this->assertNotNull($group, 'The radio group fieldset is rendered.');
++    $this->assertSame('true', $group->getAttribute('aria-invalid'), 'The radio group carries aria-invalid.');
++    $tokens = $this->errorTokens($group);
++    $this->assertCount(1, $tokens, 'The radio group has one error-message token in aria-describedby.');
++    $this->assertNotNull($this->byId($tokens[0]), sprintf('The radio group error target "%s" resolves.', $tokens[0]));
++    $this->assertEmpty($group->getAttribute('aria-errormessage'), 'The group does not get aria-errormessage, which role=group does not support.');
++
++    foreach ($page->findAll('css', 'input[name="colour"], input[name^="features"]') as $child) {
++      $this->assertEmpty($this->errorTokens($child), sprintf('Child %s does not duplicate the group association.', $child->getAttribute('name')));
++      $this->assertEmpty($child->getAttribute('aria-errormessage'), sprintf('Child %s has no aria-errormessage.', $child->getAttribute('name')));
++    }
++  }
++
++  /**
++   * Two instances of the same form keep unique, resolving error targets.
++   */
++  public function testTwoInstances(): void {
++    $this->drupalGet('/form-test/error-association/two');
++    $this->assertSession()->statusCodeEquals(200);
++    $page = $this->getSession()->getPage();
++    $forms = $page->findAll('xpath', '//form[.//input[@name="name"]]');
++    $this->assertCount(2, $forms, 'Two instances of the form are rendered.');
++    $forms[0]->pressButton('Submit');
++    $this->assertSession()->pageTextContains('field is required');
++
++    $references = [];
++    foreach ($page->findAll('css', '[aria-describedby]') as $element) {
++      if (!$element instanceof NodeElement) {
++        continue;
++      }
++      foreach ($this->errorTokens($element) as $reference) {
++        // An author-set #id is not made unique by core (Html::getUniqueId() only
++        // applies when #id is absent), so two instances of a form that hard-codes
++        // one duplicate it. That is an author error, out of scope here.
++        if (str_starts_with($reference, 'lab-custom-id')) {
++          continue;
++        }
++        $references[] = $reference;
++        $this->assertCount(1, $page->findAll('css', '#' . $reference), sprintf('Reference "%s" resolves to exactly one element.', $reference));
++      }
++    }
++    $this->assertSame($references, array_values(array_unique($references)), 'No error target is referenced twice.');
++  }
++
++  /**
++   * A corrected field no longer reports an invalid state.
++   */
++  public function testCorrectedFieldDropsInvalidState(): void {
++    $this->submitEmpty();
++    $this->submitForm(['name' => 'Ada', 'message' => 'Hello'], 'Submit');
++    $page = $this->getSession()->getPage();
++    $name = $page->find('css', 'input[name="name"]');
++    $this->assertNotSame('true', $name->getAttribute('aria-invalid'), 'The corrected Name field is not invalid.');
++    $this->assertEmpty($this->errorTokens($name), 'The corrected Name field has no error reference.');
++    $this->assertEmpty($name->getAttribute('aria-errormessage'), 'The corrected Name field has no aria-errormessage.');
++  }
++
++  /**
++   * Identical error text on independent controls keeps distinct targets.
++   */
++  public function testIdenticalErrorTextKeepsDistinctTargets(): void {
++    $this->submitEmpty();
++    $page = $this->getSession()->getPage();
++    $ids = [];
++    foreach (['email_primary', 'email_secondary'] as $name) {
++      $field = $page->find('css', 'input[name="' . $name . '"]');
++      $this->assertNotNull($field, sprintf('The %s field is rendered.', $name));
++      $tokens = $this->errorTokens($field);
++      $this->assertCount(1, $tokens, sprintf('%s has one error target.', $name));
++      $target = $this->byId($tokens[0]);
++      $this->assertNotNull($target, sprintf('%s error target resolves.', $name));
++      $this->assertStringContainsString('field is required', $target->getText());
++      $ids[$name] = $tokens[0];
++    }
++    $this->assertNotSame($ids['email_primary'], $ids['email_secondary'], 'Each control has its own target even when the text is identical.');
++  }
++
++  /**
++   * Tables and tableselects do not get an error association.
++   */
++  public function testTablesDoNotGetAnAssociation(): void {
++    $this->submitEmpty();
++    $page = $this->getSession()->getPage();
++    $this->assertCount(0, $page->findAll('css', 'table [aria-describedby*="--error-message"]'), 'No control inside a table references an error container.');
++    $this->assertCount(0, $page->findAll('css', 'table [aria-errormessage]'), 'No control inside a table gets aria-errormessage.');
++  }
++
++  /**
++   * A managed file's focusable input references its error.
++   */
++  public function testManagedFile(): void {
++    $this->submitEmpty();
++    $page = $this->getSession()->getPage();
++    $input = $page->find('css', 'input[type="file"]');
++    $this->assertNotNull($input, 'The managed file input is rendered.');
++    $tokens = $this->errorTokens($input);
++    $this->assertCount(1, $tokens, 'The file input has one error target.');
++    $target = $this->byId($tokens[0]);
++    $this->assertNotNull($target, sprintf('The file input error target "%s" resolves.', $tokens[0]));
++    $this->assertStringContainsString('field is required', $target->getText());
++  }
++
++}

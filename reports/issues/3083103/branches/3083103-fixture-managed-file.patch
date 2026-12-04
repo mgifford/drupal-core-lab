@@ -1,0 +1,20 @@
+diff --git a/core/modules/system/tests/modules/form_test/src/Form/FormTestErrorAssociationForm.php b/core/modules/system/tests/modules/form_test/src/Form/FormTestErrorAssociationForm.php
+index 6a52e97f6df..ecf4a2919af 100644
+--- a/core/modules/system/tests/modules/form_test/src/Form/FormTestErrorAssociationForm.php
++++ b/core/modules/system/tests/modules/form_test/src/Form/FormTestErrorAssociationForm.php
+@@ -178,6 +178,15 @@ public function buildForm(array $form, FormStateInterface $form_state, $instance
+       '#error_no_message' => TRUE,
+     ];
+ 
++    // Managed file: the focusable control is the file input inside it.
++    $form['attachment'] = [
++      '#type' => 'managed_file',
++      '#title' => 'Attachment',
++      '#description' => 'Upload a file.',
++      '#required' => TRUE,
++      '#upload_location' => 'public://form-test',
++    ];
++
+     $form['more'] = [
+       '#type' => 'checkbox',
+       '#title' => 'Add another tag field',
