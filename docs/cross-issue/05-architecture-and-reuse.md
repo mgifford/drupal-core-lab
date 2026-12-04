@@ -335,6 +335,11 @@ candidate logic, report format or explorer.
 | A read-only CLI (`relationships show <nid>`) | 1–2 days | Store |
 | Static JSON export and a basic accessible table page | 3–5 days | Explorer design |
 
+The first two rows, plus a lightweight PHP symbol/inheritance pass, are implemented as a read-only prototype
+(2026-12-01) in [`scripts/relationships.mjs`](../../scripts/relationships.mjs); see its
+[usage and limits](../../tools/relationships/README.md). It writes to `.lab-cache/relationships/`, is unreviewed, and
+has no call-path or behavioural analysis.
+
 ## 11. What needs research or a prototype first
 
 - Symbol-level extraction across PHP/JS/Twig at corpus scale (accuracy and cost).

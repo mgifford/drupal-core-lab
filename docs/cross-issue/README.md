@@ -1,7 +1,7 @@
 # Cross-issue discovery and analysis
 
-**Status:** proposal for review. No implementation is included in this package. Nothing here changes an issue, a patch or
-a merge request.
+**Status:** proposal for review, with a read-only prototype in this PR. Nothing here changes an issue, a patch or a
+merge request.
 **First implementation context:** [Drupal Core Lab](https://github.com/mgifford/drupal-core-lab/) and its
 [published site](https://mgifford.github.io/drupal-core-lab/), with Drupal core as the first issue queue.
 **Research question:** *How can open source communities move from managing isolated issues towards understanding and
@@ -99,6 +99,11 @@ These use capabilities the Lab already has:
 
 These are described in [11](11-implementation-plan.md) §11 and [05](05-architecture-and-reuse.md) §10.
 
+A read-only prototype now implements provenance, patch overlap and a first PHP symbol/inheritance pass for the 26
+cached snapshots: [`scripts/relationships.mjs`](../../scripts/relationships.mjs), with
+[usage and limits](../../tools/relationships/README.md). It is unreviewed, writes only to `.lab-cache/`, and makes no
+behavioural or root-cause claim.
+
 ## The four-issue case study
 
 The case is deliberately ambiguous, which makes it useful:
@@ -154,7 +159,7 @@ The full decision list is in [11](11-implementation-plan.md) §1.
 
 ## Not verified
 
-- No implementation is included in this review package; a read-only prototype is prepared separately.
+- The prototype's output is unreviewed; it covers provenance, file/hunk overlap, PHP symbols and inheritance only.
 - No cross-patch run has been executed; every matrix cell is unknown.
 - No human evaluation or inter-rater agreement has been measured.
 - No screen-reader pass has been done on the proposed interface (it is not built).

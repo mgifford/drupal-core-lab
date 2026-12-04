@@ -26,6 +26,13 @@ useful rather than presumptuous.
 
 **Goal:** a relationship index built only from data the Lab already has.
 
+**Prototype status (2026-12-01):** the read-only E0/E2 slice exists as
+[`scripts/relationships.mjs`](../../scripts/relationships.mjs), with
+[usage and limits](../../tools/relationships/README.md) and tests in `tests/lab/relationships.test.mjs`. It builds 26
+issues and 20 patches into 367 nodes, 309 assertions and 85 evidence records, including a lightweight PHP
+symbol/inheritance pass. It is unreviewed; it does not yet include call-path proof, a SQLite build or the cross-patch
+runner.
+
 Scope:
 
 - Define the JSON Schema and SQLite DDL in `tools/relationships/`.
