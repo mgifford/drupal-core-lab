@@ -55,6 +55,8 @@ generates the issue index and `node scripts/close-out.mjs <nid>` checks the fold
 3. **Keep raw scan output out of git.** A run keeps `results.json`, `SUMMARY.md`, a manifest and the paired
    Before/After images that the summary references. Multi-megabyte `observations.json`, browser traces,
    `Archive.zip` and full-page screenshot dumps stay local or compressed outside the normal report tree.
+   The twelve raw scans that were once committed were untracked on 2026-12-05; their blob ids, checksums and restore
+   commands are in [infrastructure/RAW-EVIDENCE-2026-12-05.md](infrastructure/RAW-EVIDENCE-2026-12-05.md).
 4. **One canonical document per issue.** Stable per-issue documents are uppercase (`SUMMARY.md`, `EVIDENCE.md`,
    `STATUS.md`). Dated snapshots go in a `history/` subfolder or `reports/archive/`, not beside the canonical file.
 5. **One latest per generated family.** Generated families use lowercase kebab-case and one `latest` entry;

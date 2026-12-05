@@ -169,3 +169,19 @@ merges, `node scripts/lab-env.mjs gc` (then `--apply`) reduces the remaining 7 d
 generated data (`reports/issues/README.md`, `FOCUS.md` out of date after adding issue folders) and was fixed by
 regenerating them in `cf39e721`.
 
+## Addendum — 2026-12-05: finishing the merge
+
+- **Git refuses §6's merge over files it would write with the same bytes.** Checked with git 2.43 in a scratch repository: an
+  untracked file identical to the incoming one stops `git merge` ("untracked working tree files would be overwritten"), and so
+  does a tracked file whose local edit already equals the incoming version ("Your local changes ... would be overwritten").
+  A local deletion does not stop it, but if `main` changed the file, the merge silently brings it back. So the 3,817
+  identical files are not harmless to a merge: they must be moved aside first.
+- **`scripts/reconcile-checkout.mjs` does §2's classification again on demand and clears only the provable cases.** The
+  default run is read-only and reports each dirty path's class, which ones block the merge, how many branch commits already
+  have their bytes on `main`, and the committed conflicts `git merge-tree` predicts. `--move-aside <dir> --yes` moves only
+  `same-as-target` paths to a backup outside the repository with a manifest; `--verify-aside <dir>` checks them after the
+  merge. It never fetches, merges, resets, cleans or deletes. Procedure: `docs/WORKSPACE-HYGIENE.md`, "Finishing a reconciliation".
+- **The ~460 MB raw-scan decision (§7) is made:** see `RAW-EVIDENCE-2026-12-05.md`. Once this lands, the twelve raw files no
+  longer arrive with a merge of `main`, so they cannot block one either.
+- The merge in the shared checkout itself was not run from here: the session that prepared this had no access to that machine.
+
