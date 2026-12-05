@@ -49,8 +49,10 @@ tools/compare/cloud/*/.ddev/docker-compose.coder-*.yaml
 # Playwright trace zips are large browser-side artifacts. Keep them locally unless a review needs one.
 /reports/issues/*/playwright/*/playwright-trace-*.zip
 
-# Legacy design scans and raw design archives are local evidence, not report content.
-/reports/legacy/design-scans/
+# Raw legacy design scans and raw design archives are local evidence, not report content. Their small SUMMARY and
+# report files stay tracked; the untracked raw files are listed, with restore commands, in
+# reports/infrastructure/RAW-EVIDENCE-2026-12-05.md.
+/reports/legacy/design-scans/**/observations*.json
 /reports/**/design/Archive.zip
 # Local npm cache used when the shared cache is not writable
 .npm-cache/

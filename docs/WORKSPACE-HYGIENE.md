@@ -133,6 +133,63 @@ A decision table to keep beside the inventory:
 | `envs/**`, `.lab-cache/**`, `.lab-browser/**` | infrastructure, not evidence; coordinate removal |
 | untracked files with no issue or doc reference | debris candidate; list it, do not delete it yet |
 
+## Finishing a reconciliation
+
+After the per-issue commits, the last step is a normal merge of `origin/main` (never a reset). Git refuses that merge over
+an untracked file, or a local edit, **even when its bytes equal the incoming file** (git 2.43, checked 2026-12-05), and a
+reconciled checkout usually has thousands of such files. `scripts/reconcile-checkout.mjs` classifies every dirty path by
+content and clears only the ones where the merge provably loses nothing.
+
+In a quiet window (no build, no other session writing), from the shared checkout. First fetch, then read the report, which is
+read-only:
+
+```bash
+git fetch origin main
+```
+
+```bash
+node scripts/reconcile-checkout.mjs
+```
+
+| Verdict | Meaning and next step |
+|---|---|
+| `current` | at `origin/main` and clean: nothing to do |
+| `current-but-dirty` | not behind; the dirty paths are ordinary work to commit per issue or decide |
+| `ready-to-merge` | nothing blocks: `git merge --no-edit origin/main` |
+| `move-aside-then-merge` | every blocker has `main`'s exact bytes: move them aside (below), then merge |
+| `needs-owner` | some blockers differ from `main` or conflict: `--list differs-from-target`, `--list committed-conflicts`; a person decides each |
+| `busy` | a merge, rebase or index lock is in progress: find out whose |
+
+The report also says how many of the branch's own commits already have their bytes on `main` (for example evidence replayed
+in a pull request), and lists the rest with `--list branch-only`; the merge keeps them. `deleted-target-changed` paths come
+back after the merge, so confirm each deletion's intent first. `unique` paths are work on no branch: commit them per issue.
+
+Move aside writes a backup directory **outside** the repository, re-hashes each file just before moving it, and records a
+`MANIFEST.json`. A tracked file is copied, checked, then reset to `HEAD` for that path only. Dry run, then the move:
+
+```bash
+node scripts/reconcile-checkout.mjs --move-aside ~/lab-reconcile-backup-2026-12
+```
+
+```bash
+node scripts/reconcile-checkout.mjs --move-aside ~/lab-reconcile-backup-2026-12 --yes
+```
+
+Then the merge, by a person, and the check that every moved file came back with the same bytes:
+
+```bash
+git merge --no-edit origin/main
+```
+
+```bash
+node scripts/reconcile-checkout.mjs --verify-aside ~/lab-reconcile-backup-2026-12
+```
+
+The tool never deletes the backup. Remove it by hand once the verify step reports every file identical. To undo a move before
+merging, copy the backup tree back over the checkout (`MANIFEST.json` lists each path). Regenerate the indexes after the merge
+(`node scripts/index-issues.mjs`, `node scripts/focus-issues.mjs --write`, `node scripts/build-cloud.mjs`), then run
+`node scripts/selftest.mjs`. Tests: `tests/lab/reconcile-checkout.test.mjs`.
+
 ## Durable fix to consider
 
 The durable fix is **one git worktree and one branch per session** (for example
