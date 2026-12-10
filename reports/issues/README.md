@@ -8,50 +8,52 @@ something changed. "Lab tested" is the merge request commit in the issue's `BRAN
 an issue is archived: [docs/ISSUE-LIFECYCLE.md](../../docs/ISSUE-LIFECYCLE.md). To start a new issue:
 `node scripts/new-issue.mjs <nid> --branch <fork-branch>` ([docs/NEW-ISSUE.md](../../docs/NEW-ISSUE.md)).
 
-## Needs attention (29)
+## Needs attention (31)
 
 Something changed upstream, or a reviewable change is ready; act on these first.
 
 | Issue | What | drupal.org | Merge request | Lab tested | Next step |
 |---|---|---|---|---|---|
-| [2574721](2574721/SUMMARY.md) | Provide access to action links in the modules page on small screens | Needs review, updated 2026-11-27 | !17049 opened at `55e34161` | no MR commit recorded ([how](2574721/REPRODUCE.md)) | Test MR !17049 (at 55e34161): BRANCHES.md records no MR commit the lab tested |
+| [2279111](2279111/SUMMARY.md) | Form API 'item' elements should not use the 'for' attribute | Needs work, updated 2026-12-05 | !16464 opened at `3e82f801` | `4d2928e2` | Re-test: MR !16464 is at 3e82f801; the lab tested 4d2928e2 |
+| [2574721](2574721/SUMMARY.md) | Provide access to action links in the modules page on small screens | Needs review, updated 2026-12-01 | !17049 opened at `55e34161` | no MR commit recorded ([how](2574721/REPRODUCE.md)) | Test MR !17049 (at 55e34161): BRANCHES.md records no MR commit the lab tested |
 | [2847425](2847425/SUMMARY.md) | #states not affecting visibility/requirement of managed_file | Needs review, updated 2026-11-29 | !7305 opened at `5a3d1e45` | `7362966e` ([how](2847425/REPRODUCE.md)) | Re-test: MR !7305 is at 5a3d1e45; the lab tested 7362966e |
-| [2848307](2848307/SUMMARY.md) | Inline errors not working on form table elements | Needs review, updated 2026-11-26 | !17981 opened at `6b32368a` | no MR commit recorded ([how](2848307/REPRODUCE.md)) | Test MR !17981 (at 6b32368a): BRANCHES.md records no MR commit the lab tested |
+| [2848307](2848307/SUMMARY.md) | Inline errors not working on form table elements | Needs work, updated 2026-12-06 | !17981 opened at `6b32368a` | no MR commit recorded ([how](2848307/REPRODUCE.md)) | Test MR !17981 (at 6b32368a): BRANCHES.md records no MR commit the lab tested |
 | [2951317](2951317/SUMMARY.md) | Radios element missing "required" attribute | Needs work, updated 2026-11-28 | !15536 opened at `c76e9244` | `ab7ab046` ([how](2951317/REPRODUCE.md)) | Re-test: MR !15536 is at c76e9244; the lab tested ab7ab046 |
 | [3087389](3087389/SUMMARY.md) | When selecting media to add through the media library modal, the # of #… | Closed (duplicate), updated 2026-03-04 | none found | no BRANCHES.md ([how](3087389/REPRODUCE.md)) | Closed (duplicate): archive (node scripts/issue-archive.mjs 3087389) |
 | [3093378](3093378/SUMMARY.md) | Use ARIA disclosure pattern for submenu buttons in vertical toolbar orientation | Closed (fixed), updated 2026-10-27 | !6821 opened at `f2fd22d9` | `d1e97b5` ([how](3093378/REPRODUCE.md)) | Closed (fixed) upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3093378) |
-| [3207233](3207233/SUMMARY.md) | Improve the visual indication of the active workspace in the Workspaces listing… | Needs review, updated 2026-10-16 | !17464 opened at `278ea9ee` | no MR commit recorded ([how](3207233/REPRODUCE.md)) | Test MR !17464 (at 278ea9ee): BRANCHES.md records no MR commit the lab tested |
+| [3207233](3207233/SUMMARY.md) | Improve the visual indication of the active workspace in the Workspaces listing… | Needs work, updated 2026-12-02 | !17464 opened at `278ea9ee` | no MR commit recorded ([how](3207233/REPRODUCE.md)) | Test MR !17464 (at 278ea9ee): BRANCHES.md records no MR commit the lab tested |
 | [3273806](3273806/SUMMARY.md) | WCAG color constrast fails on toolbar direction icon | Closed (duplicate), updated 2026-10-15 | none found | no MR commit recorded | Closed (duplicate): archive (node scripts/issue-archive.mjs 3273806) |
 | [3370946](3370946/SUMMARY.md) | Page title should contextualize the local navigation | Needs work, updated 2026-08-24 | !4479 opened at `1ff37e70` | no MR commit recorded ([how](3370946/REPRODUCE.md)) | Test MR !4479 (at 1ff37e70): BRANCHES.md records no MR commit the lab tested |
 | [3415961](3415961/SUMMARY.md) | [drupalMedia] Using the Insert Media button causes the window to scroll to the… | Needs review, updated 2026-11-26 | !12348 opened at `6d9d61b2` | `2dfd37b4` ([how](3415961/REPRODUCE.md)) | Re-test: MR !12348 is at 6d9d61b2; the lab tested 2dfd37b4 |
 | [3534229](3534229/SUMMARY.md) | CKEditor config buttons not working in forced-colors mode | Needs review, updated 2026-11-28 | !18007 opened at `033484e2` | `50833b75` ([how](3534229/REPRODUCE.md)) | Re-test: MR !18007 is at 033484e2; the lab tested 50833b75 |
-| [3545814](3545814/SUMMARY.md) | Exposed filters with exposed operators are missing accessible names | Needs review, updated 2026-11-27 | !13201 opened at `12d23aff` | `d7e538c3` ([how](3545814/REPRODUCE.md)) | Re-test: MR !13201 is at 12d23aff; the lab tested d7e538c3 |
+| [3545814](3545814/SUMMARY.md) | Exposed filters with exposed operators are missing accessible names | Reviewed & tested by the community, updated 2026-12-06 | !13201 opened at `12d23aff` | `d7e538c3` ([how](3545814/REPRODUCE.md)) | Re-test: MR !13201 is at 12d23aff; the lab tested d7e538c3 |
 | [3587661](3587661/SUMMARY.md) | Missing labels in "Limited files with a single pre-existing value (required)… | Fixed, updated 2026-11-29 | !16335 opened at `6a501341` | no MR commit recorded ([how](3587661/REPRODUCE.md)) | Fixed upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3587661) |
-| [3593502](3593502/SUMMARY.md) | Introduce a new Menu UI to resolve memory issues and improve user experience | Needs work, updated 2026-10-18 | !15975 opened at `0a887245` | `6d566c31` ([how](3593502/REPRODUCE.md)) | Re-test: MR !15975 is at 0a887245; the lab tested 6d566c31 |
-| [3603162](3603162/SUMMARY.md) | Consolidate and cleanup media - icons, SVGs and others | Needs work, updated 2026-11-28 | !17967 opened at `c87c9ae5` | `d4728a2a` ([how](3603162/REPRODUCE.md)) | Re-test: MR !17967 is at c87c9ae5; the lab tested d4728a2a |
+| [3593502](3593502/SUMMARY.md) | Introduce a new Menu UI to resolve memory issues and improve user experience | Needs work, updated 2026-10-18 | !15975 opened at `a1312236` | `6d566c31` ([how](3593502/REPRODUCE.md)) | Re-test: MR !15975 is at a1312236; the lab tested 6d566c31 |
+| [3603162](3603162/SUMMARY.md) | Consolidate and cleanup media - icons, SVGs and others | Needs work, updated 2026-12-01 | !16166 opened at `e06793e2` | `d4728a2a` ([how](3603162/REPRODUCE.md)) | Re-test: MR !16166 is at e06793e2; the lab tested d4728a2a |
 | [3604037](3604037/SUMMARY.md) | Indicate that grouping elements have child element errors for UX and a11y | Needs work, updated 2026-11-27 | !17078 opened at `c3c52b00` | no MR commit recorded ([how](3604037/REPRODUCE.md)) | Test MR !17078 (at c3c52b00): BRANCHES.md records no MR commit the lab tested |
 | [3606655](3606655/SUMMARY.md) | Allow user-configurable UI settings - starting with dark mode | Needs review, updated 2026-11-04 | !16432 opened at `170be9e3` | `08a4cb4c` ([how](3606655/REPRODUCE.md)) | Re-test: MR !16432 is at 170be9e3; the lab tested 08a4cb4c |
 | [3615469](3615469/SUMMARY.md) | Change link text on Maintenance mode form to 'user login page' | Fixed, updated 2026-11-28 | !16609 closed at `21bbeeb1` | `21bbeeb1` ([how](3615469/REPRODUCE.md)) | Fixed upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3615469) |
 | [3617875](3617875/SUMMARY.md) | Better Dark Mode Support for Disabled Elements | Closed (fixed), updated 2026-09-29 | !16905 closed at `71cd2aca` | `e87837c4` ([how](3617875/REPRODUCE.md)) | Closed (fixed) upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3617875) |
 | [3618230](3618230/SUMMARY.md) | Adopt the ajax MessageCommand for file uploads | Needs work, updated 2026-11-25 | !16777 opened at `0de0bbb1` | `2d600f40` ([how](3618230/REPRODUCE.md)) | Re-test: MR !16777 is at 0de0bbb1; the lab tested 2d600f40 |
 | [3619127](3619127/SUMMARY.md) | Forms sidebar doesn't open with error links from Inline Form Errors module | Needs review, updated 2026-11-28 | !16895 opened at `cdff6661` | `cdff6661` ([how](3619127/REPRODUCE.md)) | Needs review: the lab has tested the current MR head; review the evidence |
-| [3619154](3619154/) | Accessibility fixes for Admin theme's node add/edit sidebar toggle control | Reviewed & tested by the community, updated 2026-11-27 | !16911 opened at `9c72867b` | `175e6f17` ([how](3619154/REPRODUCE.md)) | Re-test: MR !16911 is at 9c72867b; the lab tested 175e6f17 |
-| [3619387](3619387/) | Indicate on forms sidebar toggle button that sidebar has child element errors | Needs review, updated 2026-11-30 | !17013 opened at `052a9309` | `cb915a48` ([how](3619387/REPRODUCE.md)) | Re-test: MR !17013 is at 052a9309; the lab tested cb915a48 |
+| [3619154](3619154/) | Accessibility fixes for Admin theme's node add/edit sidebar toggle control | Reviewed & tested by the community, updated 2026-12-02 | !16911 opened at `57049372` | `175e6f17` ([how](3619154/REPRODUCE.md)) | Re-test: MR !16911 is at 57049372; the lab tested 175e6f17 |
+| [3619387](3619387/) | Indicate on forms sidebar toggle button that sidebar has child element errors | Needs work, updated 2026-12-04 | !17013 opened at `052a9309` | `cb915a48` ([how](3619387/REPRODUCE.md)) | Re-test: MR !17013 is at 052a9309; the lab tested cb915a48 |
 | [3627936](3627936/) | Active workspace has a broken styling in dark mode | Closed (fixed), updated 2026-11-17 | !17471 closed at `b0bf91b9` | no MR commit recorded ([how](3627936/REPRODUCE.md)) | Closed (fixed) upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3627936) |
 | [3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions (Remove)… | Reviewed & tested by the community, updated 2026-11-27 | !17622 opened at `090a74cd` | `090a74cd` ([how](3630425/REPRODUCE.md)) | RTBC: one final run on current core main |
-| [3636143](3636143/SUMMARY.md) | [regression] The toggle button border in the navigation sidebar has a too low… | Reviewed & tested by the community, updated 2026-11-28 | !17738 opened at `fca71885` | `8779866c` ([how](3636143/REPRODUCE.md)) | Re-test: MR !17738 is at fca71885; the lab tested 8779866c |
-| [3636987](3636987/SUMMARY.md) | The position of the caret on select elements is shifted in forced color mode | Active, updated 2026-11-30 | !18015 opened at `d76ad166` | `7210257` ([how](3636987/REPRODUCE.md)) | Re-test: MR !18015 is at d76ad166; the lab tested 7210257 |
-| [3637163](3637163/SUMMARY.md) | The custom accent color field is in lack of a form validation check | Needs review, updated 2026-11-26 | !17965 opened at `e0b34483` | no MR commit recorded ([how](3637163/REPRODUCE.md)) | Test MR !17965 (at e0b34483): BRANCHES.md records no MR commit the lab tested |
+| [3636143](3636143/SUMMARY.md) | [regression] The toggle button border in the navigation sidebar has a too low… | Fixed, updated 2026-12-04 | !17738 opened at `fca71885` | `8779866c` ([how](3636143/REPRODUCE.md)) | Fixed upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3636143) |
+| [3636987](3636987/SUMMARY.md) | The position of the caret on select elements is shifted in forced color mode | Active, updated 2026-12-01 | !18015 opened at `d76ad166` | `7210257` ([how](3636987/REPRODUCE.md)) | Re-test: MR !18015 is at d76ad166; the lab tested 7210257 |
+| [3637163](3637163/SUMMARY.md) | The custom accent color field is in lack of a form validation check | Needs work, updated 2026-12-01 | !17965 opened at `e0b34483` | no MR commit recorded ([how](3637163/REPRODUCE.md)) | Test MR !17965 (at e0b34483): BRANCHES.md records no MR commit the lab tested |
 | [3637339](3637339/SUMMARY.md) | Skip to main content link is not using the selected focus color in light and… | Needs review, updated 2026-11-24 | !17818 opened at `3a86954d` | `8c4a0e70` ([how](3637339/REPRODUCE.md)) | Re-test: MR !17818 is at 3a86954d; the lab tested 8c4a0e70 |
+| [3640810](3640810/) | If "Set default value" gets enabled on the field settings page, the dialog… | Closed (duplicate), updated 2026-11-23 | none found | no BRANCHES.md | Closed (duplicate): archive (node scripts/issue-archive.mjs 3640810) |
 
-## Waiting (19)
+## Waiting (25)
 
 Nothing for the lab to do until the issue moves.
 
 | Issue | What | drupal.org | Merge request | Lab tested | Next step |
 |---|---|---|---|---|---|
-| [2279111](2279111/SUMMARY.md) | Form API 'item' elements should not use the 'for' attribute | Needs work, updated 2026-11-29 | !16464 opened at `4d2928e2` | `4d2928e2` | Needs work: waiting on the MR |
-| [2942404](2942404/SUMMARY.md) | System messages should be accessible | Needs work, updated 2026-11-29 | !6112 opened at `7dc95633` | `7dc95633` ([how](2942404/REPRODUCE.md)) | Needs work: waiting on the MR |
+| [2158943](2158943/) | PP-1 Add a native dialog element using HTMX to deprecate the jQuery UI dialog | Postponed, updated 2026-11-21 | !16540 opened at `3db679ea` | no BRANCHES.md | Postponed |
+| [2942404](2942404/SUMMARY.md) | System messages should be accessible | Needs work, updated 2026-12-02 | !6112 opened at `7dc95633` | `7dc95633` ([how](2942404/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3046089](3046089/SUMMARY.md) | Accessibility of Main toolbar items and internal editing | Active, updated 2026-10-14 | none found | no BRANCHES.md ([how](3046089/REPRODUCE.md)) | Active; no MR found |
 | [3083103](3083103/SUMMARY.md) | Programmatically associate error messages with inputs | Needs work, updated 2026-11-26 | !15692 opened at `ed60e948` | `ed60e948` ([how](3083103/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3155130](3155130/SUMMARY.md) | "Edit summary" toggle on text fields has many accessibility issues | Needs work, updated 2026-12-01 | none found | no MR commit recorded ([how](3155130/REPRODUCE.md)) | Needs work: waiting on the MR |
@@ -60,30 +62,27 @@ Nothing for the lab to do until the issue moves.
 | [3419891](3419891/SUMMARY.md) | Increase size of alternative text field in Image dialog | Needs work, updated 2026-11-28 | !16984 opened at `1931822c` | `1931822c` ([how](3419891/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3426468](3426468/SUMMARY.md) | Make the active menu item visually stand out more | Needs work, updated 2026-11-23 | !8446 opened at `da537706` | `da537706` ([how](3426468/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3466040](3466040/SUMMARY.md) | Modal dialog does not adjust to increased inner height (pushes buttons out of… | Needs work, updated 2026-11-28 | !9088 opened at `aed1df5e` | `aed1df5e` ([how](3466040/REPRODUCE.md)) | Needs work: waiting on the MR |
+| [3557245](3557245/SUMMARY.md) | Use $element['#attributes]['id'] instead of $element['#id'] to create a link… | Needs work, updated 2026-11-20 | !16520 opened at `4627ee34` | `4627ee34` | Needs work: waiting on the MR |
+| [3566687](3566687/SUMMARY.md) | Add scope attributes to table render element header cells for WCAG 1.3.1… | Needs work, updated 2026-11-27 | !14474 opened at `3f333cb1` | `3f333cb1` ([how](3566687/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3587680](3587680/SUMMARY.md) | empty-heading: Ensure headings have discernible text | Active, updated 2026-08-07 | none found | no MR commit recorded ([how](3587680/REPRODUCE.md)) | Active; no MR found |
+| [3589057](3589057/SUMMARY.md) | setErrorByName uses wrong path to link | Postponed (maintainer needs more info), updated 2026-08-06 | !16017 opened at `8c583cd9` | `8c583cd9` | Postponed (maintainer needs more info) |
 | [3593539](3593539/SUMMARY.md) | [PP-1] Replace compact mode link with a switch to improve accessibility | Postponed, updated 2026-08-20 | none found | no MR commit recorded ([how](3593539/REPRODUCE.md)) | Postponed; no MR found |
 | [3614293](3614293/SUMMARY.md) | Automated Form Validation Accessibility Testing | Active, updated 2026-08-06 | none found | no MR commit recorded ([how](3614293/REPRODUCE.md)) | Active; no MR found |
 | [3618405](3618405/) | Purpose of views exposed filters form is unclear when zoomed in | Needs work, updated 2026-10-14 | !17043 opened at `c95dbac4` | `c95dbac4` ([how](3618405/REPRODUCE.md)) | Needs work: waiting on the MR |
 | [3619933](3619933/) | Drupal Admin Theme Colors | Active, updated 2026-10-16 | !16922 opened at `63ea50be` | `63ea50be` ([how](3619933/REPRODUCE.md)) | Active |
 | [3631321](3631321/SUMMARY.md) | Improve the visual representation of none active vertical tabs in forced color… | Active, updated 2026-10-16 | none found | no MR commit recorded ([how](3631321/REPRODUCE.md)) | Active; no MR found |
 | [3631337](3631337/SUMMARY.md) | Decide how to semantically label HTML elements for errors/warnings in forced… | Active, updated 2026-10-16 | none found | no MR commit recorded ([how](3631337/REPRODUCE.md)) | Active; no MR found |
+| [3635418](3635418/SUMMARY.md) | Inline form error summary link is broken on textarea/textfield widgets | Needs work, updated 2026-11-06 | !17698 opened at `6da2b96f` | `6da2b96f` | Needs work: waiting on the MR |
+| [3636990](3636990/) | The settings for the default admin theme in forced color mode are either broken… | Active, updated 2026-11-10 | none found | no BRANCHES.md | Active; no MR found |
+| [3637246](3637246/) | The styling of ckeditor buttons in the toolbar configuration field set has a… | Needs work, updated 2026-12-02 | !17909 opened at `5917a35e` | no BRANCHES.md | Needs work: waiting on the MR |
 | [3642299](3642299/SUMMARY.md) | Improve the robustness and accessibility of radio groups in dynamic forms | Active, updated 2026-11-28 | none found | no MR commit recorded ([how](3642299/REPRODUCE.md)) | Active; no MR found |
 | [867830](867830/SUMMARY.md) | "Unpublished" style of rendered entities is not accessible (and looks bad) | Active, updated 2026-11-24 | none found | `0fcbb553` ([how](867830/REPRODUCE.md)) | Active; no MR found |
 
-## Not checked yet (8)
+## Not checked yet (0)
 
 No `status.json` yet: the next weekly check fills these in, or `node scripts/issue-status.mjs <nid> --write` for one.
 
-| Issue | What | Lab tested |
-|---|---|---|
-| [2158943](2158943/) | (see folder) | no BRANCHES.md |
-| [3557245](3557245/SUMMARY.md) | Use the rendered element ID for error-summary links | `4627ee34` |
-| [3566687](3566687/SUMMARY.md) | automatic table header scope (MR !14474) | `3f333cb1` ([how](3566687/REPRODUCE.md)) |
-| [3589057](3589057/SUMMARY.md) | setErrorByName uses wrong path to link | `8c583cd9` |
-| [3635418](3635418/SUMMARY.md) | Broken error-summary links for textarea and textfield widgets | `6da2b96f` |
-| [3636990](3636990/) | (see folder) | no BRANCHES.md |
-| [3637246](3637246/) | (see folder) | no BRANCHES.md |
-| [3640810](3640810/) | (see folder) | no BRANCHES.md |
+None.
 
 ## Archived (0)
 
