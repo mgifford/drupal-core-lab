@@ -6,6 +6,9 @@
 (source [demo/](demo/)). It shows the same invalid form with no association, `aria-describedby`, the
 `aria-errormessage` alternative and a group-level error.
 
+**Handover and reflection (2026-12-09):** [HANDOVER-2026-12-09.md](HANDOVER-2026-12-09.md) ·
+[REFLECTION-2026-12-09.md](REFLECTION-2026-12-09.md).
+
 **DRAFT — runtime comparison built and measured 2026-11-26; not reviewed by a person; no real NVDA/VoiceOver
 pass.** Nothing was posted to Drupal.org or GitLab. The four original patches are unchanged.
 
