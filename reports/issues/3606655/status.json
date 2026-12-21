@@ -1,6 +1,6 @@
 {
   "nid": "3606655",
-  "since": "2026-11-26",
+  "since": "2026-12-21",
   "title": "Allow user-configurable UI settings - starting with dark mode",
   "url": "https://www.drupal.org/project/drupal/issues/3606655",
   "status": "Needs review",
@@ -15,35 +15,36 @@
     "Needs release manager review",
     "Needs change record updates"
   ],
-  "changed": "2026-11-04",
-  "comments": 114,
+  "changed": "2026-12-16",
+  "comments": 118,
   "latest": [
     {
-      "n": 112,
-      "by": "mherchel",
-      "on": "2026-10-16",
+      "n": 116,
+      "by": "scott_euser",
+      "on": "2026-12-09",
+      "text": "Thanks all for the work on this! Was interested as I worked a fair bit on attempting to get permissions to do this (without other things) into Gin originally here https://git.drupalcode.org/project/gin/-/work_items/3505686 Bug fixed Gave it"
+    },
+    {
+      "n": 117,
+      "by": "jurgenhaas",
+      "on": "2026-12-16",
       "text": ""
     },
     {
-      "n": 113,
-      "by": "needs-review-queue-bot",
-      "on": "2026-11-03",
-      "text": "The Needs Review Queue Bot tested this issue. It fails the Drupal core commit checks. Therefore, this issue status is now \"Needs work\". This does not mean that the patch necessarily needs to be re-rolled or the MR rebased. Read the Issue Su"
-    },
-    {
-      "n": 114,
+      "n": 118,
       "by": "jurgenhaas",
-      "on": "2026-11-04",
-      "text": "I've rebased the MR and also fixed the PHPStan level 3 errors."
+      "on": "2026-12-16",
+      "text": "p>Thanks @scott_euser, the bug was real. Default Admin's init.js still read a JSON element this MR removed in July, so it always fell back to auto. Your fix stays. I extended your test to cover Light while the system is dark, the case you r"
     }
   ],
   "mr": {
     "iid": 16432,
     "state": "opened",
     "branch": "3606655-make-dark-mode",
-    "sha": "170be9e3",
-    "updated": "2026-11-05",
+    "sha": "a0baf64b",
+    "updated": "2026-12-16",
     "draft": false
   },
-  "otherMrs": []
+  "otherMrs": [],
+  "schemaVersion": 1
 }
