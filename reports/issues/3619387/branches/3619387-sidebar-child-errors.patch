@@ -1,18 +1,18 @@
 diff --git a/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml b/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml
-index a64f9f0cd46..f11661a6b53 100644
+index 0016a2908a00563f8806f4f603f4f0011ab5037f..4290900c16d747e18db02fbd8534ea837fe51003 100644
 --- a/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml
 +++ b/core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml
 @@ -1,4 +1,4 @@
- ScriptCount: 25
- ScriptBytes: 3008189
- StylesheetCount: 11
--StylesheetBytes: 1075075
-+StylesheetBytes: 1077876
+ ScriptCount: 23
+-ScriptBytes: 3041415
++ScriptBytes: 3043533
+ StylesheetCount: 20
+ StylesheetBytes: 921973
 diff --git a/core/themes/default_admin/css/components/sidebar.css b/core/themes/default_admin/css/components/sidebar.css
-index dfb3c256d1e..dfaf198cdcb 100644
+index 238174c3724bdd228c911ea31d9886fce6723409..5a9df394d3a0cb0a97a7cbf23c0dea32b9b9054a 100644
 --- a/core/themes/default_admin/css/components/sidebar.css
 +++ b/core/themes/default_admin/css/components/sidebar.css
-@@ -113,6 +113,7 @@ body[data-meta-sidebar="open"] {
+@@ -111,6 +111,7 @@ body[data-meta-sidebar="open"] {
  
  :is(#extra-specificity-hack, [data-drupal-admin-styles]) .meta-sidebar__trigger,
  .meta-sidebar__trigger {
@@ -20,38 +20,29 @@ index dfb3c256d1e..dfaf198cdcb 100644
    display: block;
    width: 2rem;
    height: 2rem;
-@@ -133,6 +134,37 @@ body[data-meta-sidebar="open"] {
+@@ -131,6 +132,28 @@ body[data-meta-sidebar="open"] {
      mask-size: var(--admin-icon-size-sidebar-toggle) var(--admin-icon-size-sidebar-toggle);
    }
  
 +  &.has-error {
-+    --container-size: 2rem;
-+
-+    width: 3.5rem;
-+    padding-inline-start: 1.5rem;
-+
-+    &::before {
-+      width: var(--container-size);
-+      height: var(--container-size);
-+      background-color: var(--admin-color-error);
-+    }
-+
 +    &::after {
-+      --mask-size: 1.125rem;
++      --size: 0.9375rem;
 +
 +      position: absolute;
-+      display: inline-block;
-+      width: var(--container-size);
-+      height: var(--container-size);
-+      content: "";
++      display: flex;
++      align-items: center;
++      justify-content: center;
++      width: var(--size);
++      height: var(--size);
++      content: "!" / "";
++      color: white;
 +      border-radius: 50%;
++      outline: solid 1px transparent;
 +      background-color: var(--admin-color-error);
-+      inset-inline-start: 0;
-+      inset-block-start: -1px;
-+      mask-repeat: no-repeat;
-+      mask-position: center center;
-+      mask-image: var(--admin-icon-error);
-+      mask-size: var(--mask-size) var(--mask-size);
++      font-size: 0.625rem;
++      font-weight: bold;
++      inset-inline-end: -2px;
++      inset-block-start: -2px;
 +    }
 +  }
 +
@@ -59,7 +50,7 @@ index dfb3c256d1e..dfaf198cdcb 100644
    &:focus,
    &.is-active,
 diff --git a/core/themes/default_admin/css/components/sidebar.pcss.css b/core/themes/default_admin/css/components/sidebar.pcss.css
-index 2ca4098472c..57e2b9c8b29 100644
+index 2ca4098472cae883d1143890e7278cb15f2ce824..f57f964b45b5e355ed81b397528ee008d22dd3e5 100644
 --- a/core/themes/default_admin/css/components/sidebar.pcss.css
 +++ b/core/themes/default_admin/css/components/sidebar.pcss.css
 @@ -108,6 +108,7 @@ body[data-meta-sidebar="open"] {
@@ -70,38 +61,29 @@ index 2ca4098472c..57e2b9c8b29 100644
    display: block;
    width: 32px;
    height: 32px;
-@@ -128,6 +129,37 @@ body[data-meta-sidebar="open"] {
+@@ -128,6 +129,28 @@ body[data-meta-sidebar="open"] {
      mask-size: var(--admin-icon-size-sidebar-toggle) var(--admin-icon-size-sidebar-toggle);
    }
  
 +  &.has-error {
-+    --container-size: 2rem;
-+
-+    width: 3.5rem;
-+    padding-inline-start: 1.5rem;
-+
-+    &::before {
-+      width: var(--container-size);
-+      height: var(--container-size);
-+      background-color: var(--admin-color-error);
-+    }
-+
 +    &::after {
-+      --mask-size: 1.125rem;
++      --size: 15px;
 +
 +      position: absolute;
-+      display: inline-block;
-+      width: var(--container-size);
-+      height: var(--container-size);
-+      content: "";
++      display: flex;
++      align-items: center;
++      justify-content: center;
++      width: var(--size);
++      height: var(--size);
++      content: "!" / "";
++      color: white;
 +      border-radius: 50%;
++      outline: solid 1px transparent;
 +      background-color: var(--admin-color-error);
-+      inset-inline-start: 0;
-+      inset-block-start: -1px;
-+      mask-repeat: no-repeat;
-+      mask-position: center center;
-+      mask-image: var(--admin-icon-error);
-+      mask-size: var(--mask-size) var(--mask-size);
++      font-size: 10px;
++      font-weight: bold;
++      inset-inline-end: -2px;
++      inset-block-start: -2px;
 +    }
 +  }
 +
@@ -109,10 +91,24 @@ index 2ca4098472c..57e2b9c8b29 100644
    &:focus,
    &.is-active,
 diff --git a/core/themes/default_admin/migration/js/sidebar.js b/core/themes/default_admin/migration/js/sidebar.js
-index 0e71454d840..ba7547ece65 100644
+index 0e71454d840ac3712521542e845f236338891e3b..001fbff39ec03f2fc59dbdcb6cfba7808558456e 100644
 --- a/core/themes/default_admin/migration/js/sidebar.js
 +++ b/core/themes/default_admin/migration/js/sidebar.js
-@@ -98,9 +98,14 @@
+@@ -28,7 +28,12 @@
+ 
+           // Set mobile initial to false.
+           if (window.innerWidth >= breakpoint) {
+-            if (localStorage.getItem(storageDesktop) === 'true') {
++            if (
++              localStorage.getItem(storageDesktop) === 'true' ||
++              document
++                .querySelector('.meta-sidebar__trigger')
++                ?.classList.contains('has-error')
++            ) {
+               this.showSidebar();
+             } else {
+               this.collapseSidebar();
+@@ -98,9 +103,13 @@
      showSidebar: () => {
        const chooseStorage =
          window.innerWidth < breakpoint ? storageMobile : storageDesktop;
@@ -122,13 +118,12 @@ index 0e71454d840..ba7547ece65 100644
 +        const hideLabel = Drupal.t('Hide sidebar panel@error_text', {
 +          '@error_text': sidebarTrigger.classList.contains('has-error')
 +            ? ' (sidebar contains error)'
-+            : ''
-+          });
-+        sidebarTrigger.classList.contains('has-error')
++            : '',
++        });
          sidebarTrigger.querySelector('span').innerHTML = hideLabel;
          sidebarTrigger.setAttribute('title', hideLabel);
          if (sidebarTrigger.nextSibling) {
-@@ -124,9 +129,13 @@
+@@ -124,9 +133,13 @@
      collapseSidebar: () => {
        const chooseStorage =
          window.innerWidth < breakpoint ? storageMobile : storageDesktop;
@@ -138,16 +133,16 @@ index 0e71454d840..ba7547ece65 100644
 +        const showLabel = Drupal.t('Show sidebar panel@error_text', {
 +          '@error_text': sidebarTrigger.classList.contains('has-error')
 +            ? ' (sidebar contains error)'
-+            : ''
-+          });
++            : '',
++        });
          sidebarTrigger.querySelector('span').innerHTML = showLabel;
          sidebarTrigger.setAttribute('title', showLabel);
          if (sidebarTrigger.nextSibling) {
 diff --git a/core/themes/default_admin/src/Hook/FormHooks.php b/core/themes/default_admin/src/Hook/FormHooks.php
-index 51fa35579ae..0be3b32ae09 100644
+index d2c31763df8b39216f46ea2dadda947a797d0a22..0d26ff8a9f55d18bdf24a47dc1c9009d52be3f23 100644
 --- a/core/themes/default_admin/src/Hook/FormHooks.php
 +++ b/core/themes/default_admin/src/Hook/FormHooks.php
-@@ -715,13 +715,35 @@ class FormHooks {
+@@ -712,13 +712,35 @@ class FormHooks {
        ];
      }
  
@@ -187,7 +182,7 @@ index 51fa35579ae..0be3b32ae09 100644
      $form['#attached']['library'][] = 'default_admin/sidebar';
  
 diff --git a/core/themes/default_admin/src/Hook/PreprocessHooks.php b/core/themes/default_admin/src/Hook/PreprocessHooks.php
-index fe8578840da..ea13078845a 100644
+index fe8578840da804260316c2524cb974d586ab602c..ea13078845a5769a705e52d406211cd9b45031e8 100644
 --- a/core/themes/default_admin/src/Hook/PreprocessHooks.php
 +++ b/core/themes/default_admin/src/Hook/PreprocessHooks.php
 @@ -552,6 +552,20 @@ final class PreprocessHooks implements TrustedCallbackInterface {
@@ -213,7 +208,7 @@ index fe8578840da..ea13078845a 100644
     */
 diff --git a/core/themes/default_admin/tests/src/FunctionalJavascript/AdminTest.php b/core/themes/default_admin/tests/src/FunctionalJavascript/AdminTest.php
 new file mode 100644
-index 00000000000..f306b9930f8
+index 0000000000000000000000000000000000000000..f306b9930f8d33124d21c3593683a23da5cf64c0
 --- /dev/null
 +++ b/core/themes/default_admin/tests/src/FunctionalJavascript/AdminTest.php
 @@ -0,0 +1,92 @@

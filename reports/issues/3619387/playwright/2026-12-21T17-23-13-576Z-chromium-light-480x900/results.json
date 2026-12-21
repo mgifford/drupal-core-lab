@@ -1,0 +1,585 @@
+{
+  "variant": "3619387-latest",
+  "issue": "3619387",
+  "when": "2026-12-21T17:23:17.516Z",
+  "environment": {
+    "browser": "chromium",
+    "browserVersion": "159.0.8154.6",
+    "colorScheme": "light",
+    "forcedColors": false,
+    "viewport": {
+      "width": 480,
+      "height": 900
+    },
+    "os": "darwin arm64"
+  },
+  "core": {
+    "url": "https://git.drupalcode.org/project/drupal.git",
+    "commit": null,
+    "ref": "main"
+  },
+  "patches": [
+    "reports/issues/3619387/branches/3619387-sidebar-child-errors.patch"
+  ],
+  "patchState": {
+    "before": {
+      "state": "none",
+      "recorded": null,
+      "current": [],
+      "reasons": [],
+      "outside": []
+    },
+    "after": {
+      "state": "verified",
+      "recorded": {
+        "base": "5387fbc6a99a4023e682da2d261865a3a69d6359",
+        "patches": [
+          {
+            "path": "reports/issues/3619387/branches/3619387-sidebar-child-errors.patch",
+            "sha256": "06f42e4fbea5a51bdd0a2e351f326ab7fc61547897aeb0d97f88fd7bc58e3ab2"
+          }
+        ],
+        "footprint": "ec60e5a1dad24df53e129e9575195d7491b2d929210c0c64ac776755df2ee567"
+      },
+      "current": [
+        {
+          "path": "reports/issues/3619387/branches/3619387-sidebar-child-errors.patch",
+          "sha256": "06f42e4fbea5a51bdd0a2e351f326ab7fc61547897aeb0d97f88fd7bc58e3ab2"
+        }
+      ],
+      "reasons": [],
+      "outside": []
+    }
+  },
+  "identity": {
+    "pin": null,
+    "recipe": {
+      "name": "repro_3619387",
+      "current": "708bccb2df84a3d44207f7b86a2c4d42698e8cf72e74e51e3bb796fb87defee9",
+      "before": "708bccb2df84a3d44207f7b86a2c4d42698e8cf72e74e51e3bb796fb87defee9",
+      "after": "708bccb2df84a3d44207f7b86a2c4d42698e8cf72e74e51e3bb796fb87defee9"
+    },
+    "base": {
+      "before": "5387fbc6a99a4023e682da2d261865a3a69d6359",
+      "after": "5387fbc6a99a4023e682da2d261865a3a69d6359"
+    },
+    "problems": []
+  },
+  "commits": {
+    "before": "5387fbc6a9 2026-12-21",
+    "after": "5387fbc6a9 2026-12-21"
+  },
+  "cssBuild": {
+    "overall": "PASS",
+    "files": [
+      {
+        "source": "core/themes/default_admin/css/components/sidebar.pcss.css",
+        "state": "ok",
+        "origin": "imported"
+      }
+    ]
+  },
+  "observability": {
+    "enabled": false,
+    "run_id": null,
+    "scenario_id": "3619387-latest",
+    "playwright_trace": false
+  },
+  "sides": {
+    "before": {
+      "side": "before",
+      "env": "baseline-3619387-latest",
+      "host": "repro-baseline-3619387-latest.ddev.site",
+      "commit": "5387fbc6a9 2026-12-21",
+      "site": {
+        "php": "8.5.13",
+        "drupal": "12.0-dev",
+        "profile": "standard",
+        "theme": {
+          "default": "default_admin",
+          "admin": "default_admin"
+        },
+        "themes": [
+          "default_admin"
+        ],
+        "themeSettings": {
+          "default_admin": {
+            "enable_dark_mode": "auto",
+            "high_contrast_mode": false,
+            "layout_density": "default"
+          }
+        },
+        "modules": [
+          "announcements_feed",
+          "automated_cron",
+          "big_pipe",
+          "block",
+          "block_content",
+          "breakpoint",
+          "ckeditor5",
+          "config",
+          "contextual",
+          "datetime",
+          "dblog",
+          "dynamic_page_cache",
+          "editor",
+          "field",
+          "field_ui",
+          "file",
+          "filter",
+          "help",
+          "image",
+          "layout_builder",
+          "layout_discovery",
+          "link",
+          "menu_link_content",
+          "menu_ui",
+          "navigation",
+          "node",
+          "options",
+          "page_cache",
+          "path",
+          "path_alias",
+          "sqlite",
+          "standard",
+          "system",
+          "taxonomy",
+          "text",
+          "update",
+          "user",
+          "views",
+          "views_ui"
+        ],
+        "defaultLangcode": "en",
+        "languages": []
+      },
+      "pages": [
+        {
+          "path": "/user/1/edit",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "admin | Drupal core test site"
+        },
+        {
+          "path": "/node/add/article",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "Create Article | Drupal core test site"
+        },
+        {
+          "path": "/node/add/article",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "Create Article | Drupal core test site"
+        },
+        {
+          "path": "/node/add/article",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "Create Article | Drupal core test site"
+        }
+      ],
+      "ajax": [],
+      "speech": {
+        "announce": [],
+        "live": [],
+        "changes": [
+          {
+            "t": 622,
+            "page": "/node/add/article",
+            "action": "click",
+            "on": "a.meta-sidebar__trigger.trigger \"Show sidebar panel\"",
+            "changes": [
+              {
+                "text": "Hide sidebar panel",
+                "where": "span.visually-hidden",
+                "how": "control"
+              },
+              {
+                "text": "Last saved Not saved yet",
+                "where": "div#edit-meta-changed",
+                "how": "disclosed"
+              },
+              {
+                "text": "Author admin",
+                "where": "div#edit-meta-author",
+                "how": "disclosed"
+              },
+              {
+                "text": "Revision log message",
+                "where": "label.form-item__label",
+                "how": "disclosed"
+              },
+              {
+                "text": "Briefly describe the changes you have made.",
+                "where": "div#edit-revision-log-0-value--description",
+                "how": "disclosed"
+              },
+              {
+                "text": "Close sidebar panel",
+                "where": "span.visually-hidden",
+                "how": "disclosed"
+              },
+              {
+                "text": "Published",
+                "where": "label.form-item__label.option",
+                "how": "disclosed"
+              },
+              {
+                "text": "Menu settings",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "Not in menu",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              },
+              {
+                "text": "URL alias",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "No alias",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              },
+              {
+                "text": "Authoring information",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "By admin (1) on 2026-12-21",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              },
+              {
+                "text": "Promotion options",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "Promoted",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              }
+            ]
+          },
+          {
+            "t": 1057,
+            "page": "/node/add/article",
+            "action": "click",
+            "on": "summary.details__summary.details__summary--accordion-item \"URL alias No alias\"",
+            "changes": [
+              {
+                "text": "URL alias",
+                "where": "label.form-item__label",
+                "how": "disclosed"
+              },
+              {
+                "text": "Specify an alternative path by which this data can be accessed. For example, type \"/about\" when writing an about page.",
+                "where": "div#edit-path-0-alias--description",
+                "how": "focus"
+              }
+            ]
+          },
+          {
+            "t": 1134,
+            "page": "/node/add/article",
+            "action": "click",
+            "on": "a.meta-sidebar__trigger.trigger \"Hide sidebar panel\"",
+            "changes": [
+              {
+                "text": "Show sidebar panel",
+                "where": "span.visually-hidden",
+                "how": "control"
+              }
+            ]
+          }
+        ]
+      },
+      "jsErrors": [],
+      "observability": null,
+      "beforeSubmit": {
+        "error": false,
+        "text": "Show sidebar panel",
+        "expanded": "false",
+        "sidebar": "closed"
+      },
+      "errorState": {
+        "error": false,
+        "text": "Show sidebar panel",
+        "expanded": "false",
+        "sidebar": "closed"
+      },
+      "fresh": {
+        "error": false,
+        "text": "Show sidebar panel",
+        "expanded": "false",
+        "sidebar": "closed"
+      },
+      "aria": "- button \"Show sidebar panel\"",
+      "axe": {
+        "total": 0,
+        "rules": {},
+        "violations": [],
+        "url": "/node/add/article"
+      }
+    },
+    "after": {
+      "side": "after",
+      "env": "issue-3619387-latest",
+      "host": "repro-issue-3619387-latest.ddev.site",
+      "commit": "5387fbc6a9 2026-12-21",
+      "site": {
+        "php": "8.5.13",
+        "drupal": "12.0-dev",
+        "profile": "standard",
+        "theme": {
+          "default": "default_admin",
+          "admin": "default_admin"
+        },
+        "themes": [
+          "default_admin"
+        ],
+        "themeSettings": {
+          "default_admin": {
+            "enable_dark_mode": "auto",
+            "high_contrast_mode": false,
+            "layout_density": "default"
+          }
+        },
+        "modules": [
+          "announcements_feed",
+          "automated_cron",
+          "big_pipe",
+          "block",
+          "block_content",
+          "breakpoint",
+          "ckeditor5",
+          "config",
+          "contextual",
+          "datetime",
+          "dblog",
+          "dynamic_page_cache",
+          "editor",
+          "field",
+          "field_ui",
+          "file",
+          "filter",
+          "help",
+          "image",
+          "layout_builder",
+          "layout_discovery",
+          "link",
+          "menu_link_content",
+          "menu_ui",
+          "navigation",
+          "node",
+          "options",
+          "page_cache",
+          "path",
+          "path_alias",
+          "sqlite",
+          "standard",
+          "system",
+          "taxonomy",
+          "text",
+          "update",
+          "user",
+          "views",
+          "views_ui"
+        ],
+        "defaultLangcode": "en",
+        "languages": []
+      },
+      "pages": [
+        {
+          "path": "/user/1/edit",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "admin | Drupal core test site"
+        },
+        {
+          "path": "/node/add/article",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "Create Article | Drupal core test site"
+        },
+        {
+          "path": "/node/add/article",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "Create Article | Drupal core test site"
+        },
+        {
+          "path": "/node/add/article",
+          "theme": "default_admin",
+          "lang": "en",
+          "dir": "ltr",
+          "title": "Create Article | Drupal core test site"
+        }
+      ],
+      "ajax": [],
+      "speech": {
+        "announce": [],
+        "live": [],
+        "changes": [
+          {
+            "t": 385,
+            "page": "/node/add/article",
+            "action": "click",
+            "on": "a.meta-sidebar__trigger.trigger \"Show sidebar panel\"",
+            "changes": [
+              {
+                "text": "Hide sidebar panel",
+                "where": "span.visually-hidden",
+                "how": "control"
+              },
+              {
+                "text": "Last saved Not saved yet",
+                "where": "div#edit-meta-changed",
+                "how": "disclosed"
+              },
+              {
+                "text": "Author",
+                "where": "label.form-item__label",
+                "how": "disclosed"
+              },
+              {
+                "text": "Revision log message",
+                "where": "label.form-item__label",
+                "how": "disclosed"
+              },
+              {
+                "text": "Briefly describe the changes you have made.",
+                "where": "div#edit-revision-log-0-value--description",
+                "how": "disclosed"
+              },
+              {
+                "text": "Close sidebar panel",
+                "where": "span.visually-hidden",
+                "how": "disclosed"
+              },
+              {
+                "text": "Published",
+                "where": "label.form-item__label.option",
+                "how": "disclosed"
+              },
+              {
+                "text": "Menu settings",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "Not in menu",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              },
+              {
+                "text": "URL alias",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "No alias",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              },
+              {
+                "text": "Authoring information",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "By admin (1) on 2026-12-21",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              },
+              {
+                "text": "Promotion options",
+                "where": "summary.details__summary.details__summary--accordion-item",
+                "how": "disclosed"
+              },
+              {
+                "text": "Promoted",
+                "where": "span.details__summary-summary",
+                "how": "disclosed"
+              }
+            ]
+          },
+          {
+            "t": 821,
+            "page": "/node/add/article",
+            "action": "click",
+            "on": "summary.details__summary.details__summary--accordion-item \"URL alias No alias\"",
+            "changes": [
+              {
+                "text": "URL alias",
+                "where": "label.form-item__label",
+                "how": "disclosed"
+              },
+              {
+                "text": "Specify an alternative path by which this data can be accessed. For example, type \"/about\" when writing an about page.",
+                "where": "div#edit-path-0-alias--description",
+                "how": "focus"
+              }
+            ]
+          },
+          {
+            "t": 884,
+            "page": "/node/add/article",
+            "action": "click",
+            "on": "a.meta-sidebar__trigger.trigger \"Hide sidebar panel\"",
+            "changes": [
+              {
+                "text": "Show sidebar panel",
+                "where": "span.visually-hidden",
+                "how": "control"
+              }
+            ]
+          }
+        ]
+      },
+      "jsErrors": [],
+      "observability": null,
+      "beforeSubmit": {
+        "error": false,
+        "text": "Show sidebar panel",
+        "expanded": "false",
+        "sidebar": "closed"
+      },
+      "errorState": {
+        "error": true,
+        "text": "Show sidebar panel (sidebar contains error)",
+        "expanded": "false",
+        "sidebar": "closed"
+      },
+      "fresh": {
+        "error": false,
+        "text": "Show sidebar panel",
+        "expanded": "false",
+        "sidebar": "closed"
+      },
+      "aria": "- button \"Show sidebar panel (sidebar contains error)\"",
+      "axe": {
+        "total": 0,
+        "rules": {},
+        "violations": [],
+        "url": "/node/add/article"
+      }
+    }
+  },
+  "unexpected": 0,
+  "verdict": "reproduced-and-fixed",
+  "schema": 2
+}

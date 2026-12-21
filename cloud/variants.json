@@ -8606,6 +8606,184 @@
       "executionEvidence": null
     },
     {
+      "slug": "3619387-pinned",
+      "issue": "3619387",
+      "label": "#3619387: sidebar error indicator, MR base",
+      "description": "Compare the sidebar toggle when an invalid URL alias is submitted.",
+      "issueMeta": {
+        "status": "Reviewed & tested by the community",
+        "status_code": 14,
+        "priority": "Major",
+        "category": "Bug report",
+        "changed": "2026-12-21",
+        "comments": 52,
+        "title": "Indicate on forms sidebar toggle button that sidebar has child element errors",
+        "since": "2026-12-21",
+        "tags": [
+          "Accessibility",
+          "Usability",
+          "ai-ni",
+          "Needs UX manager review"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "0f86eaf0",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Log in on both sides and open the Article form. Choose Mobile or Tablet so the sidebar starts closed.",
+          "how": "recipe",
+          "lookFor": "Both forms show the Default Admin sidebar toggle."
+        },
+        {
+          "text": "Enter a title. Open the sidebar and URL alias, enter no-slash, then close the sidebar.",
+          "how": "each",
+          "lookFor": "The toggle has no error indicator before submission."
+        },
+        {
+          "text": "Save each form with Mirror off.",
+          "how": "each",
+          "lookFor": "Both forms show the alias validation error. After shows a badge on the sidebar toggle and includes 'sidebar contains error' in its accessible name."
+        },
+        {
+          "text": "Reload the Article form, then repeat with a desktop-width viewport and the sidebar initially closed.",
+          "how": "each",
+          "lookFor": "After, the sidebar opens when the form is returned with a sidebar error. The fresh form must not retain an error badge."
+        }
+      ],
+      "expected": "The toggle identifies errors in the sidebar; on wide screens the sidebar also opens.",
+      "actual": "A closed sidebar can contain an error without its toggle identifying it.",
+      "observe": [
+        {
+          "label": "The toggle shows an exclamation badge when the sidebar contains an error",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "On a wide viewport, the closed sidebar opens after the error",
+          "expectBefore": false,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "Alias validation error is present",
+          "probe": "document.body.innerText.includes('The alias path has to start with a slash')",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Sidebar toggle has an error indicator",
+          "probe": "!!document.querySelector('.meta-sidebar__trigger.has-error')",
+          "expect": true,
+          "kind": "fix"
+        },
+        {
+          "label": "Sidebar toggle text identifies the error",
+          "probe": "!!document.querySelector('.meta-sidebar__trigger')?.textContent.includes('sidebar contains error')",
+          "expect": true,
+          "kind": "fix"
+        }
+      ],
+      "pages": [
+        "/node/add/article"
+      ],
+      "executionEvidence": null
+    },
+    {
+      "slug": "3619387-latest",
+      "issue": "3619387",
+      "label": "#3619387: sidebar error indicator on current core main",
+      "description": "Compare the sidebar toggle when an invalid URL alias is submitted.",
+      "issueMeta": {
+        "status": "Reviewed & tested by the community",
+        "status_code": 14,
+        "priority": "Major",
+        "category": "Bug report",
+        "changed": "2026-12-21",
+        "comments": 52,
+        "title": "Indicate on forms sidebar toggle button that sidebar has child element errors",
+        "since": "2026-12-21",
+        "tags": [
+          "Accessibility",
+          "Usability",
+          "ai-ni",
+          "Needs UX manager review"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "0f86eaf0",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Log in on both sides and open the Article form. Choose Mobile or Tablet so the sidebar starts closed.",
+          "how": "recipe",
+          "lookFor": "Both forms show the Default Admin sidebar toggle."
+        },
+        {
+          "text": "Enter a title. Open the sidebar and URL alias, enter no-slash, then close the sidebar.",
+          "how": "each",
+          "lookFor": "The toggle has no error indicator before submission."
+        },
+        {
+          "text": "Save each form with Mirror off.",
+          "how": "each",
+          "lookFor": "Both forms show the alias validation error. After shows a badge on the sidebar toggle and includes 'sidebar contains error' in its accessible name."
+        },
+        {
+          "text": "Reload the Article form, then repeat with a desktop-width viewport and the sidebar initially closed.",
+          "how": "each",
+          "lookFor": "After, the sidebar opens when the form is returned with a sidebar error. The fresh form must not retain an error badge."
+        }
+      ],
+      "expected": "The toggle identifies errors in the sidebar; on wide screens the sidebar also opens.",
+      "actual": "A closed sidebar can contain an error without its toggle identifying it.",
+      "observe": [
+        {
+          "label": "The toggle shows an exclamation badge when the sidebar contains an error",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "On a wide viewport, the closed sidebar opens after the error",
+          "expectBefore": false,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "Alias validation error is present",
+          "probe": "document.body.innerText.includes('The alias path has to start with a slash')",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Sidebar toggle has an error indicator",
+          "probe": "!!document.querySelector('.meta-sidebar__trigger.has-error')",
+          "expect": true,
+          "kind": "fix"
+        },
+        {
+          "label": "Sidebar toggle text identifies the error",
+          "probe": "!!document.querySelector('.meta-sidebar__trigger')?.textContent.includes('sidebar contains error')",
+          "expect": true,
+          "kind": "fix"
+        }
+      ],
+      "pages": [
+        "/node/add/article"
+      ],
+      "executionEvidence": null
+    },
+    {
       "slug": "3627936-pinned",
       "issue": "3627936",
       "label": "#3627936: Active workspace has a broken styling in dark mode (no merge request: the fix is written in the lab)",

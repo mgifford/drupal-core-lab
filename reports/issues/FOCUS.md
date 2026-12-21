@@ -2,14 +2,14 @@
 
 Built from the local `status.json` snapshots, `BRANCHES.md` and `ARCHIVED.md` by `node scripts/focus-issues.mjs`. No model was called and nothing here posts to drupal.org. The status and MR data can be stale; open the issue before acting.
 
-**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 7 need review, 3 are RTBC, 22 need work.
+**Priority:** Reopened archive → Needs review → RTBC → Needs work → Active/postponed → close-out. 0 reopened, 7 need review, 4 are RTBC, 21 need work.
 
 | Tier | Count |
 |---|---|
 | P0 · Reopened archive | 0 |
 | P0 · Review now | 7 |
-| P1 · Final verification | 3 |
-| P2 · Unblock / refresh | 22 |
+| P1 · Final verification | 4 |
+| P2 · Unblock / refresh | 21 |
 | P3 · Watch | 12 |
 | P4 · Postponed | 3 |
 | P5 · Close out | 9 |
@@ -30,7 +30,7 @@ Needs review: the most useful place to help a reviewer. If the MR moved since th
 | [#3606655](3606655/SUMMARY.md) | Allow user-configurable UI settings - starting with dark mode | Normal | [!16432](https://git.drupalcode.org/project/drupal/-/merge_requests/16432) opened at `170be9e3` | `08a4cb4c` | MR head changed: re-test first | `node scripts/test-mr.mjs 3606655` — MR !16432 is at 170be9e3; the lab tested 08a4cb4c; then review |
 | [#2574721](2574721/SUMMARY.md) | Provide access to action links in the modules page on small screens | Major | [!17049](https://git.drupalcode.org/project/drupal/-/merge_requests/17049) opened at `55e34161` | not recorded | No tested revision recorded | Record the tested revision in `BRANCHES.md`, then review |
 
-## P1 · Final verification — RTBC (3)
+## P1 · Final verification — RTBC (4)
 
 RTBC: one final run on current core main.
 
@@ -38,16 +38,16 @@ RTBC: one final run on current core main.
 |---|---|---|---|---|---|
 | [#3545814](3545814/SUMMARY.md) | Exposed filters with exposed operators are missing accessible names | Normal | [!13201](https://git.drupalcode.org/project/drupal/-/merge_requests/13201) opened at `12d23aff` | `d7e538c3` | `node scripts/test-mr.mjs 3545814` on current core main — MR !13201 is at 12d23aff; the lab tested d7e538c3; if green, confirm with maintainers |
 | [#3619154](3619154/) | Accessibility fixes for Admin theme's node add/edit sidebar toggle control | Normal | [!16911](https://git.drupalcode.org/project/drupal/-/merge_requests/16911) opened at `57049372` | `175e6f17` | `node scripts/test-mr.mjs 3619154` on current core main — MR !16911 is at 57049372; the lab tested 175e6f17; if green, confirm with maintainers |
+| [#3619387](3619387/SUMMARY.md) | Indicate on forms sidebar toggle button that sidebar has child element… | Major | [!17013](https://git.drupalcode.org/project/drupal/-/merge_requests/17013) opened at `0f86eaf0` | `0f86eaf0` | `node scripts/test-mr.mjs 3619387` on current core main; if green, confirm with maintainers |
 | [#3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions… | Normal | [!17622](https://git.drupalcode.org/project/drupal/-/merge_requests/17622) opened at `090a74cd` | `090a74cd` | `node scripts/test-mr.mjs 3630425` on current core main; if green, confirm with maintainers |
 
-## P2 · Unblock / refresh — Needs work (22)
+## P2 · Unblock / refresh — Needs work (21)
 
 Needs work: review the queue and decide whether a patch or test can move it. Queue review means reading the recent comments, tags and MR before deciding; it is not a request to bump the issue.
 
 | Issue | Title | Priority | MR | Lab tested | Flag | Queue tags | Next action |
 |---|---|---|---|---|---|---|---|
 | [#3155130](3155130/SUMMARY.md) | "Edit summary" toggle on text fields has many accessibility issues | Normal | none found | not recorded | No MR found: find a patch | Accessibility | `node scripts/issue-intake.mjs fetch 3155130`; find or refresh a patch/MR |
-| [#3619387](3619387/) | Indicate on forms sidebar toggle button that sidebar has child element… | Major | [!17013](https://git.drupalcode.org/project/drupal/-/merge_requests/17013) opened at `052a9309` | `cb915a48` | MR head changed: refresh and re-test | Accessibility, Needs UX manager review | `node scripts/test-mr.mjs 3619387` — MR !17013 is at 052a9309; the lab tested cb915a48; then review the queue |
 | [#3593502](3593502/SUMMARY.md) | Introduce a new Menu UI to resolve memory issues and improve user experience | Major | [!15975](https://git.drupalcode.org/project/drupal/-/merge_requests/15975) opened at `a1312236` | `6d566c31` | MR head changed: refresh and re-test | Needs usability review, Needs accessibility review, Accessibility | `node scripts/test-mr.mjs 3593502` — MR !15975 is at a1312236; the lab tested 6d566c31; then review the queue |
 | [#2279111](2279111/SUMMARY.md) | Form API 'item' elements should not use the 'for' attribute | Normal | [!16464](https://git.drupalcode.org/project/drupal/-/merge_requests/16464) opened at `3e82f801` | `4d2928e2` | MR head changed: refresh and re-test | Accessibility | `node scripts/test-mr.mjs 2279111` — MR !16464 is at 3e82f801; the lab tested 4d2928e2; then review the queue |
 | [#3603162](3603162/SUMMARY.md) | Consolidate and cleanup media - icons, SVGs and others | Normal | [!16166](https://git.drupalcode.org/project/drupal/-/merge_requests/16166) opened at `e06793e2` | `d4728a2a` | MR head changed: refresh and re-test | — | `node scripts/test-mr.mjs 3603162` — MR !16166 is at e06793e2; the lab tested d4728a2a; then review the queue |
