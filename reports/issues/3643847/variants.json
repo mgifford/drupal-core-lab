@@ -1,0 +1,121 @@
+[
+  {
+    "slug": "3643847-pinned",
+    "issue": "3643847",
+    "label": "#3643847: Field UI contrast consistency, pinned core",
+    "description": "Compare field selection card contrast in both steps and both color schemes.",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "9565581cf3b25fc98ae8f64c29f77a23eb58ceae"
+    },
+    "before": {
+      "env": "baseline-3643847"
+    },
+    "after": {
+      "env": "issue-3643847",
+      "patches": [
+        "reports/issues/3643847/branches/3643847-some-border-colors.patch"
+      ]
+    },
+    "pages": [
+      "/admin/structure/types/manage/article/fields"
+    ],
+    "login": true,
+    "recipe": "repro_3643847",
+    "steps": [
+      {
+        "text": "Log in on both sides and open the Article manage fields page.",
+        "how": "recipe",
+        "lookFor": "Both pages show the option to add a field."
+      },
+      {
+        "text": "Open Add field on each side. Compare the borders and descriptions of the field type cards.",
+        "how": "each",
+        "lookFor": "Record the card border, description and adjacent background colors."
+      },
+      {
+        "text": "Choose Formatted text on each side and compare the subtype cards.",
+        "how": "each",
+        "lookFor": "Record the same colors on the second step."
+      },
+      {
+        "text": "Repeat both steps in light and dark Default Admin modes.",
+        "how": "each",
+        "lookFor": "Measure text contrast and card boundary contrast in each mode."
+      }
+    ],
+    "expected": "Both steps use consistent colors with sufficient text and non-text contrast.",
+    "actual": "The issue reports inconsistent card borders and description colors, with insufficient contrast in some states.",
+    "checks": [
+      {
+        "label": "Field type cards are present",
+        "probe": "document.querySelectorAll('.field-option').length > 0",
+        "expect": true,
+        "kind": "precondition"
+      }
+    ],
+    "observe": [
+      {
+        "label": "The card borders and description text are distinguishable from their backgrounds",
+        "expectBefore": false,
+        "expectAfter": true
+      }
+    ],
+    "coverage": {
+      "note": "The combinations that count as tested for this issue (scripts/coverage.mjs). Edit to fit the question the issue asks.",
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 480
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "webkit",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        }
+      ]
+    }
+  },
+  {
+    "slug": "3643847-latest",
+    "extends": "3643847-pinned",
+    "label": "#3643847: same steps against the LATEST core main",
+    "core": {
+      "ref": "main",
+      "commit": null
+    },
+    "before": {
+      "env": "baseline-3643847-latest"
+    },
+    "after": {
+      "env": "issue-3643847-latest"
+    }
+  }
+]
