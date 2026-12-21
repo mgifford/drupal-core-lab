@@ -124,8 +124,10 @@ test('Playwright MCP + axe-core on the same live page: a named checkpoint keeps 
     const session = JSON.parse(fs.readFileSync(path.join(out, 'session.json'), 'utf8'));
     assert.equal(session.checkpoints.length, 2);
     const record = JSON.parse(fs.readFileSync(path.join(labRoot, session.checkpoints[1].file), 'utf8'));
+    const mcpVersion = JSON.parse(fs.readFileSync(path.join(path.dirname(MCP_CLI), 'package.json'), 'utf8')).version;
     assert.equal(record.provenance.source, 'playwright-mcp');
-    assert.equal(record.provenance.mcp.version, '0.0.84');
+    assert.match(mcpVersion, /^\d+\.\d+\.\d+/);
+    assert.equal(record.provenance.mcp.version, mcpVersion);
     assert.ok(record.interaction.history.some((e) => e.kind === 'pointerdown' && e.trusted), 'the trusted click is in the interaction history');
     assert.ok(record.focus.active.selector, 'the focused element is recorded');
     assert.ok(record.findings.every((f) => f.engine.id && f.ruleId && f.fingerprint), 'each finding keeps its engine, rule and fingerprint');
