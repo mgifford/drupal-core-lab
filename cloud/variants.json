@@ -10423,6 +10423,110 @@
       "executionEvidence": null
     },
     {
+      "slug": "3643847-pinned",
+      "issue": "3643847",
+      "label": "#3643847: Field UI contrast consistency, pinned core",
+      "description": "Compare field selection card contrast in both steps and both color schemes.",
+      "issueMeta": null,
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Log in on both sides and open the Article manage fields page.",
+          "how": "recipe",
+          "lookFor": "Both pages show the option to add a field."
+        },
+        {
+          "text": "Open Add field on each side. Compare the borders and descriptions of the field type cards.",
+          "how": "each",
+          "lookFor": "Record the card border, description and adjacent background colors."
+        },
+        {
+          "text": "Choose Formatted text on each side and compare the subtype cards.",
+          "how": "each",
+          "lookFor": "Record the same colors on the second step."
+        },
+        {
+          "text": "Repeat both steps in light and dark Default Admin modes.",
+          "how": "each",
+          "lookFor": "Measure text contrast and card boundary contrast in each mode."
+        }
+      ],
+      "expected": "Both steps use consistent colors with sufficient text and non-text contrast.",
+      "actual": "The issue reports inconsistent card borders and description colors, with insufficient contrast in some states.",
+      "observe": [
+        {
+          "label": "The card borders and description text are distinguishable from their backgrounds",
+          "expectBefore": false,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "Field type cards are present",
+          "probe": "document.querySelectorAll('.field-option').length > 0",
+          "expect": true,
+          "kind": "precondition"
+        }
+      ],
+      "pages": [
+        "/admin/structure/types/manage/article/fields"
+      ],
+      "executionEvidence": null
+    },
+    {
+      "slug": "3643847-latest",
+      "issue": "3643847",
+      "label": "#3643847: same steps against the LATEST core main",
+      "description": "Compare field selection card contrast in both steps and both color schemes.",
+      "issueMeta": null,
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Log in on both sides and open the Article manage fields page.",
+          "how": "recipe",
+          "lookFor": "Both pages show the option to add a field."
+        },
+        {
+          "text": "Open Add field on each side. Compare the borders and descriptions of the field type cards.",
+          "how": "each",
+          "lookFor": "Record the card border, description and adjacent background colors."
+        },
+        {
+          "text": "Choose Formatted text on each side and compare the subtype cards.",
+          "how": "each",
+          "lookFor": "Record the same colors on the second step."
+        },
+        {
+          "text": "Repeat both steps in light and dark Default Admin modes.",
+          "how": "each",
+          "lookFor": "Measure text contrast and card boundary contrast in each mode."
+        }
+      ],
+      "expected": "Both steps use consistent colors with sufficient text and non-text contrast.",
+      "actual": "The issue reports inconsistent card borders and description colors, with insufficient contrast in some states.",
+      "observe": [
+        {
+          "label": "The card borders and description text are distinguishable from their backgrounds",
+          "expectBefore": false,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "Field type cards are present",
+          "probe": "document.querySelectorAll('.field-option').length > 0",
+          "expect": true,
+          "kind": "precondition"
+        }
+      ],
+      "pages": [
+        "/admin/structure/types/manage/article/fields"
+      ],
+      "executionEvidence": null
+    },
+    {
       "slug": "867830-ribbon-pinned",
       "issue": "867830",
       "label": "#867830: alternative inline-end rail and ribbon",
