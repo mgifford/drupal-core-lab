@@ -13,7 +13,7 @@ Built from the local `status.json` snapshots, `BRANCHES.md` and `ARCHIVED.md` by
 | P3 · Watch | 12 |
 | P4 · Postponed | 3 |
 | P5 · Close out | 9 |
-| P6 · Not checked | 0 |
+| P6 · Not checked | 2 |
 | P7 · Archived | 0 |
 
 ## P0 · Review now — Needs review (7)
@@ -47,12 +47,12 @@ Needs work: review the queue and decide whether a patch or test can move it. Que
 | Issue | Title | Priority | MR | Lab tested | Flag | Queue tags | Next action |
 |---|---|---|---|---|---|---|---|
 | [#3155130](3155130/SUMMARY.md) | "Edit summary" toggle on text fields has many accessibility issues | Normal | none found | not recorded | No MR found: find a patch | Accessibility | `node scripts/issue-intake.mjs fetch 3155130`; find or refresh a patch/MR |
-| [#3619387](3619387/) | Indicate on forms sidebar toggle button that sidebar has child element… | Major | [!17013](https://git.drupalcode.org/project/drupal/-/merge_requests/17013) opened at `052a9309` | `cb915a48` | MR head changed: refresh and re-test | Accessibility, Needs UX manager review | `node scripts/test-mr.mjs 3619387` — MR !17013 is at 052a9309; the lab tested cb915a48; then review the queue |
 | [#3593502](3593502/SUMMARY.md) | Introduce a new Menu UI to resolve memory issues and improve user experience | Major | [!15975](https://git.drupalcode.org/project/drupal/-/merge_requests/15975) opened at `a1312236` | `6d566c31` | MR head changed: refresh and re-test | Needs usability review, Needs accessibility review, Accessibility | `node scripts/test-mr.mjs 3593502` — MR !15975 is at a1312236; the lab tested 6d566c31; then review the queue |
 | [#2279111](2279111/SUMMARY.md) | Form API 'item' elements should not use the 'for' attribute | Normal | [!16464](https://git.drupalcode.org/project/drupal/-/merge_requests/16464) opened at `3e82f801` | `4d2928e2` | MR head changed: refresh and re-test | Accessibility | `node scripts/test-mr.mjs 2279111` — MR !16464 is at 3e82f801; the lab tested 4d2928e2; then review the queue |
 | [#3603162](3603162/SUMMARY.md) | Consolidate and cleanup media - icons, SVGs and others | Normal | [!16166](https://git.drupalcode.org/project/drupal/-/merge_requests/16166) opened at `e06793e2` | `d4728a2a` | MR head changed: refresh and re-test | — | `node scripts/test-mr.mjs 3603162` — MR !16166 is at e06793e2; the lab tested d4728a2a; then review the queue |
 | [#2951317](2951317/SUMMARY.md) | Radios element missing "required" attribute | Normal | [!15536](https://git.drupalcode.org/project/drupal/-/merge_requests/15536) opened at `c76e9244` | `ab7ab046` | MR head changed: refresh and re-test | Accessibility, Needs accessibility review, wcag131, Needs Review Queue Initiative | `node scripts/test-mr.mjs 2951317` — MR !15536 is at c76e9244; the lab tested ab7ab046; then review the queue |
 | [#3618230](3618230/SUMMARY.md) | Adopt the ajax MessageCommand for file uploads | Normal | [!16777](https://git.drupalcode.org/project/drupal/-/merge_requests/16777) opened at `0de0bbb1` | `2d600f40` | MR head changed: refresh and re-test | Accessibility | `node scripts/test-mr.mjs 3618230` — MR !16777 is at 0de0bbb1; the lab tested 2d600f40; then review the queue |
+| [#3619387](3619387/SUMMARY.md) | Indicate on forms sidebar toggle button that sidebar has child element… | Major | [!17013](https://git.drupalcode.org/project/drupal/-/merge_requests/17013) opened at `052a9309` | not recorded | No tested revision: record it | Accessibility, Needs UX manager review | Record the tested revision; review recent comments/tags and the patch |
 | [#3207233](3207233/SUMMARY.md) | Improve the visual indication of the active workspace in the Workspaces… | Major | [!17464](https://git.drupalcode.org/project/drupal/-/merge_requests/17464) opened, draft at `278ea9ee` | not recorded | No tested revision: record it | Needs accessibility review, wcag242, wcag141 | Record the tested revision; review recent comments/tags and the patch |
 | [#3604037](3604037/SUMMARY.md) | Indicate that grouping elements have child element errors for UX and a11y | Major | [!17078](https://git.drupalcode.org/project/drupal/-/merge_requests/17078) opened at `c3c52b00` | not recorded | No tested revision: record it | Accessibility, wcag331 | Record the tested revision; review recent comments/tags and the patch |
 | [#2848307](2848307/SUMMARY.md) | Inline errors not working on form table elements | Normal | [!17981](https://git.drupalcode.org/project/drupal/-/merge_requests/17981) opened at `6b32368a` | not recorded | No tested revision: record it | Accessibility, wcag331 | Record the tested revision; review recent comments/tags and the patch |
@@ -113,6 +113,15 @@ Fixed or closed upstream: confirm, then archive. Confirm the fix is in core main
 | [#3087389](3087389/SUMMARY.md) | When selecting media to add through the media library modal, the # of #… | Closed (duplicate) | Closed (duplicate): confirm, then `node scripts/issue-archive.mjs 3087389` |
 | [#3640810](3640810/) | If "Set default value" gets enabled on the field settings page, the dialog… | Closed (duplicate) | Closed (duplicate): confirm, then `node scripts/issue-archive.mjs 3640810` |
 | [#3273806](3273806/SUMMARY.md) | WCAG color constrast fails on toolbar direction icon | Closed (duplicate) | Closed (duplicate): confirm, then `node scripts/issue-archive.mjs 3273806` |
+
+## P6 · Not checked (2)
+
+No status.json yet.
+
+| Issue | Next action |
+|---|---|
+| [#3594809](3594809/) | Run `node scripts/issue-status.mjs 3594809 --write` |
+| [#3611425](3611425/SUMMARY.md) | Run `node scripts/issue-status.mjs 3611425 --write` |
 
 ## How this is ranked
 

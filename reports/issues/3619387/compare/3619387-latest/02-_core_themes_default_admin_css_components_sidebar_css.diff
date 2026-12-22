@@ -1,0 +1,39 @@
+--- before /core/themes/default_admin/css/components/sidebar.css
++++ after /core/themes/default_admin/css/components/sidebar.css
+@@ -111,6 +111,7 @@
+ 
+ :is(#extra-specificity-hack, [data-drupal-admin-styles]) .meta-sidebar__trigger,
+ .meta-sidebar__trigger {
++  position: relative;
+   display: block;
+   width: 2rem;
+   height: 2rem;
+@@ -131,6 +132,28 @@
+     mask-size: var(--admin-icon-size-sidebar-toggle) var(--admin-icon-size-sidebar-toggle);
+   }
+ 
++  &.has-error {
++    &::after {
++      --size: 0.9375rem;
++
++      position: absolute;
++      display: flex;
++      align-items: center;
++      justify-content: center;
++      width: var(--size);
++      height: var(--size);
++      content: "!" / "";
++      color: white;
++      border-radius: 50%;
++      outline: solid 1px transparent;
++      background-color: var(--admin-color-error);
++      font-size: 0.625rem;
++      font-weight: bold;
++      inset-inline-end: -2px;
++      inset-block-start: -2px;
++    }
++  }
++
+   &:hover,
+   &:focus,
+   &.is-active,

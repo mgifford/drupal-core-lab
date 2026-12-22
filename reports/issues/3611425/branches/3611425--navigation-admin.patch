@@ -1,0 +1,101 @@
+diff --git a/core/modules/navigation/components/toolbar-button/toolbar-button.twig b/core/modules/navigation/components/toolbar-button/toolbar-button.twig
+index 54668b30c4083433518c4b2fd9d71cb63d367fb0..8a66962921335de89d37fe69b7b8b89bbdbe41b8 100644
+--- a/core/modules/navigation/components/toolbar-button/toolbar-button.twig
++++ b/core/modules/navigation/components/toolbar-button/toolbar-button.twig
+@@ -28,14 +28,14 @@ appear after main classes #}
+     {{ icon(icon.pack_id|default('navigation'), icon.icon_id, icon.settings|default({class: 'toolbar-button__icon', size: 20})) }}
+   {% endif %}
+ 
+-  {% if action %}
+-    <span data-toolbar-action class="visually-hidden">{{ action }}</span>
+-  {% endif %}
+   {% block content %}
+     {% if text %}
+       <span class="toolbar-button__label" data-toolbar-text>{{~ text ~}}</span>
+     {% endif %}
+   {% endblock %}
++  {% if action %}
++    <span data-toolbar-action class="visually-hidden">{{ action }}</span>
++  {% endif %}
+ 
+   {% if modifiers is iterable and ('expand--side' in modifiers or 'expand--down' in modifiers) %}
+     {{ icon('navigation', 'chevron', {class: 'toolbar-button__chevron', size: 16}) }}
+diff --git a/core/modules/navigation/templates/navigation-menu.html.twig b/core/modules/navigation/templates/navigation-menu.html.twig
+index a7d8e0093db2163bfbf1716b9029b7b2e6000111..5aef7998c0bee17a960aae9f90643ac8beddce68 100644
+--- a/core/modules/navigation/templates/navigation-menu.html.twig
++++ b/core/modules/navigation/templates/navigation-menu.html.twig
+@@ -135,8 +135,8 @@
+             aria-expanded="false"
+             data-index-text="{{ item.title|first|lower }}"
+           >
+-            <span data-toolbar-action class="toolbar-menu__link-action visually-hidden">{{ 'Extend'|t }}</span>
+             <span class="toolbar-menu__link-title">{{ item.title }}</span>
++            <span data-toolbar-action class="toolbar-menu__link-action visually-hidden">{{ 'Extend'|t }}</span>
+             {{ icon('navigation', 'chevron', {class: 'toolbar-menu__chevron', size: 16}) }}
+           </button>
+           <ul class="toolbar-menu toolbar-menu--level-{{ menu_level + 1 }}" inert>
+diff --git a/core/modules/navigation/tests/src/Kernel/NavigationMenuMarkupTest.php b/core/modules/navigation/tests/src/Kernel/NavigationMenuMarkupTest.php
+index 75bf67edae7f39a30583d07231d6ec084e71f66f..8c5217578c6e9784fc730ddfcbe4010e51d723fc 100644
+--- a/core/modules/navigation/tests/src/Kernel/NavigationMenuMarkupTest.php
++++ b/core/modules/navigation/tests/src/Kernel/NavigationMenuMarkupTest.php
+@@ -4,6 +4,7 @@ declare(strict_types=1);
+ 
+ namespace Drupal\Tests\navigation\Kernel;
+ 
++use Dom\HTMLDocument;
+ use Drupal\Core\Render\MetadataBubblingUrlGenerator;
+ use Drupal\Core\Routing\UrlGenerator;
+ use Drupal\KernelTests\KernelTestBase;
+@@ -156,4 +157,52 @@ class NavigationMenuMarkupTest extends KernelTestBase {
+     }
+   }
+ 
++  /**
++   * Tests that expandable buttons put the visible title before the action.
++   */
++  public function testExpandableButtonLabelInName(): void {
++    // A third level link only renders as a button when it has children.
++    $links = [
++      [
++        'id' => 'test.example4',
++        'route_name' => 'example3',
++        'title' => 'Third level link',
++        'parent' => 'test.example3',
++        'weight' => 3,
++      ],
++      [
++        'id' => 'test.example5',
++        'route_name' => 'example3',
++        'title' => 'Fourth level link',
++        'parent' => 'test.example4',
++        'weight' => 4,
++      ],
++    ];
++    foreach ($links as $definition) {
++      $instance = MenuLinkMock::createMock($definition);
++      $this->menuLinkManager->addDefinition($instance->getPluginId(), $instance->getPluginDefinition());
++    }
++
++    $block = $this->blockManager->createInstance('navigation_menu:' . $this->menu->id(), [
++      'region' => 'content',
++      'id' => 'machine_name',
++      'level' => 1,
++      'depth' => NavigationMenuBlock::NAVIGATION_MAX_DEPTH,
++    ]);
++
++    $block_build = $block->build();
++    $render = \Drupal::service('renderer')->renderRoot($block_build);
++    $dom = HTMLDocument::createFromString((string) $render);
++
++    $buttons = [
++      'Another title' => '.toolbar-block__list-item > button',
++      'Third level link' => '.toolbar-menu__item--level-2 > button',
++    ];
++    foreach ($buttons as $title => $selector) {
++      $button = $dom->querySelector($selector);
++      $this->assertNotNull($button, $selector);
++      $this->assertSame($title . ' Extend', trim(preg_replace('/\s+/', ' ', $button->textContent)), $selector);
++    }
++  }
++
+ }

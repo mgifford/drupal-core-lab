@@ -37,7 +37,7 @@ Something changed upstream, or a reviewable change is ready; act on these first.
 | [3618230](3618230/SUMMARY.md) | Adopt the ajax MessageCommand for file uploads | Needs work, updated 2026-11-25 | !16777 opened at `0de0bbb1` | `2d600f40` ([how](3618230/REPRODUCE.md)) | Re-test: MR !16777 is at 0de0bbb1; the lab tested 2d600f40 |
 | [3619127](3619127/SUMMARY.md) | Forms sidebar doesn't open with error links from Inline Form Errors module | Needs review, updated 2026-11-28 | !16895 opened at `cdff6661` | `cdff6661` ([how](3619127/REPRODUCE.md)) | Needs review: the lab has tested the current MR head; review the evidence |
 | [3619154](3619154/) | Accessibility fixes for Admin theme's node add/edit sidebar toggle control | Reviewed & tested by the community, updated 2026-12-02 | !16911 opened at `57049372` | `175e6f17` ([how](3619154/REPRODUCE.md)) | Re-test: MR !16911 is at 57049372; the lab tested 175e6f17 |
-| [3619387](3619387/) | Indicate on forms sidebar toggle button that sidebar has child element errors | Needs work, updated 2026-12-04 | !17013 opened at `052a9309` | `cb915a48` ([how](3619387/REPRODUCE.md)) | Re-test: MR !17013 is at 052a9309; the lab tested cb915a48 |
+| [3619387](3619387/SUMMARY.md) | Indicate on forms sidebar toggle button that sidebar has child element errors | Needs work, updated 2026-12-04 | !17013 opened at `052a9309` | no MR commit recorded ([how](3619387/REPRODUCE.md)) | Test MR !17013 (at 052a9309): BRANCHES.md records no MR commit the lab tested |
 | [3627936](3627936/) | Active workspace has a broken styling in dark mode | Closed (fixed), updated 2026-11-17 | !17471 closed at `b0bf91b9` | no MR commit recorded ([how](3627936/REPRODUCE.md)) | Closed (fixed) upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3627936) |
 | [3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions (Remove)… | Reviewed & tested by the community, updated 2026-11-27 | !17622 opened at `090a74cd` | `090a74cd` ([how](3630425/REPRODUCE.md)) | RTBC: one final run on current core main |
 | [3636143](3636143/SUMMARY.md) | [regression] The toggle button border in the navigation sidebar has a too low… | Fixed, updated 2026-12-04 | !17738 opened at `fca71885` | `8779866c` ([how](3636143/REPRODUCE.md)) | Fixed upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3636143) |
@@ -78,11 +78,14 @@ Nothing for the lab to do until the issue moves.
 | [3642299](3642299/SUMMARY.md) | Improve the robustness and accessibility of radio groups in dynamic forms | Active, updated 2026-11-28 | none found | no MR commit recorded ([how](3642299/REPRODUCE.md)) | Active; no MR found |
 | [867830](867830/SUMMARY.md) | "Unpublished" style of rendered entities is not accessible (and looks bad) | Active, updated 2026-11-24 | none found | `0fcbb553` ([how](867830/REPRODUCE.md)) | Active; no MR found |
 
-## Not checked yet (0)
+## Not checked yet (2)
 
 No `status.json` yet: the next weekly check fills these in, or `node scripts/issue-status.mjs <nid> --write` for one.
 
-None.
+| Issue | What | Lab tested |
+|---|---|---|
+| [3594809](3594809/) | (see folder) | no BRANCHES.md |
+| [3611425](3611425/SUMMARY.md) | Navigation accessible name order | `5ca009c7` ([how](3611425/REPRODUCE.md)) |
 
 ## Archived (0)
 
