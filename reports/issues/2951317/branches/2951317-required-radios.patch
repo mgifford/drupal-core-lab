@@ -2,7 +2,7 @@ diff --git a/core/lib/Drupal/Core/Form/FormPreprocess.php b/core/lib/Drupal/Core
 index 3908989cd6..b93c90ce67 100644
 --- a/core/lib/Drupal/Core/Form/FormPreprocess.php
 +++ b/core/lib/Drupal/Core/Form/FormPreprocess.php
-@@ -301,7 +301,11 @@ public function preprocessFieldset(array &$variables): void {
+@@ -301,7 +301,11 @@ class FormPreprocess {
      $variables['suffix'] = $element['#field_suffix'] ?? NULL;
      $variables['title_display'] = $element['#title_display'] ?? NULL;
      $variables['children'] = $element['#children'];
@@ -49,7 +49,7 @@ index bf395f8289..27260a434b 100644
    /**
     * {@inheritdoc}
     */
-@@ -50,6 +73,7 @@ public function getInfo() {
+@@ -50,6 +73,7 @@ class Radios extends FormElementBase {
        '#theme_wrappers' => ['radios'],
        '#pre_render' => [
          [static::class, 'preRenderCompositeFormElement'],
@@ -57,7 +57,7 @@ index bf395f8289..27260a434b 100644
        ],
      ];
    }
-@@ -94,11 +118,30 @@ public static function processRadios(&$element, FormStateInterface $form_state,
+@@ -94,11 +118,30 @@ class Radios extends FormElementBase {
            '#error_no_message' => TRUE,
            '#weight' => $weight,
          ];
@@ -89,10 +89,10 @@ index bf395f8289..27260a434b 100644
     * {@inheritdoc}
     */
 diff --git a/core/misc/states.js b/core/misc/states.js
-index 113c9083df..f25d24ebbc 100644
+index 113c9083df..741b6dcc46 100644
 --- a/core/misc/states.js
 +++ b/core/misc/states.js
-@@ -714,8 +714,69 @@
+@@ -714,8 +714,73 @@
      }
    });
  
@@ -101,7 +101,11 @@ index 113c9083df..f25d24ebbc 100644
 +
    $document.on('state:required', (e) => {
      if (e.trigger) {
-+      const $radios = $(e.target).find('input[type="radio"]');
++      // Only a radios element handles its own required state. A container with
++      // a required state must not change the radio groups inside it.
++      const $radios = $(e.target).is('[role="radiogroup"]')
++        ? $(e.target).find('input[type="radio"]')
++        : $();
 +
 +      if ($radios.length) {
 +        const $wrapper = $(e.target).closest('.js-form-item, .js-form-wrapper');
@@ -162,7 +166,7 @@ index 113c9083df..f25d24ebbc 100644
        if (e.value) {
          const label = `label${e.target.id ? `[for=${e.target.id}]` : ''}`;
          const $label = $(e.target)
-@@ -723,14 +784,14 @@
+@@ -723,7 +788,7 @@
            .closest('.js-form-item, .js-form-wrapper')
            .find(label);
          // Avoids duplicate required markers on initialization.
@@ -171,14 +175,6 @@ index 113c9083df..f25d24ebbc 100644
            $label.addClass('js-form-required form-required');
          }
        } else {
-         $(e.target)
-           .removeAttr('required')
-           .closest('.js-form-item, .js-form-wrapper')
--          .find('label.js-form-required')
-+          .find('label.js-form-required, legend .js-form-required')
-           .removeClass('js-form-required form-required');
-       }
-     }
 diff --git a/core/modules/system/tests/modules/form_test/form_test.routing.yml b/core/modules/system/tests/modules/form_test/form_test.routing.yml
 index 9daceb0e8b..12d96494d5 100644
 --- a/core/modules/system/tests/modules/form_test/form_test.routing.yml
@@ -277,10 +273,10 @@ index 0000000000..7a6937e03c
 +
 +}
 diff --git a/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php b/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php
-index b6b54647ef..b9efc77769 100644
+index b6b54647ef..64d03ec553 100644
 --- a/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php
 +++ b/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php
-@@ -162,6 +162,20 @@ public function buildForm(array $form, FormStateInterface $form_state) {
+@@ -162,6 +162,54 @@ class JavascriptStatesForm extends FormBase {
          ],
        ],
      ];
@@ -298,6 +294,40 @@ index b6b54647ef..b9efc77769 100644
 +        ],
 +      ],
 +    ];
++    $form['radios_independent_required'] = [
++      '#type' => 'radios',
++      '#title' => 'Radios independent required',
++      '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++      '#required' => TRUE,
++    ];
++    $form['radios_independent_optional'] = [
++      '#type' => 'radios',
++      '#title' => 'Radios independent optional',
++      '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++      '#default_value' => 'value2',
++    ];
++    $form['fieldset_required_when_checkbox_trigger_checked'] = [
++      '#type' => 'fieldset',
++      '#title' => 'Fieldset required when checkbox trigger checked',
++      '#states' => [
++        'required' => [
++          ':input[name="checkbox_trigger"]' => ['checked' => TRUE],
++        ],
++      ],
++      'radios_in_fieldset_required' => [
++        '#type' => 'radios',
++        '#title' => 'Radios in fieldset required',
++        '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++        '#required' => TRUE,
++        '#default_value' => 'value1',
++      ],
++      'radios_in_fieldset_optional' => [
++        '#type' => 'radios',
++        '#title' => 'Radios in fieldset optional',
++        '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++        '#default_value' => 'value2',
++      ],
++    ];
      $form['textfield_readonly_when_checkbox_trigger_checked'] = [
        '#type' => 'textfield',
        '#title' => 'Textfield readonly when checkbox trigger checked',
@@ -305,7 +335,7 @@ diff --git a/core/modules/system/tests/src/Functional/Form/ElementTest.php b/cor
 index cf028070b6..718dc683fd 100644
 --- a/core/modules/system/tests/src/Functional/Form/ElementTest.php
 +++ b/core/modules/system/tests/src/Functional/Form/ElementTest.php
-@@ -129,6 +129,18 @@ protected function testRadiosChecked(): void {
+@@ -129,6 +129,18 @@ class ElementTest extends BrowserTestBase {
      $this->assertSession()->fieldValueEquals("radios-key-FALSE", '0');
    }
  
@@ -328,7 +358,7 @@ diff --git a/core/modules/system/tests/src/Functional/Form/FormTest.php b/core/m
 index 08901316a4..b05d1a8eda 100644
 --- a/core/modules/system/tests/src/Functional/Form/FormTest.php
 +++ b/core/modules/system/tests/src/Functional/Form/FormTest.php
-@@ -106,6 +106,7 @@ public function testRequiredFields(): void {
+@@ -106,6 +106,7 @@ class FormTest extends BrowserTestBase {
          $this->randomMachineName(),
          $this->randomMachineName(),
        ],
@@ -337,10 +367,10 @@ index 08901316a4..b05d1a8eda 100644
      $elements['radios']['empty_values'] = $empty_arrays;
  
 diff --git a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
-index 4a461fc41e..615de6c7da 100644
+index 4a461fc41e..58727f7199 100644
 --- a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
 +++ b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
-@@ -92,6 +92,18 @@ protected function doCheckboxTriggerTests(): void {
+@@ -92,6 +92,18 @@ class JavascriptStatesTest extends WebDriverTestBase {
      $this->assertNotEmpty($textfield_invisible_element);
      $textfield_required_element = $page->findField('textfield_required_when_checkbox_trigger_checked');
      $this->assertNotEmpty($textfield_required_element);
@@ -359,7 +389,7 @@ index 4a461fc41e..615de6c7da 100644
      $textfield_readonly_element = $page->findField('textfield_readonly_when_checkbox_trigger_checked');
      $this->assertNotEmpty($textfield_readonly_element);
      $textarea_readonly_element = $page->findField('textarea_readonly_when_checkbox_trigger_checked');
-@@ -173,6 +185,10 @@ protected function doCheckboxTriggerTests(): void {
+@@ -173,6 +185,10 @@ class JavascriptStatesTest extends WebDriverTestBase {
      $this->assertFalse($textfield_in_details->isVisible());
      $this->assertFalse($textfield_required_element->hasAttribute('required'));
      $this->assertFalse($textfield_required_element->hasAttribute('aria-required'));
@@ -370,7 +400,7 @@ index 4a461fc41e..615de6c7da 100644
      $this->assertFalse($textfield_readonly_element->hasAttribute('readonly'));
      $this->assertFalse($textarea_readonly_element->hasAttribute('readonly'));
      $this->assertFalse($checkbox_checked_element->isChecked());
-@@ -209,6 +225,10 @@ protected function doCheckboxTriggerTests(): void {
+@@ -209,6 +225,10 @@ class JavascriptStatesTest extends WebDriverTestBase {
      $this->assertFalse($textfield_invisible_element->isVisible());
      $this->assertEquals('required', $textfield_required_element->getAttribute('required'));
      $this->assertFalse($textfield_required_element->hasAttribute('aria-required'));
@@ -381,7 +411,7 @@ index 4a461fc41e..615de6c7da 100644
      $this->assertTrue($textfield_readonly_element->hasAttribute('readonly'));
      $this->assertTrue($textarea_readonly_element->hasAttribute('readonly'));
      $this->assertTrue($details->hasAttribute('open'));
-@@ -254,6 +274,10 @@ protected function doCheckboxTriggerTests(): void {
+@@ -254,6 +274,10 @@ class JavascriptStatesTest extends WebDriverTestBase {
      $this->assertFalse($details->hasAttribute('open'));
      $this->assertFalse($textfield_in_details->isVisible());
      $this->assertFalse($textfield_required_element->hasAttribute('required'));
@@ -392,7 +422,7 @@ index 4a461fc41e..615de6c7da 100644
      $this->assertFalse($textfield_readonly_element->hasAttribute('readonly'));
      $this->assertFalse($textarea_readonly_element->hasAttribute('readonly'));
      $this->assertFalse($checkbox_checked_element->isChecked());
-@@ -283,6 +307,50 @@ protected function doCheckboxTriggerTests(): void {
+@@ -283,6 +307,97 @@ class JavascriptStatesTest extends WebDriverTestBase {
      $this->assertTrue($link->isVisible());
      // Check enter password is visible.
      $this->assertSession()->pageTextContains('Enter password');
@@ -440,6 +470,53 @@ index 4a461fc41e..615de6c7da 100644
 +      $trigger->uncheck();
 +      $this->assertSame($message, $session->evaluateScript("$option.validationMessage"));
 +    }
++  }
++
++  /**
++   * Tests that a required state only changes the radios element it targets.
++   */
++  public function testRequiredStateLeavesOtherRadiosAlone(): void {
++    $this->drupalGet('form-test/javascript-states-form');
++    $session = $this->getSession();
++    $trigger = $session->getPage()->findField('checkbox_trigger');
++    $snapshot = <<<'JS'
++      (function () {
++        const names = [
++          'radios_independent_required',
++          'radios_independent_optional',
++          'radios_in_fieldset_required',
++          'radios_in_fieldset_optional',
++        ];
++        return names.map((name) => {
++          const inputs = [...document.querySelectorAll(`input[name="${name}"]`)];
++          return {
++            name,
++            required: inputs.filter((input) => input.required).length,
++            checked: inputs.filter((input) => input.checked).map((input) => input.value),
++            markers: inputs[0].closest('fieldset').querySelectorAll('legend .js-form-required').length,
++          };
++        });
++      })()
++      JS;
++
++    // Independent groups, and groups inside a container that has its own
++    // required state, keep their own required attributes, selections and
++    // legend markers.
++    $initial = $session->evaluateScript($snapshot);
++    $this->assertSame(2, $initial[0]['required']);
++    $this->assertSame(1, $initial[0]['markers']);
++    $this->assertSame(0, $initial[1]['required']);
++    $this->assertSame(['value2'], $initial[1]['checked']);
++    $this->assertSame(2, $initial[2]['required']);
++    $this->assertSame(['value1'], $initial[2]['checked']);
++    $this->assertSame(1, $initial[2]['markers']);
++    $this->assertSame(0, $initial[3]['required']);
++    $this->assertSame(['value2'], $initial[3]['checked']);
++
++    $trigger->check();
++    $this->assertSame($initial, $session->evaluateScript($snapshot));
++    $trigger->uncheck();
++    $this->assertSame($initial, $session->evaluateScript($snapshot));
    }
  
    /**

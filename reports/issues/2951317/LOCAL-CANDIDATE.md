@@ -2,9 +2,9 @@
 
 Mike Gifford, 2026-12-22. Local draft only. No upstream action.
 
-Core branch `2951317-required-radios-preserve-validity` at `7b51cdbf34f8a0ab9b34986e55f4c21990e2aff4` merges [!15536](https://git.drupalcode.org/project/drupal/-/merge_requests/15536) at `c76e92449272afc950f8973ed14ccf02ff4a10be` into main `2fd326b217889363b257323ad0d3f56445f78bab`. Both sides use the same v3 fixture and recipe. Only After adds the full 10-file core diff. SHA-256 is `c6da6ac56a2b26b22f577e4de2fa5cd6b452a6b856845c0adc09db1f6410f490`.
+Revised 2026-12-22. The follow-up on [!15536](https://git.drupalcode.org/project/drupal/-/merge_requests/15536) (tip `c76e92449272afc950f8973ed14ccf02ff4a10be`) is `branches/2951317-interdiff-mr-c76e9244-to-candidate.patch`: 3 files, applies to the MR tip. The full candidate against main `2fd326b217889363b257323ad0d3f56445f78bab` is `branches/2951317-required-radios.patch` (SHA-256 `79c6b167cf83370648e9eb80c9f7327cf822e7a9889fb08d658cf7ad1c8f15f2`). Both sides use the same v3 fixture and recipe; only After adds the candidate.
 
-The change puts required on the radio inputs and preserves the hidden None selection. The follow-up tracks errors set by states so it can leave existing errors alone, even when their wording matches. It adds JavascriptStatesTest::testRequiredRadiosCustomValidity. A later script replacing an active states error with identical text is indistinguishable. The unsupported wrapper cases from [the investigation](REGRESSION-INVESTIGATION.md) remain open under #3642299.
+The change: the required handler acts only on an element with `role="radiogroup"`, so a required state on a container no longer changes radios inside it. The legend marker removal for other targets is back to `label.js-form-required`. A custom validity message set by another script is neither replaced nor cleared. Tests added: `testRequiredRadiosCustomValidity` and `testRequiredStateLeavesOtherRadiosAlone`. Results, hashes and limits are in [EVIDENCE.md](EVIDENCE.md), section "Candidate follow-up on MR !15536 (2026-12-22)". The unsupported wrapper cases from [the investigation](REGRESSION-INVESTIGATION.md) stay under #3642299. The draft comment is [ISSUE-COMMENT-DRAFT.md](ISSUE-COMMENT-DRAFT.md); nothing is posted or pushed to drupal.org.
 
 ## Run one comparison at a time from this Lab checkout
 
@@ -23,6 +23,6 @@ In section G verify the external error survives selecting None, enabling require
 
 ## Evidence and limits
 
-Both Lab patch stacks applied on each variant. PHP syntax, JavaScript syntax and core diff whitespace passed. A separate Chrome fixture fired state:required on the merged MR code and the candidate. Both blocked empty submission, focused the visible choice and allowed valid submission. Only the candidate preserved both pre-existing messages. Axe found zero violations on that small fixture. This does not verify Drupal rendering or assistive technology. DDEV setup stopped at the host swap limit. Full Lab replay, PHPUnit and cross-browser checks remain outstanding. Earlier Lab results apply to their original revisions.
+Full patch and interdiff validated; the MR patch plus the interdiff equals the full patch. JavascriptStatesTest (3 tests), ElementTest and FormTest pass on After; the new container test fails on the MR tip. The native replay passes in Chromium. Not verified: the Umami performance test (skips on SQLite; its ScriptBytes range needs a CI number), Firefox, WebKit, forced colours, a person-led keyboard pass and screen readers.
 
 AI-assisted with OpenAI Codex. Existing Drupal MR history retained. No external code copied. Sources include the issue, MR and Lab investigation. No known copyright concern.
