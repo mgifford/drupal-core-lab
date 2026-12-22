@@ -414,5 +414,242 @@
     ],
     "expected": "The guard changes only the foreign custom-validity case; all other regression checks keep their MR-only outcome.",
     "actual": "See reports/issues/2951317/REGRESSION-INVESTIGATION.md and the run's results.json."
+  },
+  {
+    "slug": "2951317-candidate-regression",
+    "issue": "2951317",
+    "label": "#2951317: Required radios candidate, regression",
+    "description": "Compare Drupal main with the proposed required radios fix including custom error preservation.",
+    "status": "Local candidate",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "2fd326b217889363b257323ad0d3f56445f78bab"
+    },
+    "before": {
+      "env": "before-2951317-regression-dec",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch"
+      ]
+    },
+    "after": {
+      "env": "after-2951317-regression-dec",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+        "reports/issues/2951317/branches/2951317-required-radios.patch"
+      ]
+    },
+    "pages": [
+      "/admin/config/development/lab-radios-2951317",
+      "/admin/config/development/lab-radios-2951317/regression"
+    ],
+    "login": true,
+    "recipe": "repro_2951317",
+    "testExtensions": true,
+    "steps": [
+      {
+        "text": "Open the extended regression fixture on both sides. Confirm all scenario sections A-I render and the original route still renders.",
+        "how": "recipe",
+        "lookFor": "Distinct field names and triggers; no JavaScript errors."
+      },
+      {
+        "text": "A: inspect the independent static required/default/optional groups and the required/optional textfields. Toggle the unrelated checkbox.",
+        "how": "each",
+        "lookFor": "Required attributes and markers stay on the intended elements only."
+      },
+      {
+        "text": "B: toggle each group's own trigger separately, then both together.",
+        "how": "each",
+        "lookFor": "One group becoming required must not change the other."
+      },
+      {
+        "text": "C: toggle the checkbox that applies a required state to the enclosing fieldset. Repeat off/on/off.",
+        "how": "each",
+        "lookFor": "Record whether the explicitly required first group loses its required attribute and marker, and whether the optional second group gains them. Classify supportedness separately."
+      },
+      {
+        "text": "D: repeat representative cases with a container, details and a nested fieldset.",
+        "how": "each",
+        "lookFor": "Same isolation question as C; note unsupported wrappers."
+      },
+      {
+        "text": "E: exercise neither/one/both _none selections and the shared wrapper trigger, then the generic _none group.",
+        "how": "each",
+        "lookFor": "Validity and validity messages must not come from another group."
+      },
+      {
+        "text": "F: toggle the marker fieldset. Inspect enclosing and nested legends, option labels and textfield labels.",
+        "how": "each",
+        "lookFor": "Removing a state must not strip required markers from unrelated descendants."
+      },
+      {
+        "text": "G: with the independent custom validity message present, enable required with None selected, choose a real option, disable required, repeat.",
+        "how": "each",
+        "lookFor": "Whether the foreign message is overwritten or lost."
+      },
+      {
+        "text": "H: inspect disabled first/selected/mixed options and dynamically disable the group while required.",
+        "how": "each",
+        "lookFor": "Which option owns custom validity, which element can receive focus, willValidate."
+      },
+      {
+        "text": "I: replace the AJAX group, toggle its required state, select, replace again, repeat.",
+        "how": "each",
+        "lookFor": "Current inputs have handlers; no duplicate listeners or stale references."
+      }
+    ],
+    "expected": "Required groups expose required inputs and preserve selections and independent validation errors. Optional groups stay optional.",
+    "actual": "Pending replay on this revision.",
+    "checks": [
+      {
+        "label": "Extended fixture present",
+        "kind": "precondition",
+        "probe": "['a_required','b_group_one','b_group_two','c_first','c_second','d_con_first','d_det_first','d_nest_first','e_group_one','e_group_two','e_generic_none','g_group','h_disabled_first','i_group'].every(n => document.querySelectorAll('input[type=radio][name='+n+']').length >= 2)",
+        "expect": true
+      }
+    ],
+    "coverage": {
+      "active": true,
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "webkit",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 480
+        }
+      ]
+    }
+  },
+  {
+    "slug": "2951317-candidate-native-validation",
+    "issue": "2951317",
+    "label": "#2951317: Required radios candidate, native-validation",
+    "description": "Compare Drupal main with the proposed required radios fix including custom error preservation.",
+    "status": "Local candidate",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "2fd326b217889363b257323ad0d3f56445f78bab"
+    },
+    "before": {
+      "env": "before-2951317-native-dec",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch"
+      ]
+    },
+    "after": {
+      "env": "after-2951317-native-dec",
+      "patches": [
+        "reports/issues/2951317/branches/2951317-shared-fixture-v3.patch",
+        "reports/issues/2951317/branches/2951317-required-radios.patch"
+      ]
+    },
+    "pages": [
+      "/admin/config/development/lab-radios-2951317/native"
+    ],
+    "login": true,
+    "recipe": "repro_2951317_native",
+    "steps": [
+      {
+        "text": "Open the native-validation form on both sides. The recipe installs the same test-only fixture and turns on enable_html5_validation.",
+        "how": "recipe",
+        "lookFor": "Required color, Required color with default, Optional color, and Dynamic color. The form has no novalidate attribute."
+      },
+      {
+        "text": "Select None, then toggle Require a dynamic color on. Fill Required color and activate Save.",
+        "how": "each",
+        "lookFor": "After: the browser blocks Save, focus moves to the invalid Dynamic color group, and no POST is sent. Before: record what happens; the group is not required."
+      },
+      {
+        "text": "Choose a real color in Dynamic color and activate Save again.",
+        "how": "each",
+        "lookFor": "The error clears and Save succeeds (Test form accepted)."
+      },
+      {
+        "text": "Check visible focus and the browser's error message with the keyboard only.",
+        "how": "each",
+        "lookFor": "Focus indicator is visible and the message names the group."
+      }
+    ],
+    "expected": "Required groups expose required inputs and preserve selections and independent validation errors. Optional groups stay optional.",
+    "actual": "Pending replay on this revision.",
+    "checks": [
+      {
+        "label": "Shared fixture has all four groups",
+        "kind": "precondition",
+        "probe": "['static_required','static_default','optional','dynamic'].every(n => document.querySelectorAll('input[type=radio][name='+n+']').length >= 2)",
+        "expect": true
+      },
+      {
+        "label": "Static required inputs carry required",
+        "kind": "fix",
+        "probe": "[...document.querySelectorAll('input[name=static_required]')].length === 2 && [...document.querySelectorAll('input[name=static_required]')].every(e => e.required)",
+        "expect": true
+      },
+      {
+        "label": "No required attribute on static radios fieldset",
+        "kind": "fix",
+        "probe": "!!document.querySelector('input[name=static_required]') && !document.querySelector('input[name=static_required]').closest('fieldset').hasAttribute('required')",
+        "expect": true
+      },
+      {
+        "label": "Optional radios remain optional",
+        "kind": "regression",
+        "probe": "document.querySelectorAll('input[name=optional][required]').length",
+        "expect": 0
+      },
+      {
+        "label": "Default selection remains Blue",
+        "kind": "regression",
+        "probe": "document.querySelector('input[name=static_default]:checked')?.value",
+        "expect": "blue"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Only the legend has a required marker, not each option label",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "When native HTML5 validation is enabled, Save blocks hidden None until a real color is chosen; otherwise record not applicable",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Toggling required off restores the existing None selection",
+        "expectBefore": true,
+        "expectAfter": true
+      }
+    ],
+    "testExtensions": true
   }
 ]
