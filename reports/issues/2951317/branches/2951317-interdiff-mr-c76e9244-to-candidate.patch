@@ -1,0 +1,68 @@
+diff --git a/core/misc/states.js b/core/misc/states.js
+index 42cf7df612..f25d24ebbc 100644
+--- a/core/misc/states.js
++++ b/core/misc/states.js
+@@ -714,6 +714,9 @@
+     }
+   });
+ 
++  // Track errors set by states across repeated required state changes.
++  const radioErrors = new WeakMap();
++
+   $document.on('state:required', (e) => {
+     if (e.trigger) {
+       const $radios = $(e.target).find('input[type="radio"]');
+@@ -754,9 +757,15 @@
+             // A hidden, checked _none still satisfies native radio validation.
+             // Make a visible option invalid without changing the selection.
+             if (option.required && $emptyRadio[0].checked) {
+-              option.setCustomValidity(message);
+-            } else if (option.validationMessage === message) {
+-              option.setCustomValidity('');
++              if (!option.validity.customError) {
++                option.setCustomValidity(message);
++                radioErrors.set(option, message);
++              }
++            } else {
++              if (radioErrors.get(option) === option.validationMessage) {
++                option.setCustomValidity('');
++              }
++              radioErrors.delete(option);
+             }
+           };
+           $(once('states-required-radios-validity', $radios)).on(
+diff --git a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
+index 2ea3a0dd27..615de6c7da 100644
+--- a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
++++ b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
+@@ -329,6 +329,30 @@ class JavascriptStatesTest extends WebDriverTestBase {
+     $this->assertTrue($this->getSession()->evaluateScript($radio_validity));
+   }
+ 
++  /**
++   * Tests that required states preserve custom errors set by other scripts.
++   */
++  public function testRequiredRadiosCustomValidity(): void {
++    $this->drupalGet('form-test/javascript-states-form');
++    $session = $this->getSession();
++    $trigger = $session->getPage()->findField('checkbox_trigger');
++    $group = 'input[name="radios_required_when_checkbox_trigger_checked"]';
++    $none = $this->assertSession()->elementExists('css', $group . '[value="_none"]');
++    $choice = $this->assertSession()->elementExists('css', $group . '[value="value1"]');
++    $option = "document.getElementById('{$choice->getAttribute('id')}')";
++
++    // Another validator may use the same text as the required state.
++    foreach (['Unavailable.', 'Select an option.'] as $message) {
++      $none->click();
++      $session->executeScript("$option.setCustomValidity('$message');");
++      $trigger->check();
++      $this->assertSame($message, $session->evaluateScript("$option.validationMessage"));
++      $choice->click();
++      $trigger->uncheck();
++      $this->assertSame($message, $session->evaluateScript("$option.validationMessage"));
++    }
++  }
++
+   /**
+    * Tests states of elements triggered by a checkboxes element.
+    */
