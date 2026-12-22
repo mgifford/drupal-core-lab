@@ -50,7 +50,7 @@ Report this checklist to the person before you start:
 1. `reports/issues/2951317/branches/2951317-shared-fixture-v3.patch`
    SHA-256: `c1e47eec4c463fc557b7afa92a8d7668dc4b55483f6d8eb1df0cde7035d23472`
 2. `reports/issues/2951317/branches/2951317-required-radios.patch`
-   SHA-256: `c6da6ac56a2b26b22f577e4de2fa5cd6b452a6b856845c0adc09db1f6410f490`
+   SHA-256: `79c6b167cf83370648e9eb80c9f7327cf822e7a9889fb08d658cf7ad1c8f15f2`
 
 The stacks describe exactly what is being evaluated. Local follow-ups are not evidence that an MR alone passes.
 Check the issue report's provenance before attributing a patch to an MR. Record the resolved full core commit on both sides.
