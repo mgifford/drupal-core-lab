@@ -98,7 +98,7 @@ fieldset.row { border: 0; margin: 0; min-width: 0; }
 .stage[data-view=diff] .pane header, .stage[data-view=onion] .pane.after header { display: none; }
 .frame { overflow: auto; background: #e9ebef; padding: 0; display: flex; justify-content: center; }
 .mock { background: #fff; color: #1a1a1a; width: 100%; padding: 14px; font-size: 14px; min-height: 100%; }
-.stage[data-width="375"] .mock { max-width: 375px; } .stage[data-width="768"] .mock { max-width: 768px; }
+.stage[data-width="320"] .mock { max-width: 320px; } .stage[data-width="768"] .mock { max-width: 768px; }
 .stage[data-colour=dark] .mock { background: #1c1c21; color: #e8e8ee; }
 @media (prefers-color-scheme: dark) { .stage[data-colour=auto] .mock { background: #1c1c21; color: #e8e8ee; } }
 .stage[data-emul^=forced] .mock { background: Canvas; color: CanvasText; } /* stand-in only */
@@ -206,7 +206,7 @@ const CTRL = {  // one config drives both layouts
     { id: 'checks', title: 'Automated checks', rows: ['axe', 'axebest', 'lh', 'lhperf'] },
   ],
   rows: {
-    width:  { kind: 'seg', label: 'Device width', hint: 'Frames keep this width in every view.', def: 'half', opts: [['375', 'Mobile'], ['768', 'Tablet'], ['half', 'Desktop']], data: 'width' },
+    width:  { kind: 'seg', label: 'Device width', hint: 'Frames keep this width in every view.', def: 'half', opts: [['320', 'Mobile'], ['768', 'Tablet'], ['half', 'Desktop']], data: 'width' },
     colour: { kind: 'seg', label: 'Colour mode', hint: 'Sets prefers-color-scheme in both sites.', def: 'auto', opts: [['light', 'Light'], ['dark', 'Dark'], ['auto', 'OS']], data: 'colour' },
     dir:    { kind: 'seg', label: 'Text direction', hint: 'Page default, left to right or right to left.', def: 'auto', opts: [['auto', 'Default'], ['ltr', 'LTR'], ['rtl', 'RTL']] },
     emul:   { kind: 'seg', label: 'Forced colours', hint: 'Emulated; needs the lab browser.', def: 'normal', lab: true, opts: [['normal', 'Off'], ['forced-light', 'Light'], ['forced-dark', 'Dark'], ['contrast', 'More']], data: 'emul' },
@@ -276,7 +276,7 @@ function sync() {
 
 /* ---- dock ---- */
 const STEPS = [['Default Admin is the admin theme.', 'recipe', 1], ['Article type, Path module and form_test module are installed.', 'recipe', 1], ['Open /form_test/details-contains-required-fields and press Go.', 'mirrored', 0, 'A collapsible Meta section with two required text fields.'], ['Press submit without filling in anything.', 'mirrored', 0, 'Error messages for the required fields.'], ['Close the details section by clicking its title.', 'mirrored', 0, 'After: red border, error icon and red title on the closed section.']];
-const MATRIX = { widths: [['375', 'Mobile'], ['768', 'Tablet'], ['half', 'Desktop']], modes: [['light', 'Light'], ['dark', 'Dark'], ['auto', 'OS']], res: { '375-light': 'pass', '375-dark': 'fail', '768-light': 'pass', 'half-light': 'pass', 'half-dark': 'fail', 'half-auto': 'pass' } };
+const MATRIX = { widths: [['320', 'Mobile'], ['768', 'Tablet'], ['half', 'Desktop']], modes: [['light', 'Light'], ['dark', 'Dark'], ['auto', 'OS']], res: { '320-light': 'pass', '320-dark': 'fail', '768-light': 'pass', 'half-light': 'pass', 'half-dark': 'fail', 'half-auto': 'pass' } };
 const CHECKS = [['Precondition', 'Two required fields present', 'pass', 'pass', 'ok', 'Valid'], ['Fix', 'Closed group marked as containing errors', 'fail', 'pass', 'ok', 'Fixed'], ['Regression', 'Open group unchanged', 'pass', 'pass', 'ok', 'No change'], ['Fix', 'Label contrast 4.5:1 in dark mode', 'fail', 'fail', 'bad', 'Not fixed']];
 const sym = { pass: 'Pass ✓', fail: 'Fail ✕', none: 'Not run –' };
 const cls = { pass: 'ok', fail: 'bad', none: '' };

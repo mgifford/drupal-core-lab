@@ -1,5 +1,5 @@
 // Portable viewer settings only. Cookies, form contents and login URLs are never transferred.
-export const RADIOS = { width: ['half', '375px', '768px'], view: ['side', 'onion', 'diff'], theme: ['auto', 'light', 'dark'], dir: ['auto', 'ltr', 'rtl'] };
+export const RADIOS = { width: ['half', '320px', '375px', '768px'], view: ['side', 'onion', 'diff'], theme: ['auto', 'light', 'dark'], dir: ['auto', 'ltr', 'rtl'] };
 export const CHECKS = ['syncscroll', 'syncnav', 'mirror', 'mirrorhover', 'darkos', 'nojs', 'axeon', 'axebest', 'lhon', 'lhperf'];
 export function cleanHandoff(value) {
   if (!value || value.version !== 1 || !/^[a-zA-Z0-9_-]{1,100}$/.test(value.slug || '')) throw Error('Invalid comparison link.');

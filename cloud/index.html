@@ -96,6 +96,15 @@
   main { grid-row: 4; min-height: 0; display: flex; flex-direction: column; }
   #legend { margin: 0; padding: .3rem .75rem; font-size: .85rem; background: var(--surface2); }
   .panes { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: minmax(0, 1fr); gap: .5rem; padding: .5rem .75rem; min-height: 0; flex: 1 1 0; }
+  @media (min-width: 801px) {
+    body:has(input[name="width"][value="320px"]:checked) .panes:not(.overlay) {
+      grid-template-columns: repeat(2, 322px);
+      justify-content: center;
+    }
+    body:has(input[name="width"][value="320px"]:checked) .pane h2 > span:first-child {
+      flex-shrink: 0;
+    }
+  }
   .pane { display: grid; grid-template-rows: 2.5rem minmax(0, 1fr); min-width: 0; min-height: 0; border: 1px solid var(--line); border-radius: var(--r); background: var(--surface); overflow-x: auto; overflow-y: hidden; }
   .pane h2 { white-space: nowrap; margin: 0; padding: .3rem .6rem; border-bottom: 1px solid var(--line); font-size: .9rem; display: flex; align-items: center; gap: .5rem; min-width: 0; }
   .pane h2 > span:first-child { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -190,7 +199,7 @@
 
 <div class="toolbar" data-needs="live" role="group" aria-label="Test conditions">
   <fieldset class="row" data-label="Device width"><legend>Device width</legend><div class="seg">
-    <label><input type="radio" name="width" value="375px"> Mobile</label><label><input type="radio" name="width" value="768px"> Tablet</label><label><input type="radio" name="width" value="half" checked> Desktop</label></div></fieldset>
+    <label><input type="radio" name="width" value="320px" id="mobile-width"><span id="mobile-size">Mobile (320px)</span></label><label><input type="radio" name="width" value="768px"> Tablet</label><label><input type="radio" name="width" value="half" checked> Desktop</label></div></fieldset>
   <fieldset class="row" data-label="Colour mode"><legend>Colour mode</legend><div class="seg">
     <label><input type="radio" name="theme" value="light"> Light</label><label><input type="radio" name="theme" value="dark"> Dark</label><label><input type="radio" name="theme" value="auto" checked> Follow OS</label></div></fieldset>
   <fieldset class="row" data-label="Compare as"><legend>Compare as</legend><div class="seg">
@@ -537,6 +546,8 @@ function setVariant(slug) { resetThemeEvidence(); v = variants.find((x) => x.slu
   const iss = $('haissue');
   if (v.issue) { iss.hidden = false; iss.textContent = `(#${v.issue})`; iss.href = `https://www.drupal.org/project/drupal/issues/${v.issue}`; iss.title = `Open Drupal issue #${v.issue} in a new window`; iss.setAttribute('aria-label', `Open Drupal issue ${v.issue} in a new window`); F.after.title = `${afterLabel} (#${v.issue})`; }
   else { iss.hidden = true; iss.textContent = ''; iss.removeAttribute('href'); }
+  $('mobile-width').value = '320px';
+  $('mobile-size').textContent = 'Mobile (320px)';
   const start = (v.demo && v.demo.start) || v.pages[0] || '/'; $('goto').value = start;
   document.querySelector('input[name="width"][value="half"]').checked = true; applyWidth(); renderComparisonPeers(); if (!STATIC) { loadResources(); loadSimplicity(); } loadExecution(v); }
 async function chooseVariant(slug) {
@@ -719,6 +730,11 @@ async function init() {
   document.querySelector(`input[name="theme"][value="${d.state.theme}"]`).checked = true; $('darkos').checked = d.state.darkos; $('axeon').checked = false; $('axebest').checked = false;
   applyPrefs();
   if (incoming) {
+    // Preserve the exact viewport of comparisons shared before Mobile became 320px.
+    if (incoming.controls.width === '375px') {
+      $('mobile-width').value = '375px';
+      $('mobile-size').textContent = 'Mobile (375px)';
+    }
     if (incoming.dock) Object.assign(dock, incoming.dock);
     for (const [key, value] of Object.entries(incoming.controls)) {
       if (Object.hasOwn(RADIOS, key)) document.querySelector(`input[name="${key}"][value="${value}"]`).checked = true;

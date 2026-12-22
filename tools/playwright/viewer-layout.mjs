@@ -5,6 +5,7 @@ import fs from 'node:fs';
 import http from 'node:http';
 import assert from 'node:assert/strict';
 import { chromium } from '@playwright/test';
+import { handoffHash } from '../compare/browser-handoff.mjs';
 import { PNG } from 'pngjs';
 
 const viewerPath = process.argv.find(a => a.startsWith('--viewer='))?.slice('--viewer='.length);
@@ -30,14 +31,22 @@ let browser;
 let combinations = 0;
 try {
   browser = await chromium.launch(executablePath ? { executablePath } : {});
-  for (const viewport of [{ width: 1500, height: 1000 }, { width: 760, height: 900 }]) {
+  const viewports = [{ width: 1500, height: 1000 }, { width: 760, height: 900 }];
+  const cases = viewports.flatMap(viewport => [{ viewport, mobile: '320px' }, { viewport, mobile: '375px' }]);
+  for (const { viewport, mobile } of cases) {
     const page = await browser.newPage({ viewport });
-    await page.goto(`http://127.0.0.1:${server.address().port}/`);
+    // Exercise the previous mobile width through a saved comparison.
+    const hash = mobile === '375px' ? handoffHash({
+      version: 1, slug: 'layout', paths: { before: '/sample', after: '/sample' }, controls: { width: mobile },
+    }) : '';
+    await page.goto(`http://127.0.0.1:${server.address().port}/${hash}`);
     await page.waitForFunction(() => document.querySelector('#fa').src.includes('/sample'));
     await page.frameLocator('#fa').locator('#sample').waitFor();
+    assert.deepEqual(await page.locator('input[name=width]').evaluateAll(inputs => inputs.map(i => i.value)), [mobile, '768px', 'half']);
+    if (hash) assert.equal(await page.locator('input[name=width]:checked').inputValue(), mobile);
     for (const colors of [{ colorScheme: 'light', forcedColors: 'none' }, { colorScheme: 'dark', forcedColors: 'none' }, { colorScheme: 'light', forcedColors: 'active' }]) {
       await page.emulateMedia(colors);
-      for (const width of ['375px', '768px', 'half']) {
+      for (const width of (hash ? [mobile] : [mobile, '768px', 'half'])) {
         await page.locator(`input[name=width][value="${width}"]`).check();
         for (const mode of ['onion', 'diff', 'side', 'diff', 'onion']) {
           await page.locator(`input[name=view][value="${mode}"]`).check();

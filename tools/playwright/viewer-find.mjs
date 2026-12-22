@@ -98,7 +98,7 @@ try {
   const axe = await new AxeBuilder({ page }).include('.comparison-filters').withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
   assert.deepEqual(axe.violations.map((v) => v.id), []);
 
-  for (const width of [375, 768, 1440]) {
+  for (const width of [320, 375, 768, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
     assert(await page.locator('.topbar').evaluate((el) => el.scrollWidth <= el.clientWidth + 1), `toolbar overflow at ${width}px`);
   }
