@@ -1,0 +1,129 @@
+diff --git a/core/misc/states.js b/core/misc/states.js
+index f25d24ebbc..741b6dcc46 100644
+--- a/core/misc/states.js
++++ b/core/misc/states.js
+@@ -719,7 +719,11 @@
+ 
+   $document.on('state:required', (e) => {
+     if (e.trigger) {
+-      const $radios = $(e.target).find('input[type="radio"]');
++      // Only a radios element handles its own required state. A container with
++      // a required state must not change the radio groups inside it.
++      const $radios = $(e.target).is('[role="radiogroup"]')
++        ? $(e.target).find('input[type="radio"]')
++        : $();
+ 
+       if ($radios.length) {
+         const $wrapper = $(e.target).closest('.js-form-item, .js-form-wrapper');
+@@ -791,7 +795,7 @@
+         $(e.target)
+           .removeAttr('required')
+           .closest('.js-form-item, .js-form-wrapper')
+-          .find('label.js-form-required, legend .js-form-required')
++          .find('label.js-form-required')
+           .removeClass('js-form-required form-required');
+       }
+     }
+diff --git a/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php b/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php
+index b9efc77769..64d03ec553 100644
+--- a/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php
++++ b/core/modules/system/tests/modules/form_test/src/Form/JavascriptStatesForm.php
+@@ -176,6 +176,40 @@ public function buildForm(array $form, FormStateInterface $form_state) {
+         ],
+       ],
+     ];
++    $form['radios_independent_required'] = [
++      '#type' => 'radios',
++      '#title' => 'Radios independent required',
++      '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++      '#required' => TRUE,
++    ];
++    $form['radios_independent_optional'] = [
++      '#type' => 'radios',
++      '#title' => 'Radios independent optional',
++      '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++      '#default_value' => 'value2',
++    ];
++    $form['fieldset_required_when_checkbox_trigger_checked'] = [
++      '#type' => 'fieldset',
++      '#title' => 'Fieldset required when checkbox trigger checked',
++      '#states' => [
++        'required' => [
++          ':input[name="checkbox_trigger"]' => ['checked' => TRUE],
++        ],
++      ],
++      'radios_in_fieldset_required' => [
++        '#type' => 'radios',
++        '#title' => 'Radios in fieldset required',
++        '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++        '#required' => TRUE,
++        '#default_value' => 'value1',
++      ],
++      'radios_in_fieldset_optional' => [
++        '#type' => 'radios',
++        '#title' => 'Radios in fieldset optional',
++        '#options' => ['value1' => 'Value 1', 'value2' => 'Value 2'],
++        '#default_value' => 'value2',
++      ],
++    ];
+     $form['textfield_readonly_when_checkbox_trigger_checked'] = [
+       '#type' => 'textfield',
+       '#title' => 'Textfield readonly when checkbox trigger checked',
+diff --git a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
+index 615de6c7da..58727f7199 100644
+--- a/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
++++ b/core/tests/Drupal/FunctionalJavascriptTests/Core/Form/JavascriptStatesTest.php
+@@ -353,6 +353,53 @@ public function testRequiredRadiosCustomValidity(): void {
+     }
+   }
+ 
++  /**
++   * Tests that a required state only changes the radios element it targets.
++   */
++  public function testRequiredStateLeavesOtherRadiosAlone(): void {
++    $this->drupalGet('form-test/javascript-states-form');
++    $session = $this->getSession();
++    $trigger = $session->getPage()->findField('checkbox_trigger');
++    $snapshot = <<<'JS'
++      (function () {
++        const names = [
++          'radios_independent_required',
++          'radios_independent_optional',
++          'radios_in_fieldset_required',
++          'radios_in_fieldset_optional',
++        ];
++        return names.map((name) => {
++          const inputs = [...document.querySelectorAll(`input[name="${name}"]`)];
++          return {
++            name,
++            required: inputs.filter((input) => input.required).length,
++            checked: inputs.filter((input) => input.checked).map((input) => input.value),
++            markers: inputs[0].closest('fieldset').querySelectorAll('legend .js-form-required').length,
++          };
++        });
++      })()
++      JS;
++
++    // Independent groups, and groups inside a container that has its own
++    // required state, keep their own required attributes, selections and
++    // legend markers.
++    $initial = $session->evaluateScript($snapshot);
++    $this->assertSame(2, $initial[0]['required']);
++    $this->assertSame(1, $initial[0]['markers']);
++    $this->assertSame(0, $initial[1]['required']);
++    $this->assertSame(['value2'], $initial[1]['checked']);
++    $this->assertSame(2, $initial[2]['required']);
++    $this->assertSame(['value1'], $initial[2]['checked']);
++    $this->assertSame(1, $initial[2]['markers']);
++    $this->assertSame(0, $initial[3]['required']);
++    $this->assertSame(['value2'], $initial[3]['checked']);
++
++    $trigger->check();
++    $this->assertSame($initial, $session->evaluateScript($snapshot));
++    $trigger->uncheck();
++    $this->assertSame($initial, $session->evaluateScript($snapshot));
++  }
++
+   /**
+    * Tests states of elements triggered by a checkboxes element.
+    */

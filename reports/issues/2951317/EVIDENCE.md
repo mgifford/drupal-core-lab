@@ -156,3 +156,19 @@ The new `testRequiredStateLeavesOtherRadiosAlone` fails with `states.js` from `c
 Native replay (Chromium, light, 1280x900, scripted): Before sent one POST on an empty submit; After sent none and focus moved to the required radio. A valid choice and keyboard submit were accepted. Introduced regressions: none.
 
 Not verified: the Umami MultipleRequestsPerformanceTest, which skips on SQLite ("only run on MySQL"); pipeline 1053292 failed that test on the MR with ScriptBytes 3045573 against an upper bound of 3043415, so its range is expected to need updating, and the candidate adds more JavaScript; Firefox, WebKit, forced colors, a person-led keyboard pass and screen readers.
+
+### MR movement and CI (2026-12-22)
+
+Read with `git fetch` and the public GitLab API; no discussion threads were read (HTTP 401).
+
+| Item | Value |
+|---|---|
+| MR tip now | `20d69434c4a059536b1f387f61eb9aa6caf0febf` (merge of `drupal:main`) |
+| Earlier follow-up on the branch | `db06c93d88b9ca3136463479c045ee1134b9c385` |
+| Latest MR pipeline | 1118576, 2026-12-22, failed; 1118575 was canceled |
+| Blocking failure | `MultipleRequestsPerformanceTest::testUmamiPerformance`: ScriptBytes 3046473, allowed 3039415 to 3043415 |
+| Pipeline 1053292 (2026-11-18) | same test: ScriptBytes 3045573 |
+| Where the expected value is stored | `core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml`, `ScriptBytes: 3041415` |
+
+The interdiff to the current tip (`branches/2951317-interdiff-mr-tip-20d69434-to-candidate.patch`, SHA-256 `209b8d2d7a57195b51537c82f3310c860b5e7b8bf14d581bb64d766782a84aba`) applies to that tip. The revised code adds JavaScript, so the ScriptBytes value must be taken from the next CI run on the pushed commit. The Umami test cannot run in the lab (SQLite).
+
