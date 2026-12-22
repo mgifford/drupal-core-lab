@@ -116,7 +116,7 @@
     "slug": "2951317-native-validation",
     "issue": "2951317",
     "label": "#2951317: Radios element missing required attribute, pinned core, native validation on",
-    "description": "Minimal native-validation comparison at the MR merge base: one required radio group, enable_html5_validation on for both sides (recipe repro_2951317_native). Default-novalidate scenarios stay in 2951317-regression.",
+    "description": "Native browser validation of one required radio group on the pinned core, with enable_html5_validation on for both sides (recipe repro_2951317_native).",
     "status": "registered: native-validation scenario",
     "core": {
       "url": "https://git.drupalcode.org/project/drupal.git",
@@ -142,73 +142,89 @@
     "recipe": "repro_2951317_native",
     "steps": [
       {
-        "text": "Open the native-validation form on both sides. The recipe installs the same test-only fixture and turns on enable_html5_validation.",
+        "text": "Open the native-validation form on both sides (the recipe turned on enable_html5_validation and installed the same test-only fixture).",
         "how": "recipe",
-        "lookFor": "Required color, Required color with default, Optional color, and Dynamic color. The form has no novalidate attribute."
+        "lookFor": "One required group, Native required choice (Native A, Native B), one optional group, Native optional choice (Native C, Native D), and a Save native form button. The form has no novalidate attribute."
       },
       {
-        "text": "Select None, then toggle Require a dynamic color on. Fill Required color and activate Save.",
+        "text": "With nothing chosen, Tab to Save native form and press Enter.",
         "how": "each",
-        "lookFor": "After: the browser blocks Save, focus moves to the invalid Dynamic color group, and no POST is sent. Before: record what happens; the group is not required."
+        "lookFor": "After: the browser blocks the submit with a message at Native required choice, focus moves to its first radio, and the page does not reload. Before: the page is submitted and Drupal's own server-side required error appears."
       },
       {
-        "text": "Choose a real color in Dynamic color and activate Save again.",
+        "text": "Choose Native A with the arrow keys, then activate Save native form again.",
         "how": "each",
-        "lookFor": "The error clears and Save succeeds (Test form accepted)."
+        "lookFor": "Both sides: Native form accepted. No content was saved."
       },
       {
-        "text": "Check visible focus and the browser's error message with the keyboard only.",
+        "text": "Reload and Tab through the form with the keyboard only. Leave Native optional choice empty and save.",
         "how": "each",
-        "lookFor": "Focus indicator is visible and the message names the group."
+        "lookFor": "Visible focus on each radio. The required cue is on the group legend, not on each option. The optional group never blocks Save."
       }
     ],
-    "expected": "After: with native validation on, Save is blocked while a hidden None choice is selected and the group is required; it succeeds after a real choice.",
-    "actual": "Before: static required attributes are on fieldsets, dynamic inputs remain optional. Both sides have enable_html5_validation on, so forms render without novalidate; to be confirmed by the first run.",
+    "expected": "After: with enable_html5_validation on, the browser blocks Save while Native required choice is empty, and Save succeeds after a choice. Before: the browser does not block the empty submit.",
+    "actual": "Before: required sits on the fieldset, which the browser does not validate, so the empty form is submitted and only Drupal's server-side check stops it. Both sides render without novalidate.",
     "checks": [
       {
-        "label": "Shared fixture has all four groups",
+        "label": "The native form has both groups and a Save button",
         "kind": "precondition",
-        "probe": "['static_required','static_default','optional','dynamic'].every(n => document.querySelectorAll('input[type=radio][name='+n+']').length >= 2)",
+        "probe": "document.querySelectorAll('input[type=radio][name=n_required]').length === 2 && document.querySelectorAll('input[type=radio][name=n_optional]').length === 2 && !!document.querySelector('input[name=n_required]').form.querySelector('[type=submit]')",
         "expect": true
       },
       {
-        "label": "Static required inputs carry required",
-        "kind": "fix",
-        "probe": "[...document.querySelectorAll('input[name=static_required]')].length === 2 && [...document.querySelectorAll('input[name=static_required]')].every(e => e.required)",
+        "label": "Native validation is on: the form has no novalidate",
+        "kind": "precondition",
+        "probe": "document.querySelector('input[name=n_required]').form.noValidate === false",
         "expect": true
       },
       {
-        "label": "No required attribute on static radios fieldset",
+        "label": "Required radios carry required on the inputs",
         "kind": "fix",
-        "probe": "!!document.querySelector('input[name=static_required]') && !document.querySelector('input[name=static_required]').closest('fieldset').hasAttribute('required')",
+        "probe": "[...document.querySelectorAll('input[type=radio][name=n_required]')].length === 2 && [...document.querySelectorAll('input[type=radio][name=n_required]')].every(e => e.required)",
+        "expect": true
+      },
+      {
+        "label": "The fieldset does not carry required",
+        "kind": "fix",
+        "probe": "!document.querySelector('input[name=n_required]').closest('fieldset').hasAttribute('required')",
+        "expect": true
+      },
+      {
+        "label": "An empty required group reports valueMissing",
+        "kind": "fix",
+        "probe": "document.querySelector('input[name=n_required]').validity.valueMissing",
         "expect": true
       },
       {
         "label": "Optional radios remain optional",
         "kind": "regression",
-        "probe": "document.querySelectorAll('input[name=optional][required]').length",
-        "expect": 0
-      },
-      {
-        "label": "Default selection remains Blue",
-        "kind": "regression",
-        "probe": "document.querySelector('input[name=static_default]:checked')?.value",
-        "expect": "blue"
+        "probe": "document.querySelectorAll('input[name=n_optional][required]').length === 0",
+        "expect": true
       }
     ],
     "observe": [
       {
-        "label": "Only the legend has a required marker, not each option label",
-        "expectBefore": true,
-        "expectAfter": true
-      },
-      {
-        "label": "When native HTML5 validation is enabled, Save blocks hidden None until a real color is chosen; otherwise record not applicable",
+        "label": "Save with nothing chosen is blocked by the browser, without a page reload",
         "expectBefore": false,
         "expectAfter": true
       },
       {
-        "label": "Toggling required off restores the existing None selection",
+        "label": "Focus moves to the Native required choice group after the blocked submit",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "After choosing Native A, Save succeeds and shows Native form accepted",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "The required cue is on the legend only, not on each option label",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "The optional group never blocks Save",
         "expectBefore": true,
         "expectAfter": true
       }
@@ -579,73 +595,89 @@
     "recipe": "repro_2951317_native",
     "steps": [
       {
-        "text": "Open the native-validation form on both sides. The recipe installs the same test-only fixture and turns on enable_html5_validation.",
+        "text": "Open the native-validation form on both sides (the recipe turned on enable_html5_validation and installed the same test-only fixture).",
         "how": "recipe",
-        "lookFor": "Required color, Required color with default, Optional color, and Dynamic color. The form has no novalidate attribute."
+        "lookFor": "One required group, Native required choice (Native A, Native B), one optional group, Native optional choice (Native C, Native D), and a Save native form button. The form has no novalidate attribute."
       },
       {
-        "text": "Select None, then toggle Require a dynamic color on. Fill Required color and activate Save.",
+        "text": "With nothing chosen, Tab to Save native form and press Enter.",
         "how": "each",
-        "lookFor": "After: the browser blocks Save, focus moves to the invalid Dynamic color group, and no POST is sent. Before: record what happens; the group is not required."
+        "lookFor": "After: the browser blocks the submit with a message at Native required choice, focus moves to its first radio, and the page does not reload. Before: the page is submitted and Drupal's own server-side required error appears."
       },
       {
-        "text": "Choose a real color in Dynamic color and activate Save again.",
+        "text": "Choose Native A with the arrow keys, then activate Save native form again.",
         "how": "each",
-        "lookFor": "The error clears and Save succeeds (Test form accepted)."
+        "lookFor": "Both sides: Native form accepted. No content was saved."
       },
       {
-        "text": "Check visible focus and the browser's error message with the keyboard only.",
+        "text": "Reload and Tab through the form with the keyboard only. Leave Native optional choice empty and save.",
         "how": "each",
-        "lookFor": "Focus indicator is visible and the message names the group."
+        "lookFor": "Visible focus on each radio. The required cue is on the group legend, not on each option. The optional group never blocks Save."
       }
     ],
-    "expected": "Required groups expose required inputs and preserve selections and independent validation errors. Optional groups stay optional.",
-    "actual": "Pending replay on this revision.",
+    "expected": "After: with enable_html5_validation on, the browser blocks Save while Native required choice is empty, focus moves to the group, and Save succeeds after a choice. Before: the browser does not block the empty submit.",
+    "actual": "Scripted replay on this revision (2026-12-22, Chromium, core 2fd326b2): After blocked the empty submit with 0 POSTs and focused the group; Before sent 1 POST. Person-led keyboard pass pending.",
     "checks": [
       {
-        "label": "Shared fixture has all four groups",
+        "label": "The native form has both groups and a Save button",
         "kind": "precondition",
-        "probe": "['static_required','static_default','optional','dynamic'].every(n => document.querySelectorAll('input[type=radio][name='+n+']').length >= 2)",
+        "probe": "document.querySelectorAll('input[type=radio][name=n_required]').length === 2 && document.querySelectorAll('input[type=radio][name=n_optional]').length === 2 && !!document.querySelector('input[name=n_required]').form.querySelector('[type=submit]')",
         "expect": true
       },
       {
-        "label": "Static required inputs carry required",
-        "kind": "fix",
-        "probe": "[...document.querySelectorAll('input[name=static_required]')].length === 2 && [...document.querySelectorAll('input[name=static_required]')].every(e => e.required)",
+        "label": "Native validation is on: the form has no novalidate",
+        "kind": "precondition",
+        "probe": "document.querySelector('input[name=n_required]').form.noValidate === false",
         "expect": true
       },
       {
-        "label": "No required attribute on static radios fieldset",
+        "label": "Required radios carry required on the inputs",
         "kind": "fix",
-        "probe": "!!document.querySelector('input[name=static_required]') && !document.querySelector('input[name=static_required]').closest('fieldset').hasAttribute('required')",
+        "probe": "[...document.querySelectorAll('input[type=radio][name=n_required]')].length === 2 && [...document.querySelectorAll('input[type=radio][name=n_required]')].every(e => e.required)",
+        "expect": true
+      },
+      {
+        "label": "The fieldset does not carry required",
+        "kind": "fix",
+        "probe": "!document.querySelector('input[name=n_required]').closest('fieldset').hasAttribute('required')",
+        "expect": true
+      },
+      {
+        "label": "An empty required group reports valueMissing",
+        "kind": "fix",
+        "probe": "document.querySelector('input[name=n_required]').validity.valueMissing",
         "expect": true
       },
       {
         "label": "Optional radios remain optional",
         "kind": "regression",
-        "probe": "document.querySelectorAll('input[name=optional][required]').length",
-        "expect": 0
-      },
-      {
-        "label": "Default selection remains Blue",
-        "kind": "regression",
-        "probe": "document.querySelector('input[name=static_default]:checked')?.value",
-        "expect": "blue"
+        "probe": "document.querySelectorAll('input[name=n_optional][required]').length === 0",
+        "expect": true
       }
     ],
     "observe": [
       {
-        "label": "Only the legend has a required marker, not each option label",
-        "expectBefore": true,
-        "expectAfter": true
-      },
-      {
-        "label": "When native HTML5 validation is enabled, Save blocks hidden None until a real color is chosen; otherwise record not applicable",
+        "label": "Save with nothing chosen is blocked by the browser, without a page reload",
         "expectBefore": false,
         "expectAfter": true
       },
       {
-        "label": "Toggling required off restores the existing None selection",
+        "label": "Focus moves to the Native required choice group after the blocked submit",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "After choosing Native A, Save succeeds and shows Native form accepted",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "The required cue is on the legend only, not on each option label",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "The optional group never blocks Save",
         "expectBefore": true,
         "expectAfter": true
       }
