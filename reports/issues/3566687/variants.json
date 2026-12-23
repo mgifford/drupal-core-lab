@@ -1,0 +1,129 @@
+[
+  {
+    "slug": "3566687-col-only",
+    "issue": "3566687",
+    "label": "#3566687: column-scope proposal on pinned Drupal 12 development core",
+    "description": "Compare Drupal-rendered table configurations with pristine core and the local column-only scope proposal. The same recipe installs a test-only fixture on both sides; row-scope inference is not included.",
+    "status": "draft: comparison registered; live DDEV and Guidepup evidence not run",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "bd6c80ae0bed8acf4208883b54615071b1387ff3"
+    },
+    "before": {
+      "env": "baseline-3566687-col-only",
+      "patches": [
+        "reports/issues/3566687/branches/3566687-fixture.patch"
+      ]
+    },
+    "after": {
+      "env": "issue-3566687-col-only",
+      "patches": [
+        "reports/issues/3566687/branches/3566687-fixture.patch",
+        "reports/issues/3566687/branches/3566687-col-only.patch"
+      ]
+    },
+    "pages": [
+      "/repro-3566687"
+    ],
+    "login": true,
+    "recipe": "repro_3566687",
+    "testExtensions": true,
+    "steps": [
+      {
+        "text": "Open /repro-3566687 on both sides. The recipe installs the same test-only Drupal module and renders all 19 cases through #type => table, including tableselect and tabledrag.",
+        "how": "recipe",
+        "lookFor": "Before and After have the same table captions, cells, and explicit headers associations. After adds scope=col to unscoped #header cells only."
+      },
+      {
+        "text": "Run node tools/playwright/evaluate-3566687.mjs 3566687-col-only on a quiet, preflight-approved Lab workspace.",
+        "how": "each",
+        "lookFor": "The run records per-table screenshots, Chromium accessibility snapshots, Guidepup virtual phrases, axe results, and exact Before/After markup differences."
+      }
+    ],
+    "expected": "After adds scope=col to #header th cells without explicit scope. Body and footer header scopes, explicit scope values, ids, headers associations, captions, and cell content remain unchanged.",
+    "actual": "Not run in this variant. Prior fixture evidence is in reports/issues/3566687/BROWSER-MATRIX.md and EVIDENCE.md; this registered comparison uses the Drupal-rendered fixture.",
+    "checks": [
+      {
+        "label": "The Drupal recipe fixture renders all expected table cases on both sides",
+        "probe": "document.querySelectorAll('table[data-case]').length === 19",
+        "expect": true,
+        "kind": "precondition"
+      },
+      {
+        "label": "The recommended change scopes unscoped header-row th cells as columns",
+        "probe": "[...document.querySelectorAll('table[data-case] thead th')].filter(th => !['row','col','rowgroup','colgroup'].includes(th.getAttribute('scope'))).length === 0",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "No body or footer row-header scope is added by this column-only proposal",
+        "probe": "[...document.querySelectorAll('table[data-case] tbody th, table[data-case] tfoot th')].some(th => !th.hasAttribute('scope'))",
+        "expect": true,
+        "kind": "regression"
+      },
+      {
+        "label": "Existing explicit scope and headers/id associations remain present",
+        "probe": "document.querySelector('#t-explicit-scope-preserved thead th[scope=colgroup][id=rg-region]') !== null && document.querySelector('#t-explicit-headers-id tbody td[headers~=h-age]') !== null",
+        "expect": true,
+        "kind": "regression"
+      }
+    ],
+    "observe": [
+      {
+        "label": "Column-header association is programmatically exposed in ordinary tables",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Explicit scope values and explicit headers/id associations are preserved",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "label": "Row-header and section-heading behavior is unchanged by the column-only proposal",
+        "expectBefore": true,
+        "expectAfter": true
+      }
+    ],
+    "demo": {
+      "start": "/repro-3566687"
+    },
+    "coverage": {
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "webkit",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        }
+      ]
+    }
+  },
+  {
+    "slug": "3566687-col-only-latest",
+    "extends": "3566687-col-only",
+    "label": "#3566687: column-scope proposal against latest Drupal 12 development core",
+    "core": {
+      "ref": "main",
+      "commit": null
+    },
+    "before": {
+      "env": "baseline-3566687-col-only-latest"
+    },
+    "after": {
+      "env": "issue-3566687-col-only-latest"
+    }
+  }
+]

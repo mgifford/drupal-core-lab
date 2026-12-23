@@ -6,7 +6,8 @@ Evaluated 2026-11-27 on Drupal core main `bd6c80ae0bed` (2026-11-26).
 - Issue: https://www.drupal.org/project/drupal/issues/3566687 - **Needs work (13)**, Normal, theme system, last changed 2026-10-21
 - MR: [!14474](https://git.drupalcode.org/project/drupal/-/merge_requests/14474) `3566687-scope-fix`, head `3f333cb183de`, opened
 - Historical MRs: !14451 and !14473, both closed 2026-01-27 (diffs saved in `branches/`)
-- Lab variants: `3566687-pinned` (Before/After MR), `3566687-latest` (registered, not built), `3566687-col-only` (alternative C), `3566687-narrow-row` (alternative D)
+- Lab comparisons registered: `3566687-col-only` (pinned Drupal 12 development core) and `3566687-col-only-latest` (current `main`). Both use the same recipe-backed 19-case Drupal fixture; the After stack contains only the column-scope proposal.
+- The 2026-11-27 intake snapshot contains 24 comments. The live issue now has comment #25 with the column-only / row-follow-up proposal. That comment is not yet in `intake/`.
 
 ## Headline
 
@@ -42,6 +43,8 @@ it should wait.
 - [ISSUE-SUMMARY-DRAFT.md](ISSUE-SUMMARY-DRAFT.md) - replacement text for the issue summary
 - [CHANGE-RECORD-DRAFT.md](CHANGE-RECORD-DRAFT.md) - draft change record for the output change
 - [REPRODUCE.md](REPRODUCE.md) - exact build, patch stack and re-run instructions
+- [variants.json](variants.json) - pinned and latest recipe-backed Before/After comparisons
+- [`evaluate-3566687.mjs`](../../../tools/playwright/evaluate-3566687.mjs) - per-table screenshots, browser accessibility snapshots, Guidepup virtual phrases and axe results
 - [CLOSE-OUT.md](CLOSE-OUT.md) - end-of-session state, why a repo-wide commit was not run, and the owner's finish list
 - `branches/` - the exact MR snapshot, the two historical MR diffs, the fixture patch and the two local alternatives
 - `fixtures/` - the shared case model, the standalone HTML editions, the Drupal fixture module source, the measurement and report scripts
@@ -72,6 +75,7 @@ tables where the row header is not the first cell. Those are exactly the cases t
 | Does a real screen reader lose context? | **Not tested** - outstanding |
 | Does the MR preserve explicit scope/headers/id? | **Yes** - kernel tests and fixture output |
 | Is the existing MR's test suite sound? | Partly: it proves the attribute is printed; it has no negative coverage for the cases the row rule over-reaches; assertions are serialized-HTML |
+| Is the Drupal-rendered column-only comparison registered? | **Yes** - pinned and latest variants use the recipe on both sides; live capture has not run |
 
 ## Not verified
 
@@ -79,19 +83,18 @@ tables where the row header is not the first cell. Those are exactly the cases t
   `fixtures/standalone/safari-computed-role.mjs` would measure it.
 - Real VoiceOver and NVDA announcements (lab policy: no real AT run without the owner asking).
 - The MR's current GitLab pipeline and review threads (anonymous API HTTP 401).
-- The After DDEV site was installed only by a manual path (bind mount after Mutagen stalls; the recipe
+- The historical After DDEV site was installed only by a manual path (bind mount after Mutagen stalls; the recipe
   validator rejected the test module, so it was enabled with `core/scripts/dr pm:enable`). Its rendered HTML was
-  captured and matches the standalone MR edition per table, but its platform AX roles were not measured and the
-  documented `setup.mjs 3566687-pinned` path was blocked by other Lab sessions using the shared router.
-  Re-run `node tools/compare/setup.mjs 3566687-pinned` on a quiet workspace to reproduce the pair the supported way.
+  captured and matches the standalone MR edition per table, but its platform AX roles were not measured. The new
+  registered recipe-backed `3566687-col-only` comparison has not been set up or run yet.
 - Contrib tests that compare serialized `<th>` markup: impact inferred, not enumerated.
 
 ## Next actions
 
-1. A person reviews [ISSUE-SUMMARY-DRAFT.md](ISSUE-SUMMARY-DRAFT.md) and [ISSUE-COMMENT-DRAFT.md](ISSUE-COMMENT-DRAFT.md), rewrites them in their own words and, only with approval, posts.
-2. Ask accessibility maintainers for agreement on the boundary in [MR-ASSESSMENT.md](MR-ASSESSMENT.md) (column scope plus a first-cell-only row rule, or the column half alone).
-3. If Safari evidence is wanted, enable remote automation once and run the supplied script; run the VoiceOver procedure.
-4. On a quiet workspace, rerun `setup.mjs 3566687-pinned` so the After site exists through the documented recipe path, then measure the After platform roles.
+1. After resource preflight and when the other Lab session is clear, set up `3566687-col-only` and run `node tools/playwright/evaluate-3566687.mjs 3566687-col-only`.
+2. Repeat on `3566687-col-only-latest` to verify patch applicability and behavior on the current Drupal 12 development revision.
+3. A person reviews the output and performs the VoiceOver/NVDA procedure in [SCREEN-READER.md](SCREEN-READER.md); virtual speech is not a real AT pass.
+4. Resolve comment #25's scope-list contradiction: keep this issue to column scope, and move row-scope rules, including selection-column heuristics, to a follow-up issue.
 
 ## Acceptance and verification
 

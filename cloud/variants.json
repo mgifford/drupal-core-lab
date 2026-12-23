@@ -7805,6 +7805,194 @@
       "executionEvidence": null
     },
     {
+      "slug": "3566687-col-only",
+      "issue": "3566687",
+      "label": "#3566687: column-scope proposal on pinned Drupal 12 development core",
+      "description": "Compare Drupal-rendered table configurations with pristine core and the local column-only scope proposal. The same recipe installs a test-only fixture on both sides; row-scope inference is not included.",
+      "issueMeta": {
+        "status": "Needs work",
+        "status_code": 13,
+        "priority": "Normal",
+        "category": "Bug report",
+        "changed": "2026-11-27",
+        "comments": 25,
+        "title": "Add scope attributes to table render element header cells for WCAG 1.3.1 compliance",
+        "since": "2026-12-07",
+        "tags": [
+          "Accessibility",
+          "WCAG",
+          "table",
+          "Needs tests",
+          "Needs accessibility review"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "3f333cb1",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Open /repro-3566687 on both sides. The recipe installs the same test-only Drupal module and renders all 19 cases through #type => table, including tableselect and tabledrag.",
+          "how": "recipe",
+          "lookFor": "Before and After have the same table captions, cells, and explicit headers associations. After adds scope=col to unscoped #header cells only."
+        },
+        {
+          "text": "Run node tools/playwright/evaluate-3566687.mjs 3566687-col-only on a quiet, preflight-approved Lab workspace.",
+          "how": "each",
+          "lookFor": "The run records per-table screenshots, Chromium accessibility snapshots, Guidepup virtual phrases, axe results, and exact Before/After markup differences."
+        }
+      ],
+      "expected": "After adds scope=col to #header th cells without explicit scope. Body and footer header scopes, explicit scope values, ids, headers associations, captions, and cell content remain unchanged.",
+      "actual": "Not run in this variant. Prior fixture evidence is in reports/issues/3566687/BROWSER-MATRIX.md and EVIDENCE.md; this registered comparison uses the Drupal-rendered fixture.",
+      "observe": [
+        {
+          "label": "Column-header association is programmatically exposed in ordinary tables",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "Explicit scope values and explicit headers/id associations are preserved",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "Row-header and section-heading behavior is unchanged by the column-only proposal",
+          "expectBefore": true,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "The Drupal recipe fixture renders all expected table cases on both sides",
+          "probe": "document.querySelectorAll('table[data-case]').length === 19",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "The recommended change scopes unscoped header-row th cells as columns",
+          "probe": "[...document.querySelectorAll('table[data-case] thead th')].filter(th => !['row','col','rowgroup','colgroup'].includes(th.getAttribute('scope'))).length === 0",
+          "expect": true,
+          "kind": "fix"
+        },
+        {
+          "label": "No body or footer row-header scope is added by this column-only proposal",
+          "probe": "[...document.querySelectorAll('table[data-case] tbody th, table[data-case] tfoot th')].some(th => !th.hasAttribute('scope'))",
+          "expect": true,
+          "kind": "regression"
+        },
+        {
+          "label": "Existing explicit scope and headers/id associations remain present",
+          "probe": "document.querySelector('#t-explicit-scope-preserved thead th[scope=colgroup][id=rg-region]') !== null && document.querySelector('#t-explicit-headers-id tbody td[headers~=h-age]') !== null",
+          "expect": true,
+          "kind": "regression"
+        }
+      ],
+      "pages": [
+        "/repro-3566687"
+      ],
+      "demo": {
+        "start": "/repro-3566687"
+      },
+      "executionEvidence": null
+    },
+    {
+      "slug": "3566687-col-only-latest",
+      "issue": "3566687",
+      "label": "#3566687: column-scope proposal against latest Drupal 12 development core",
+      "description": "Compare Drupal-rendered table configurations with pristine core and the local column-only scope proposal. The same recipe installs a test-only fixture on both sides; row-scope inference is not included.",
+      "issueMeta": {
+        "status": "Needs work",
+        "status_code": 13,
+        "priority": "Normal",
+        "category": "Bug report",
+        "changed": "2026-11-27",
+        "comments": 25,
+        "title": "Add scope attributes to table render element header cells for WCAG 1.3.1 compliance",
+        "since": "2026-12-07",
+        "tags": [
+          "Accessibility",
+          "WCAG",
+          "table",
+          "Needs tests",
+          "Needs accessibility review"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "3f333cb1",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Open /repro-3566687 on both sides. The recipe installs the same test-only Drupal module and renders all 19 cases through #type => table, including tableselect and tabledrag.",
+          "how": "recipe",
+          "lookFor": "Before and After have the same table captions, cells, and explicit headers associations. After adds scope=col to unscoped #header cells only."
+        },
+        {
+          "text": "Run node tools/playwright/evaluate-3566687.mjs 3566687-col-only on a quiet, preflight-approved Lab workspace.",
+          "how": "each",
+          "lookFor": "The run records per-table screenshots, Chromium accessibility snapshots, Guidepup virtual phrases, axe results, and exact Before/After markup differences."
+        }
+      ],
+      "expected": "After adds scope=col to #header th cells without explicit scope. Body and footer header scopes, explicit scope values, ids, headers associations, captions, and cell content remain unchanged.",
+      "actual": "Not run in this variant. Prior fixture evidence is in reports/issues/3566687/BROWSER-MATRIX.md and EVIDENCE.md; this registered comparison uses the Drupal-rendered fixture.",
+      "observe": [
+        {
+          "label": "Column-header association is programmatically exposed in ordinary tables",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "Explicit scope values and explicit headers/id associations are preserved",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "Row-header and section-heading behavior is unchanged by the column-only proposal",
+          "expectBefore": true,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "The Drupal recipe fixture renders all expected table cases on both sides",
+          "probe": "document.querySelectorAll('table[data-case]').length === 19",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "The recommended change scopes unscoped header-row th cells as columns",
+          "probe": "[...document.querySelectorAll('table[data-case] thead th')].filter(th => !['row','col','rowgroup','colgroup'].includes(th.getAttribute('scope'))).length === 0",
+          "expect": true,
+          "kind": "fix"
+        },
+        {
+          "label": "No body or footer row-header scope is added by this column-only proposal",
+          "probe": "[...document.querySelectorAll('table[data-case] tbody th, table[data-case] tfoot th')].some(th => !th.hasAttribute('scope'))",
+          "expect": true,
+          "kind": "regression"
+        },
+        {
+          "label": "Existing explicit scope and headers/id associations remain present",
+          "probe": "document.querySelector('#t-explicit-scope-preserved thead th[scope=colgroup][id=rg-region]') !== null && document.querySelector('#t-explicit-headers-id tbody td[headers~=h-age]') !== null",
+          "expect": true,
+          "kind": "regression"
+        }
+      ],
+      "pages": [
+        "/repro-3566687"
+      ],
+      "demo": {
+        "start": "/repro-3566687"
+      },
+      "executionEvidence": null
+    },
+    {
       "slug": "3587661-pinned",
       "issue": "3587661",
       "label": "#3587661: Missing labels in \"Limited files with a single pre-existing value (required) field.\", pinned core",
