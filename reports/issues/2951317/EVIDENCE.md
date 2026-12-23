@@ -126,3 +126,49 @@ of the October run evidence.
   verdict is `mixed` because of the single regression and the diagnostic rows, not because of a harness failure.
 - No person-led keyboard or screen-reader pass; no contributed module was installed; no Firefox/WebKit/dark/forced/narrow
   runs are included unless a separate run directory says so.
+
+## Candidate follow-up on MR !15536 (2026-12-22)
+
+DRAFT. Local candidate only; nothing is pushed or posted. It does not replace any earlier section.
+
+| Identity | Value |
+|---|---|
+| Core, both sides | `2fd326b217889363b257323ad0d3f56445f78bab` (main, 2026-12-22) |
+| Prior MR tip | `c76e92449272afc950f8973ed14ccf02ff4a10be` |
+| Variant | `2951317-candidate-native-validation` (fixture v3, `enable_html5_validation` on both sides) |
+| Candidate patch SHA-256 | `79c6b167cf83370648e9eb80c9f7327cf822e7a9889fb08d658cf7ad1c8f15f2` |
+| Interdiff SHA-256 | `a954b8a64f43bfdd8939d6109d459556df2b22d040088f4f80d80028cbc3adff` |
+
+The interdiff from the MR tip changes 3 files: `core/misc/states.js`, the `JavascriptStatesForm` fixture and `JavascriptStatesTest`. In `states.js` the radios handling now runs only when the event target has `role="radiogroup"`. A required state on a container no longer reaches radios inside it. The legend marker removal for other targets is back to `label.js-form-required`. A custom validity message set by another script is neither replaced nor cleared.
+
+Checks: the full patch validates on `2fd326b2` (parse, pre-image blobs, apply, whitespace). The MR patch plus the interdiff gives the same tree as the full patch. The interdiff applies to `c76e9244`.
+
+Tests, run through scripts/try-tests.mjs on the refreshed pair:
+
+| Test | Before | After |
+|---|---|---|
+| JavascriptStatesTest | OK, 1 test, 272 assertions | OK, 3 tests, 321 assertions |
+| ElementTest | OK, 1 test, 102 assertions | OK, 2 tests, 106 assertions |
+| FormTest | OK, 16 tests, 644 assertions | OK, 16 tests, 644 assertions |
+
+The new `testRequiredStateLeavesOtherRadiosAlone` fails with `states.js` from `c76e9244` and with the previous candidate (the radios inside the container have 0 required inputs, expected 2) and passes with this change. Run as a diagnostic in the After checkout, which was restored afterwards.
+
+Native replay (Chromium, light, 1280x900, scripted): Before sent one POST on an empty submit; After sent none and focus moved to the required radio. A valid choice and keyboard submit were accepted. Introduced regressions: none.
+
+Not verified: the Umami MultipleRequestsPerformanceTest, which skips on SQLite ("only run on MySQL"); pipeline 1053292 failed that test on the MR with ScriptBytes 3045573 against an upper bound of 3043415, so its range is expected to need updating, and the candidate adds more JavaScript; Firefox, WebKit, forced colors, a person-led keyboard pass and screen readers.
+
+### MR movement and CI (2026-12-22)
+
+Read with `git fetch` and the public GitLab API; no discussion threads were read (HTTP 401).
+
+| Item | Value |
+|---|---|
+| MR tip now | `20d69434c4a059536b1f387f61eb9aa6caf0febf` (merge of `drupal:main`) |
+| Earlier follow-up on the branch | `db06c93d88b9ca3136463479c045ee1134b9c385` |
+| Latest MR pipeline | 1118576, 2026-12-22, failed; 1118575 was canceled |
+| Blocking failure | `MultipleRequestsPerformanceTest::testUmamiPerformance`: ScriptBytes 3046473, allowed 3039415 to 3043415 |
+| Pipeline 1053292 (2026-11-18) | same test: ScriptBytes 3045573 |
+| Where the expected value is stored | `core/profiles/demo_umami/tests/src/FunctionalJavascript/MultipleRequestsPerformanceTestAssertions/umamiNodeAddEditor.yml`, `ScriptBytes: 3041415` |
+
+The interdiff to the current tip (`branches/2951317-interdiff-mr-tip-20d69434-to-candidate.patch`, SHA-256 `209b8d2d7a57195b51537c82f3310c860b5e7b8bf14d581bb64d766782a84aba`) applies to that tip. The revised code adds JavaScript, so the ScriptBytes value must be taken from the next CI run on the pushed commit. The Umami test cannot run in the lab (SQLite).
+

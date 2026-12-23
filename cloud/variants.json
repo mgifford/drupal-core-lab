@@ -1594,16 +1594,16 @@
         "status_code": 14,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-12-02",
-        "comments": 39,
+        "changed": "2026-12-09",
+        "comments": 41,
         "title": "Accessibility fixes for Admin theme's node add/edit sidebar toggle control",
-        "since": "2026-12-07",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility"
         ],
         "mr": {
           "state": "opened",
-          "sha": "57049372",
+          "sha": "bb83b79c",
           "draft": false
         }
       },
@@ -1804,16 +1804,16 @@
         "status_code": 14,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-12-02",
-        "comments": 39,
+        "changed": "2026-12-09",
+        "comments": 41,
         "title": "Accessibility fixes for Admin theme's node add/edit sidebar toggle control",
-        "since": "2026-12-07",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility"
         ],
         "mr": {
           "state": "opened",
-          "sha": "57049372",
+          "sha": "bb83b79c",
           "draft": false
         }
       },
@@ -2186,14 +2186,14 @@
       "label": "#3606655: Allow user-configurable UI settings - starting with dark mode, pinned core",
       "description": "Before: user profile has no Color scheme setting and <html> has no data-color-scheme. After (MR !16432): profile form /user/1/edit has Color scheme radios Light/Dark/System and every page carries <html data-color-scheme>. Open /user/1/edit in both frames and compare the bottom of the form, then inspect the <html> attribute.",
       "issueMeta": {
-        "status": "Needs review",
-        "status_code": 8,
+        "status": "Needs work",
+        "status_code": 13,
         "priority": "Normal",
         "category": "Feature request",
-        "changed": "2026-11-04",
-        "comments": 114,
+        "changed": "2026-12-09",
+        "comments": 116,
         "title": "Allow user-configurable UI settings - starting with dark mode",
-        "since": "2026-11-26",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "Performance",
@@ -2202,7 +2202,7 @@
         ],
         "mr": {
           "state": "opened",
-          "sha": "170be9e3",
+          "sha": "3e80f41a",
           "draft": false
         }
       },
@@ -2283,14 +2283,14 @@
       "label": "#3606655: same steps against the LATEST core main",
       "description": "Before: user profile has no Color scheme setting and <html> has no data-color-scheme. After (MR !16432): profile form /user/1/edit has Color scheme radios Light/Dark/System and every page carries <html data-color-scheme>. Open /user/1/edit in both frames and compare the bottom of the form, then inspect the <html> attribute.",
       "issueMeta": {
-        "status": "Needs review",
-        "status_code": 8,
+        "status": "Needs work",
+        "status_code": 13,
         "priority": "Normal",
         "category": "Feature request",
-        "changed": "2026-11-04",
-        "comments": 114,
+        "changed": "2026-12-09",
+        "comments": 116,
         "title": "Allow user-configurable UI settings - starting with dark mode",
-        "since": "2026-11-26",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "Performance",
@@ -2299,7 +2299,7 @@
         ],
         "mr": {
           "state": "opened",
-          "sha": "170be9e3",
+          "sha": "3e80f41a",
           "draft": false
         }
       },
@@ -6405,7 +6405,7 @@
       "slug": "2951317-native-validation",
       "issue": "2951317",
       "label": "#2951317: Radios element missing required attribute, pinned core, native validation on",
-      "description": "Minimal native-validation comparison at the MR merge base: one required radio group, enable_html5_validation on for both sides (recipe repro_2951317_native). Default-novalidate scenarios stay in 2951317-regression.",
+      "description": "Native browser validation of one required radio group on the pinned core, with enable_html5_validation on for both sides (recipe repro_2951317_native).",
       "issueMeta": {
         "status": "Needs work",
         "status_code": 13,
@@ -6436,75 +6436,91 @@
       "after": {},
       "steps": [
         {
-          "text": "Open the native-validation form on both sides. The recipe installs the same test-only fixture and turns on enable_html5_validation.",
+          "text": "Open the native-validation form on both sides (the recipe turned on enable_html5_validation and installed the same test-only fixture).",
           "how": "recipe",
-          "lookFor": "Required color, Required color with default, Optional color, and Dynamic color. The form has no novalidate attribute."
+          "lookFor": "One required group, Native required choice (Native A, Native B), one optional group, Native optional choice (Native C, Native D), and a Save native form button. The form has no novalidate attribute."
         },
         {
-          "text": "Select None, then toggle Require a dynamic color on. Fill Required color and activate Save.",
+          "text": "With nothing chosen, Tab to Save native form and press Enter.",
           "how": "each",
-          "lookFor": "After: the browser blocks Save, focus moves to the invalid Dynamic color group, and no POST is sent. Before: record what happens; the group is not required."
+          "lookFor": "After: the browser blocks the submit with a message at Native required choice, focus moves to its first radio, and the page does not reload. Before: the page is submitted and Drupal's own server-side required error appears."
         },
         {
-          "text": "Choose a real color in Dynamic color and activate Save again.",
+          "text": "Choose Native A with the arrow keys, then activate Save native form again.",
           "how": "each",
-          "lookFor": "The error clears and Save succeeds (Test form accepted)."
+          "lookFor": "Both sides: Native form accepted. No content was saved."
         },
         {
-          "text": "Check visible focus and the browser's error message with the keyboard only.",
+          "text": "Reload and Tab through the form with the keyboard only. Leave Native optional choice empty and save.",
           "how": "each",
-          "lookFor": "Focus indicator is visible and the message names the group."
+          "lookFor": "Visible focus on each radio. The required cue is on the group legend, not on each option. The optional group never blocks Save."
         }
       ],
-      "expected": "After: with native validation on, Save is blocked while a hidden None choice is selected and the group is required; it succeeds after a real choice.",
-      "actual": "Before: static required attributes are on fieldsets, dynamic inputs remain optional. Both sides have enable_html5_validation on, so forms render without novalidate; to be confirmed by the first run.",
+      "expected": "After: with enable_html5_validation on, the browser blocks Save while Native required choice is empty, and Save succeeds after a choice. Before: the browser does not block the empty submit.",
+      "actual": "Before: required sits on the fieldset, which the browser does not validate, so the empty form is submitted and only Drupal's server-side check stops it. Both sides render without novalidate.",
       "observe": [
         {
-          "label": "Only the legend has a required marker, not each option label",
-          "expectBefore": true,
-          "expectAfter": true
-        },
-        {
-          "label": "When native HTML5 validation is enabled, Save blocks hidden None until a real color is chosen; otherwise record not applicable",
+          "label": "Save with nothing chosen is blocked by the browser, without a page reload",
           "expectBefore": false,
           "expectAfter": true
         },
         {
-          "label": "Toggling required off restores the existing None selection",
+          "label": "Focus moves to the Native required choice group after the blocked submit",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "After choosing Native A, Save succeeds and shows Native form accepted",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "The required cue is on the legend only, not on each option label",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "The optional group never blocks Save",
           "expectBefore": true,
           "expectAfter": true
         }
       ],
       "checks": [
         {
-          "label": "Shared fixture has all four groups",
+          "label": "The native form has both groups and a Save button",
           "kind": "precondition",
-          "probe": "['static_required','static_default','optional','dynamic'].every(n => document.querySelectorAll('input[type=radio][name='+n+']').length >= 2)",
+          "probe": "document.querySelectorAll('input[type=radio][name=n_required]').length === 2 && document.querySelectorAll('input[type=radio][name=n_optional]').length === 2 && !!document.querySelector('input[name=n_required]').form.querySelector('[type=submit]')",
           "expect": true
         },
         {
-          "label": "Static required inputs carry required",
-          "kind": "fix",
-          "probe": "[...document.querySelectorAll('input[name=static_required]')].length === 2 && [...document.querySelectorAll('input[name=static_required]')].every(e => e.required)",
+          "label": "Native validation is on: the form has no novalidate",
+          "kind": "precondition",
+          "probe": "document.querySelector('input[name=n_required]').form.noValidate === false",
           "expect": true
         },
         {
-          "label": "No required attribute on static radios fieldset",
+          "label": "Required radios carry required on the inputs",
           "kind": "fix",
-          "probe": "!!document.querySelector('input[name=static_required]') && !document.querySelector('input[name=static_required]').closest('fieldset').hasAttribute('required')",
+          "probe": "[...document.querySelectorAll('input[type=radio][name=n_required]')].length === 2 && [...document.querySelectorAll('input[type=radio][name=n_required]')].every(e => e.required)",
+          "expect": true
+        },
+        {
+          "label": "The fieldset does not carry required",
+          "kind": "fix",
+          "probe": "!document.querySelector('input[name=n_required]').closest('fieldset').hasAttribute('required')",
+          "expect": true
+        },
+        {
+          "label": "An empty required group reports valueMissing",
+          "kind": "fix",
+          "probe": "document.querySelector('input[name=n_required]').validity.valueMissing",
           "expect": true
         },
         {
           "label": "Optional radios remain optional",
           "kind": "regression",
-          "probe": "document.querySelectorAll('input[name=optional][required]').length",
-          "expect": 0
-        },
-        {
-          "label": "Default selection remains Blue",
-          "kind": "regression",
-          "probe": "document.querySelector('input[name=static_default]:checked')?.value",
-          "expect": "blue"
+          "probe": "document.querySelectorAll('input[name=n_optional][required]').length === 0",
+          "expect": true
         }
       ],
       "pages": [
@@ -6788,6 +6804,234 @@
       "actual": "See reports/issues/2951317/REGRESSION-INVESTIGATION.md and the run's results.json.",
       "pages": [
         "/admin/config/development/lab-radios-2951317/regression"
+      ],
+      "executionEvidence": null
+    },
+    {
+      "slug": "2951317-candidate-regression",
+      "issue": "2951317",
+      "label": "#2951317: Required radios candidate, regression",
+      "description": "Compare Drupal main with the proposed required radios fix including custom error preservation.",
+      "issueMeta": {
+        "status": "Needs work",
+        "status_code": 13,
+        "priority": "Normal",
+        "category": "Bug report",
+        "changed": "2026-11-28",
+        "comments": 130,
+        "title": "Radios element missing \"required\" attribute",
+        "since": "2026-11-30",
+        "tags": [
+          "Accessibility",
+          "aria",
+          "CSS",
+          "Nashville2018",
+          "DrupalEurope",
+          "Needs accessibility review",
+          "wcag131",
+          "Needs Review Queue Initiative",
+          "Bug Smash Initiative"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "c76e9244",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Open the extended regression fixture on both sides. Confirm all scenario sections A-I render and the original route still renders.",
+          "how": "recipe",
+          "lookFor": "Distinct field names and triggers; no JavaScript errors."
+        },
+        {
+          "text": "A: inspect the independent static required/default/optional groups and the required/optional textfields. Toggle the unrelated checkbox.",
+          "how": "each",
+          "lookFor": "Required attributes and markers stay on the intended elements only."
+        },
+        {
+          "text": "B: toggle each group's own trigger separately, then both together.",
+          "how": "each",
+          "lookFor": "One group becoming required must not change the other."
+        },
+        {
+          "text": "C: toggle the checkbox that applies a required state to the enclosing fieldset. Repeat off/on/off.",
+          "how": "each",
+          "lookFor": "Record whether the explicitly required first group loses its required attribute and marker, and whether the optional second group gains them. Classify supportedness separately."
+        },
+        {
+          "text": "D: repeat representative cases with a container, details and a nested fieldset.",
+          "how": "each",
+          "lookFor": "Same isolation question as C; note unsupported wrappers."
+        },
+        {
+          "text": "E: exercise neither/one/both _none selections and the shared wrapper trigger, then the generic _none group.",
+          "how": "each",
+          "lookFor": "Validity and validity messages must not come from another group."
+        },
+        {
+          "text": "F: toggle the marker fieldset. Inspect enclosing and nested legends, option labels and textfield labels.",
+          "how": "each",
+          "lookFor": "Removing a state must not strip required markers from unrelated descendants."
+        },
+        {
+          "text": "G: with the independent custom validity message present, enable required with None selected, choose a real option, disable required, repeat.",
+          "how": "each",
+          "lookFor": "Whether the foreign message is overwritten or lost."
+        },
+        {
+          "text": "H: inspect disabled first/selected/mixed options and dynamically disable the group while required.",
+          "how": "each",
+          "lookFor": "Which option owns custom validity, which element can receive focus, willValidate."
+        },
+        {
+          "text": "I: replace the AJAX group, toggle its required state, select, replace again, repeat.",
+          "how": "each",
+          "lookFor": "Current inputs have handlers; no duplicate listeners or stale references."
+        }
+      ],
+      "expected": "Required groups expose required inputs and preserve selections and independent validation errors. Optional groups stay optional.",
+      "actual": "Pending replay on this revision.",
+      "checks": [
+        {
+          "label": "Extended fixture present",
+          "kind": "precondition",
+          "probe": "['a_required','b_group_one','b_group_two','c_first','c_second','d_con_first','d_det_first','d_nest_first','e_group_one','e_group_two','e_generic_none','g_group','h_disabled_first','i_group'].every(n => document.querySelectorAll('input[type=radio][name='+n+']').length >= 2)",
+          "expect": true
+        }
+      ],
+      "pages": [
+        "/admin/config/development/lab-radios-2951317",
+        "/admin/config/development/lab-radios-2951317/regression"
+      ],
+      "executionEvidence": null
+    },
+    {
+      "slug": "2951317-candidate-native-validation",
+      "issue": "2951317",
+      "label": "#2951317: Required radios candidate, native-validation",
+      "description": "Compare Drupal main with the proposed required radios fix including custom error preservation.",
+      "issueMeta": {
+        "status": "Needs work",
+        "status_code": 13,
+        "priority": "Normal",
+        "category": "Bug report",
+        "changed": "2026-11-28",
+        "comments": 130,
+        "title": "Radios element missing \"required\" attribute",
+        "since": "2026-11-30",
+        "tags": [
+          "Accessibility",
+          "aria",
+          "CSS",
+          "Nashville2018",
+          "DrupalEurope",
+          "Needs accessibility review",
+          "wcag131",
+          "Needs Review Queue Initiative",
+          "Bug Smash Initiative"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "c76e9244",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Open the native-validation form on both sides (the recipe turned on enable_html5_validation and installed the same test-only fixture).",
+          "how": "recipe",
+          "lookFor": "One required group, Native required choice (Native A, Native B), one optional group, Native optional choice (Native C, Native D), and a Save native form button. The form has no novalidate attribute."
+        },
+        {
+          "text": "With nothing chosen, Tab to Save native form and press Enter.",
+          "how": "each",
+          "lookFor": "After: the browser blocks the submit with a message at Native required choice, focus moves to its first radio, and the page does not reload. Before: the page is submitted and Drupal's own server-side required error appears."
+        },
+        {
+          "text": "Choose Native A with the arrow keys, then activate Save native form again.",
+          "how": "each",
+          "lookFor": "Both sides: Native form accepted. No content was saved."
+        },
+        {
+          "text": "Reload and Tab through the form with the keyboard only. Leave Native optional choice empty and save.",
+          "how": "each",
+          "lookFor": "Visible focus on each radio. The required cue is on the group legend, not on each option. The optional group never blocks Save."
+        }
+      ],
+      "expected": "After: with enable_html5_validation on, the browser blocks Save while Native required choice is empty, focus moves to the group, and Save succeeds after a choice. Before: the browser does not block the empty submit.",
+      "actual": "Scripted replay on this revision (2026-12-22, Chromium, core 2fd326b2): After blocked the empty submit with 0 POSTs and focused the group; Before sent 1 POST. Person-led keyboard pass pending.",
+      "observe": [
+        {
+          "label": "Save with nothing chosen is blocked by the browser, without a page reload",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "Focus moves to the Native required choice group after the blocked submit",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "After choosing Native A, Save succeeds and shows Native form accepted",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "The required cue is on the legend only, not on each option label",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "label": "The optional group never blocks Save",
+          "expectBefore": true,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "The native form has both groups and a Save button",
+          "kind": "precondition",
+          "probe": "document.querySelectorAll('input[type=radio][name=n_required]').length === 2 && document.querySelectorAll('input[type=radio][name=n_optional]').length === 2 && !!document.querySelector('input[name=n_required]').form.querySelector('[type=submit]')",
+          "expect": true
+        },
+        {
+          "label": "Native validation is on: the form has no novalidate",
+          "kind": "precondition",
+          "probe": "document.querySelector('input[name=n_required]').form.noValidate === false",
+          "expect": true
+        },
+        {
+          "label": "Required radios carry required on the inputs",
+          "kind": "fix",
+          "probe": "[...document.querySelectorAll('input[type=radio][name=n_required]')].length === 2 && [...document.querySelectorAll('input[type=radio][name=n_required]')].every(e => e.required)",
+          "expect": true
+        },
+        {
+          "label": "The fieldset does not carry required",
+          "kind": "fix",
+          "probe": "!document.querySelector('input[name=n_required]').closest('fieldset').hasAttribute('required')",
+          "expect": true
+        },
+        {
+          "label": "An empty required group reports valueMissing",
+          "kind": "fix",
+          "probe": "document.querySelector('input[name=n_required]').validity.valueMissing",
+          "expect": true
+        },
+        {
+          "label": "Optional radios remain optional",
+          "kind": "regression",
+          "probe": "document.querySelectorAll('input[name=n_optional][required]').length === 0",
+          "expect": true
+        }
+      ],
+      "pages": [
+        "/admin/config/development/lab-radios-2951317/native"
       ],
       "executionEvidence": null
     },
@@ -7396,14 +7640,14 @@
       "label": "#3587661: Missing labels in \"Limited files with a single pre-existing value (required) field.\", pinned core",
       "description": "A file field that allows more than one value, with \"Enable Display field\" on, shows each uploaded file in a table. The checkbox in its \"Display\" column has no label and no accessible name. After (MR !16335) adds an aria-label; the 3587661-proposal variant keeps a visually hidden label instead.",
       "issueMeta": {
-        "status": "Fixed",
-        "status_code": 2,
+        "status": "Closed (fixed)",
+        "status_code": 7,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-29",
-        "comments": 33,
+        "changed": "2026-12-13",
+        "comments": 34,
         "title": "Missing labels in \"Limited files with a single pre-existing value (required) field.\"",
-        "since": "2026-11-30",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "theming tools",
@@ -7482,14 +7726,14 @@
       "label": "#3587661: same steps against the LATEST core main",
       "description": "A file field that allows more than one value, with \"Enable Display field\" on, shows each uploaded file in a table. The checkbox in its \"Display\" column has no label and no accessible name. After (MR !16335) adds an aria-label; the 3587661-proposal variant keeps a visually hidden label instead.",
       "issueMeta": {
-        "status": "Fixed",
-        "status_code": 2,
+        "status": "Closed (fixed)",
+        "status_code": 7,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-29",
-        "comments": 33,
+        "changed": "2026-12-13",
+        "comments": 34,
         "title": "Missing labels in \"Limited files with a single pre-existing value (required) field.\"",
-        "since": "2026-11-30",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "theming tools",
@@ -7568,14 +7812,14 @@
       "label": "#3587661: the visually hidden label proposal (FileThemeHooks) with its test, pinned core",
       "description": "Instead of the MR's aria-label: keep the checkbox's own label in the multiple-value table and hide it visually (#title_display = 'invisible' in FileThemeHooks::preprocessFileWidgetMultiple()), with a test in FileFieldDisplayTest that checks the label on the edit form and after a save error, without and with Inline Form Errors.",
       "issueMeta": {
-        "status": "Fixed",
-        "status_code": 2,
+        "status": "Closed (fixed)",
+        "status_code": 7,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-29",
-        "comments": 33,
+        "changed": "2026-12-13",
+        "comments": 34,
         "title": "Missing labels in \"Limited files with a single pre-existing value (required) field.\"",
-        "since": "2026-11-30",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "theming tools",
@@ -7663,7 +7907,7 @@
         "changed": "2026-10-18",
         "comments": 38,
         "title": "Introduce a new Menu UI to resolve memory issues and improve user experience",
-        "since": "2026-12-07",
+        "since": "2026-12-15",
         "tags": [
           "Needs usability review",
           "Needs accessibility review",
@@ -7673,7 +7917,7 @@
         ],
         "mr": {
           "state": "opened",
-          "sha": "a1312236",
+          "sha": "a498b1f0",
           "draft": false
         }
       },
@@ -7806,7 +8050,7 @@
         "changed": "2026-10-18",
         "comments": 38,
         "title": "Introduce a new Menu UI to resolve memory issues and improve user experience",
-        "since": "2026-12-07",
+        "since": "2026-12-15",
         "tags": [
           "Needs usability review",
           "Needs accessibility review",
@@ -7816,7 +8060,7 @@
         ],
         "mr": {
           "state": "opened",
-          "sha": "a1312236",
+          "sha": "a498b1f0",
           "draft": false
         }
       },
@@ -7902,7 +8146,7 @@
         "changed": "2026-10-18",
         "comments": 38,
         "title": "Introduce a new Menu UI to resolve memory issues and improve user experience",
-        "since": "2026-12-07",
+        "since": "2026-12-15",
         "tags": [
           "Needs usability review",
           "Needs accessibility review",
@@ -7912,7 +8156,7 @@
         ],
         "mr": {
           "state": "opened",
-          "sha": "a1312236",
+          "sha": "a498b1f0",
           "draft": false
         }
       },
@@ -8027,7 +8271,7 @@
         "changed": "2026-10-18",
         "comments": 38,
         "title": "Introduce a new Menu UI to resolve memory issues and improve user experience",
-        "since": "2026-12-07",
+        "since": "2026-12-15",
         "tags": [
           "Needs usability review",
           "Needs accessibility review",
@@ -8037,7 +8281,7 @@
         ],
         "mr": {
           "state": "opened",
-          "sha": "a1312236",
+          "sha": "a498b1f0",
           "draft": false
         }
       },
@@ -8161,14 +8405,14 @@
       "label": "#3615469: Maintenance form login link, pinned core",
       "description": "Compare pristine core with MR !16609 on the maintenance settings form. The login link gains page; the full sentence and destinations remain unchanged. Desktop evidence does not reproduce the reported iOS VoiceOver behavior.",
       "issueMeta": {
-        "status": "Fixed",
-        "status_code": 2,
+        "status": "Closed (fixed)",
+        "status_code": 7,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-28",
-        "comments": 23,
+        "changed": "2026-12-12",
+        "comments": 24,
         "title": "Change link text on Maintenance mode form to 'user login page'",
-        "since": "2026-11-30",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility"
         ],
@@ -8248,14 +8492,14 @@
       "label": "#3615469: Same MR on latest core main",
       "description": "Compare pristine core with MR !16609 on the maintenance settings form. The login link gains page; the full sentence and destinations remain unchanged. Desktop evidence does not reproduce the reported iOS VoiceOver behavior.",
       "issueMeta": {
-        "status": "Fixed",
-        "status_code": 2,
+        "status": "Closed (fixed)",
+        "status_code": 7,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-28",
-        "comments": 23,
+        "changed": "2026-12-12",
+        "comments": 24,
         "title": "Change link text on Maintenance mode form to 'user login page'",
-        "since": "2026-11-30",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility"
         ],
@@ -10158,14 +10402,14 @@
       "comparisonGroup": "3637339-focus",
       "comparisonLabel": "Core to MR",
       "issueMeta": {
-        "status": "Needs review",
-        "status_code": 8,
+        "status": "Reviewed & tested by the community",
+        "status_code": 14,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-24",
-        "comments": 10,
+        "changed": "2026-12-08",
+        "comments": 11,
         "title": "Skip to main content link is not using the selected focus color in light and dark mode",
-        "since": "2026-11-25",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "Usability"
@@ -10252,14 +10496,14 @@
       "comparisonGroup": "3637339-focus",
       "comparisonLabel": "Core to MR",
       "issueMeta": {
-        "status": "Needs review",
-        "status_code": 8,
+        "status": "Reviewed & tested by the community",
+        "status_code": 14,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-24",
-        "comments": 10,
+        "changed": "2026-12-08",
+        "comments": 11,
         "title": "Skip to main content link is not using the selected focus color in light and dark mode",
-        "since": "2026-11-25",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "Usability"
@@ -10346,14 +10590,14 @@
       "comparisonGroup": "3637339-focus",
       "comparisonLabel": "MR to experimental clearance",
       "issueMeta": {
-        "status": "Needs review",
-        "status_code": 8,
+        "status": "Reviewed & tested by the community",
+        "status_code": 14,
         "priority": "Normal",
         "category": "Bug report",
-        "changed": "2026-11-24",
-        "comments": 10,
+        "changed": "2026-12-08",
+        "comments": 11,
         "title": "Skip to main content link is not using the selected focus color in light and dark mode",
-        "since": "2026-11-25",
+        "since": "2026-12-15",
         "tags": [
           "Accessibility",
           "Usability"

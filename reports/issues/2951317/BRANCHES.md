@@ -51,3 +51,19 @@ as After. The After environment for the main comparison remains the **unmodified
 separate experiment. Both sides were built and the guard was evaluated in
 `playwright/2026-11-29T11-09-00-543Z-chromium-light-1280x900/`: G2 fails on the MR-only side and passes with the guard,
 and every other After-side outcome is unchanged.
+
+## Local candidate and interdiffs (2026-12-22)
+
+The MR branch moved after the November comparison. Verified with `git fetch` on `git@git.drupal.org:issue/drupal-2951317.git`:
+
+- `db06c93d88` "Addressing my comments and the broken pipeline." (Mike Gifford): its added and removed lines are those of the first follow-up, the custom-validity guard, on top of `c76e9244`.
+- `20d69434c4` merge of `drupal:main` into the MR branch: the current tip.
+
+| Patch | What it is | Applies to | Files | SHA-256 |
+|---|---|---|---|---|
+| [`branches/2951317-interdiff-mr-tip-20d69434-to-candidate.patch`](branches/2951317-interdiff-mr-tip-20d69434-to-candidate.patch) | **The interdiff to use.** What the revised candidate adds on top of the current MR tip. | MR tip `20d69434c4` (`git apply --check` passes) | 3 (+87, -2) | `209b8d2d7a57195b51537c82f3310c860b5e7b8bf14d581bb64d766782a84aba` |
+| [`branches/2951317-interdiff-mr-c76e9244-to-candidate.patch`](branches/2951317-interdiff-mr-c76e9244-to-candidate.patch) | Cumulative, for reading: everything since Mohit's `c76e9244`. Does not apply to the moved branch. | `c76e92449272` | 3 (+123, -5) | `a954b8a64f43bfdd8939d6109d459556df2b22d040088f4f80d80028cbc3adff` |
+| [`branches/2951317-required-radios.patch`](branches/2951317-required-radios.patch) | The full candidate against main `2fd326b2`, used by the `2951317-candidate-*` variants. | main `2fd326b2` | 10 | `79c6b167cf83370648e9eb80c9f7327cf822e7a9889fb08d658cf7ad1c8f15f2` |
+
+The interdiff to the tip changes `core/misc/states.js` (the radios handling runs only for an element with `role="radiogroup"`; the marker removal for other targets is back to `label.js-form-required`), the `JavascriptStatesForm` fixture and `JavascriptStatesTest` (`testRequiredStateLeavesOtherRadiosAlone`). Applied to the tip, the three files are byte-identical to the checkout the tests ran on. Patch order for `2951317-candidate-native-validation` and `2951317-candidate-regression`: Before = fixture v3; After = fixture v3, then `2951317-required-radios.patch`.
+
