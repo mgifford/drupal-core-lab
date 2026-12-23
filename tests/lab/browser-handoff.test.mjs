@@ -9,6 +9,20 @@ test('a comparison link round-trips pages, settings, scroll and forced-color not
   assert.deepEqual(readHandoff(handoffHash(snapshot())), cleanHandoff(snapshot()));
   assert.equal(readHandoff(''), null);
 });
+test('current and legacy mobile widths survive a comparison link', () => {
+  for (const width of ['320px', '375px']) {
+    const data = snapshot();
+    data.controls.width = width;
+    assert.equal(readHandoff(handoffHash(data)).controls.width, width);
+  }
+});
+test('slider comparisons retain their position within the frame', () => {
+  const data = snapshot();
+  for (const [split, expected] of [[-1, 0], [38, 38], [105, 100]]) {
+    data.controls = { view: 'slider', split };
+    assert.deepEqual(readHandoff(handoffHash(data)).controls, { view: 'slider', split: expected });
+  }
+});
 test('handoff excludes arbitrary fields and rejects external paths and login URLs', () => {
   const s = snapshot(); s.password = 'not transferred'; s.controls.password = 'not transferred';
   assert(!JSON.stringify(cleanHandoff(s)).includes('password'));

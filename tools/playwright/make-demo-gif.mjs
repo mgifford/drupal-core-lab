@@ -41,7 +41,7 @@ for (const f of [fb, fa]) await f.locator('details.details').first().evaluate((e
 await snap('Spot the difference: After marks the closed group that contains errors.', 3200);
 await page.check('input[name="theme"][value="dark"]'); await page.waitForTimeout(2000);
 await snap('Switch colour mode with one click: light, dark, or follow the OS.');
-await page.check('input[name="theme"][value="light"]'); await page.check('input[name="width"][value="375px"]'); await page.waitForTimeout(2500);
+await page.check('input[name="theme"][value="light"]'); await page.check('input[name="width"][value="320px"]'); await page.waitForTimeout(2500);
 await snap('Check mobile, tablet and desktop widths.');
 await page.check('input[name="width"][value="half"]'); await page.waitForTimeout(1500);
 await caption('Optional: live accessibility checks, forced colours, right to left, Lighthouse.'); await page.waitForTimeout(300);
