@@ -6015,6 +6015,176 @@
       "executionEvidence": null
     },
     {
+      "slug": "2574721-css-followup",
+      "issue": "2574721",
+      "label": "#2574721: current MR compared with the narrow-screen CSS follow-up",
+      "description": "Before: MR !17049 at 4210d5df. After: the same MR with the local 320px CSS follow-up. This comparison does not show pristine core.",
+      "issueMeta": {
+        "status": "Needs review",
+        "status_code": 8,
+        "priority": "Major",
+        "category": "Bug report",
+        "changed": "2026-12-01",
+        "comments": 96,
+        "title": "Provide access to action links in the modules page on small screens",
+        "since": "2026-12-07",
+        "tags": [
+          "Usability",
+          "drupaldevdays",
+          "wcag1410",
+          "DevDaysSeville",
+          "dcffm17",
+          "drupalbusinessdays17",
+          "Bug Smash Initiative",
+          "Accessibility",
+          "ddd2022",
+          "Needs issue summary update",
+          "Needs change record"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "55e34161",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Open the Extend page and find an installed module with operations.",
+          "how": "each",
+          "lookFor": "Module name and operations control"
+        },
+        {
+          "text": "Compare the pages at a 320px viewport and with increased text size.",
+          "how": "each",
+          "lookFor": "Whether names and operation controls fit without clipping"
+        },
+        {
+          "text": "Open an operations control with the mouse and keyboard.",
+          "how": "each",
+          "lookFor": "Visible focus, menu placement and usable links"
+        }
+      ],
+      "expected": "The local CSS follow-up keeps module names and operations usable at narrow widths without clipping.",
+      "actual": "The current MR uses a fixed operations column width; compare its layout with the local follow-up.",
+      "observe": [
+        {
+          "question": "At 320px, are module names and operations visible without clipping?",
+          "expectBefore": true,
+          "expectAfter": true
+        },
+        {
+          "question": "Do the operations remain usable with keyboard and mouse?",
+          "expectBefore": true,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "Modules table is present",
+          "probe": "document.querySelector('table.responsive-enabled') !== null",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Module operations are present",
+          "probe": "document.querySelector('.dropbutton-wrapper') !== null",
+          "expect": true,
+          "kind": "precondition"
+        }
+      ],
+      "pages": [
+        "/admin/modules"
+      ],
+      "executionEvidence": null
+    },
+    {
+      "slug": "2574721-main-followup",
+      "issue": "2574721",
+      "label": "#2574721: Drupal core main compared with the MR and CSS follow-up",
+      "description": "Before: unpatched Drupal core main at 2fd326b2. After: the same core with MR !17049 at 4210d5df and the local 320px CSS follow-up.",
+      "issueMeta": {
+        "status": "Needs review",
+        "status_code": 8,
+        "priority": "Major",
+        "category": "Bug report",
+        "changed": "2026-12-01",
+        "comments": 96,
+        "title": "Provide access to action links in the modules page on small screens",
+        "since": "2026-12-07",
+        "tags": [
+          "Usability",
+          "drupaldevdays",
+          "wcag1410",
+          "DevDaysSeville",
+          "dcffm17",
+          "drupalbusinessdays17",
+          "Bug Smash Initiative",
+          "Accessibility",
+          "ddd2022",
+          "Needs issue summary update",
+          "Needs change record"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "55e34161",
+          "draft": false
+        }
+      },
+      "before": {},
+      "after": {},
+      "steps": [
+        {
+          "text": "Open the Extend page and find an installed module with operations.",
+          "how": "each",
+          "lookFor": "Module name, description and available operation links"
+        },
+        {
+          "text": "Compare the pages at a 320px viewport and with increased text size.",
+          "how": "each",
+          "lookFor": "Whether names and operation controls fit without clipping"
+        },
+        {
+          "text": "Open the module operations with the mouse and keyboard.",
+          "how": "each",
+          "lookFor": "Visible focus, menu placement and usable links"
+        }
+      ],
+      "expected": "The MR and local CSS follow-up make available module operations visible and usable at narrow widths.",
+      "actual": "On unpatched core, module operations are inside the description column, which can be hidden on narrow screens.",
+      "observe": [
+        {
+          "question": "Are available module operations visible at 320px?",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "question": "Are the operations usable with keyboard and mouse?",
+          "expectBefore": false,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "Modules table is present",
+          "probe": "document.querySelector('table.responsive-enabled') !== null",
+          "expect": true,
+          "kind": "precondition"
+        },
+        {
+          "label": "Operations column is present",
+          "probe": "document.querySelector('th.operations, th.module-list__operations') !== null",
+          "expect": true,
+          "kind": "fix"
+        }
+      ],
+      "pages": [
+        "/admin/modules"
+      ],
+      "executionEvidence": null
+    },
+    {
       "slug": "2847425-pinned",
       "issue": "2847425",
       "label": "#2847425: #states visibility and requirement of managed_file (MR !7305), pinned core",

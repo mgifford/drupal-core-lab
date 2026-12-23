@@ -8,6 +8,16 @@ Issue fork: https://git.drupalcode.org/issue/drupal-2574721.git
 
 Last reviewed: 2026-11-25.
 
+## December 23 comparison artifacts
+
+- [MR diff](branches/2574721-mr-4210d5df.patch): MR tip `4210d5df`, based on core `2fd326b2`.
+- [Local CSS follow-up](branches/2574721-follow-up.patch): applied after the MR diff.
+- [Full combined patch](branches/2574721-main-followup-full.patch): applied to core `2fd326b2`.
+- [Interdiff](2574721-17049-to-320px.interdiff.txt): applied to MR tip `4210d5df`.
+
+The full patch and interdiff produced identical changes in the patch validator.
+The local follow-up is not part of the upstream MR.
+
 ## Historical patch artifacts
 
 The original MR patch was extracted on October 20, 2026, using `git diff <merge-base> <branch-tip>`.
