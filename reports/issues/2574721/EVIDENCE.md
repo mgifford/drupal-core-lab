@@ -2,6 +2,33 @@
 
 **DRAFT.** Recorded 2026-11-23. A person has not reviewed or posted this evidence.
 
+## December 23 main comparison
+
+This is a new comparison, not a repeat of the November tests below.
+
+| Side | Core commit | Patch stack |
+|---|---|---|
+| Before | `2fd326b217889363b257323ad0d3f56445f78bab` | None |
+| After | `2fd326b217889363b257323ad0d3f56445f78bab` | [MR diff](branches/2574721-mr-4210d5df.patch), then [local CSS follow-up](branches/2574721-follow-up.patch) |
+
+The MR diff is based on merge request tip `4210d5df7f41bc63bb38bcb8ce9715dc9926443a`.
+Its SHA-256 is `e985acc90652eb0dc0aa3a4a5889caaa5a0ecb533a0217ed1025e886710843f7`.
+The follow-up SHA-256 is `84a99974eb632af040b86a98800898ca433d18c66ba85b50a3bb8d5dd65b30a5`.
+The [full combined patch](branches/2574721-main-followup-full.patch) has SHA-256
+`afbb0749104ada0eab88ec66d5cd6ac1d0a7d8a2706717b1dd2bd707ff873007`.
+The [interdiff](2574721-17049-to-320px.interdiff.txt) is identical to the
+follow-up patch.
+
+Both patches passed the setup application check. The full patch applied cleanly
+and `patch-validate.mjs` confirmed it matches the MR plus the interdiff in all
+six changed files. The baseline had no tracked changes. Both `/admin/modules`
+pages loaded in the viewer after login. The login attempt initially produced
+403 responses before the pages loaded.
+
+No new keyboard, screen-reader, axe, zoom, forced-colours, cross-browser, or
+functional-test results are claimed for this revision. A real screen-reader
+pass was not done. Human visual and keyboard review remains necessary.
+
 ## Environments
 
 | Side | Environment | Core commit | Patch |

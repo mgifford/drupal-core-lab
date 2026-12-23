@@ -6,6 +6,16 @@ Merge request: [!17049](https://git.drupalcode.org/project/drupal/-/merge_reques
 
 Last reviewed: 2026-11-25.
 
+## December 23 comparison
+
+The `2574721-main-followup` comparison uses unpatched core `2fd326b2` for Before.
+After applies MR !17049 at `4210d5df` and a separate local narrow-screen CSS
+follow-up. This is not a review of the MR alone.
+
+Both Extend pages loaded in the viewer. This smoke check does not establish that
+the change is accessible or ready to commit. See [the comparison evidence](EVIDENCE.md#december-23-main-comparison)
+and [reproduction steps](REPRODUCE.md#december-23-main-comparison).
+
 ## Result
 
 The issue reproduces on core `main`. At 480px, the description column and its action links disappear from the module table.

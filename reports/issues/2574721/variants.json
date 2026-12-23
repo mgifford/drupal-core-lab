@@ -1,0 +1,133 @@
+[
+  {
+    "slug": "2574721-css-followup",
+    "extends": "2574721-pinned",
+    "label": "#2574721: current MR compared with the narrow-screen CSS follow-up",
+    "description": "Before: MR !17049 at 4210d5df. After: the same MR with the local 320px CSS follow-up. This comparison does not show pristine core.",
+    "core": {
+      "url": "https://git.drupalcode.org/issue/drupal-2574721.git",
+      "commit": "4210d5df7f41bc63bb38bcb8ce9715dc9926443a"
+    },
+    "before": {
+      "env": "before-2574721-css-followup",
+      "patches": []
+    },
+    "after": {
+      "env": "after-2574721-css-followup",
+      "patches": [
+        "reports/issues/2574721/branches/2574721-follow-up.patch"
+      ]
+    },
+    "steps": [
+      {
+        "text": "Open the Extend page and find an installed module with operations.",
+        "how": "each",
+        "lookFor": "Module name and operations control"
+      },
+      {
+        "text": "Compare the pages at a 320px viewport and with increased text size.",
+        "how": "each",
+        "lookFor": "Whether names and operation controls fit without clipping"
+      },
+      {
+        "text": "Open an operations control with the mouse and keyboard.",
+        "how": "each",
+        "lookFor": "Visible focus, menu placement and usable links"
+      }
+    ],
+    "expected": "The local CSS follow-up keeps module names and operations usable at narrow widths without clipping.",
+    "actual": "The current MR uses a fixed operations column width; compare its layout with the local follow-up.",
+    "checks": [
+      {
+        "label": "Modules table is present",
+        "probe": "document.querySelector('table.responsive-enabled') !== null",
+        "expect": true,
+        "kind": "precondition"
+      },
+      {
+        "label": "Module operations are present",
+        "probe": "document.querySelector('.dropbutton-wrapper') !== null",
+        "expect": true,
+        "kind": "precondition"
+      }
+    ],
+    "observe": [
+      {
+        "question": "At 320px, are module names and operations visible without clipping?",
+        "expectBefore": true,
+        "expectAfter": true
+      },
+      {
+        "question": "Do the operations remain usable with keyboard and mouse?",
+        "expectBefore": true,
+        "expectAfter": true
+      }
+    ]
+  },
+  {
+    "slug": "2574721-main-followup",
+    "extends": "2574721-pinned",
+    "label": "#2574721: Drupal core main compared with the MR and CSS follow-up",
+    "description": "Before: unpatched Drupal core main at 2fd326b2. After: the same core with MR !17049 at 4210d5df and the local 320px CSS follow-up.",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "2fd326b217889363b257323ad0d3f56445f78bab"
+    },
+    "before": {
+      "env": "before-2574721-main-followup",
+      "patches": []
+    },
+    "after": {
+      "env": "after-2574721-main-followup",
+      "patches": [
+        "reports/issues/2574721/branches/2574721-mr-4210d5df.patch",
+        "reports/issues/2574721/branches/2574721-follow-up.patch"
+      ]
+    },
+    "steps": [
+      {
+        "text": "Open the Extend page and find an installed module with operations.",
+        "how": "each",
+        "lookFor": "Module name, description and available operation links"
+      },
+      {
+        "text": "Compare the pages at a 320px viewport and with increased text size.",
+        "how": "each",
+        "lookFor": "Whether names and operation controls fit without clipping"
+      },
+      {
+        "text": "Open the module operations with the mouse and keyboard.",
+        "how": "each",
+        "lookFor": "Visible focus, menu placement and usable links"
+      }
+    ],
+    "expected": "The MR and local CSS follow-up make available module operations visible and usable at narrow widths.",
+    "actual": "On unpatched core, module operations are inside the description column, which can be hidden on narrow screens.",
+    "checks": [
+      {
+        "label": "Modules table is present",
+        "probe": "document.querySelector('table.responsive-enabled') !== null",
+        "expect": true,
+        "kind": "precondition"
+      },
+      {
+        "label": "Operations column is present",
+        "probe": "document.querySelector('th.operations, th.module-list__operations') !== null",
+        "expect": true,
+        "kind": "fix"
+      }
+    ],
+    "observe": [
+      {
+        "question": "Are available module operations visible at 320px?",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "question": "Are the operations usable with keyboard and mouse?",
+        "expectBefore": false,
+        "expectAfter": true
+      }
+    ]
+  }
+]

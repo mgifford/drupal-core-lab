@@ -1,0 +1,150 @@
+diff --git a/core/modules/system/css/system.admin.css b/core/modules/system/css/system.admin.css
+index c303ded317..ea883e4354 100644
+--- a/core/modules/system/css/system.admin.css
++++ b/core/modules/system/css/system.admin.css
+@@ -89,9 +89,6 @@ small .admin-link::after {
+ .system-modules td.module {
+   width: 25%;
+ }
+-.system-modules td.operations {
+-  width: 12.5rem;
+-}
+ .system-modules td {
+   vertical-align: top;
+ }
+diff --git a/core/themes/default_admin/css/components/system-admin--modules.css b/core/themes/default_admin/css/components/system-admin--modules.css
+index 254ae45f46..06b87987a5 100644
+--- a/core/themes/default_admin/css/components/system-admin--modules.css
++++ b/core/themes/default_admin/css/components/system-admin--modules.css
+@@ -75,6 +75,52 @@
+   }
+ }
+ 
++/* Let the controls determine the minimum width of the operations column. */
++td.module-list__operations {
++  width: 0;
++}
++
++@media screen and (max-width: 37.5em) {
++  .package-listing > .details__wrapper {
++    margin-inline: var(--admin-space-xs);
++  }
++
++  .module-list {
++    --module-table-cell-padding-horizontal: 0;
++  }
++
++  td.module-list__module {
++    padding-inline: var(--admin-space-xs);
++    overflow-wrap: anywhere;
++  }
++}
++
++/* Give the module name and its actions separate lines on narrow screens. */
++@media screen and (max-width: 22.5em) {
++  tr.module-list__module {
++    display: grid;
++    grid-template-columns: auto minmax(0, 1fr);
++    column-gap: var(--admin-space-xs);
++    padding-block: var(--module-table-cell-padding-vertical);
++  }
++
++  tr.module-list__module > td {
++    width: auto;
++    height: auto;
++    padding: 0;
++    border-block-end: 0;
++  }
++
++  .module-list__operations .dropbutton-wrapper {
++    margin-block-start: var(--admin-space-xs);
++  }
++
++  .module-list__description,
++  .module-list__operations {
++    grid-column: 2;
++  }
++}
++
+ .module-list__module-name {
+   font-weight: bold;
+ }
+@@ -98,10 +144,6 @@ td.module-list__description {
+   padding-inline-end: 0;
+ }
+ 
+-td.module-list__operations {
+-  width: 12.5rem;
+-}
+-
+ .details.module-list__module-details {
+   margin: 0;
+ }
+diff --git a/core/themes/default_admin/css/components/system-admin--modules.pcss.css b/core/themes/default_admin/css/components/system-admin--modules.pcss.css
+index 92c30180f7..f89329e92a 100644
+--- a/core/themes/default_admin/css/components/system-admin--modules.pcss.css
++++ b/core/themes/default_admin/css/components/system-admin--modules.pcss.css
+@@ -68,6 +68,52 @@
+   }
+ }
+ 
++/* Let the controls determine the minimum width of the operations column. */
++td.module-list__operations {
++  width: 0;
++}
++
++@media screen and (max-width: 37.5em) {
++  .package-listing > .details__wrapper {
++    margin-inline: var(--admin-space-xs);
++  }
++
++  .module-list {
++    --module-table-cell-padding-horizontal: 0;
++  }
++
++  td.module-list__module {
++    padding-inline: var(--admin-space-xs);
++    overflow-wrap: anywhere;
++  }
++}
++
++/* Give the module name and its actions separate lines on narrow screens. */
++@media screen and (max-width: 22.5em) {
++  tr.module-list__module {
++    display: grid;
++    grid-template-columns: auto minmax(0, 1fr);
++    column-gap: var(--admin-space-xs);
++    padding-block: var(--module-table-cell-padding-vertical);
++  }
++
++  tr.module-list__module > td {
++    width: auto;
++    height: auto;
++    padding: 0;
++    border-block-end: 0;
++  }
++
++  .module-list__operations .dropbutton-wrapper {
++    margin-block-start: var(--admin-space-xs);
++  }
++
++  .module-list__description,
++  .module-list__operations {
++    grid-column: 2;
++  }
++}
++
+ .module-list__module-name {
+   font-weight: bold;
+ }
+@@ -91,10 +137,6 @@ td.module-list__description {
+   padding-inline-end: 0;
+ }
+ 
+-td.module-list__operations {
+-  width: 12.5rem;
+-}
+-
+ .details.module-list__module-details {
+   margin: 0;
+ }

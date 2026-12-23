@@ -4,6 +4,27 @@
 
 Issue: [#2574721](https://www.drupal.org/project/drupal/issues/2574721)
 
+## December 23 main comparison
+
+Use `2574721-main-followup` to compare unpatched core `2fd326b217889363b257323ad0d3f56445f78bab`
+with that same core plus MR `4210d5df7f41bc63bb38bcb8ce9715dc9926443a`
+and the local CSS follow-up, in that order. The recipe is
+[`repro_2574721`](../../../recipes/repro_2574721/recipe.yml).
+
+Run the resource preflight before setup or start. Then check the patches and
+start the comparison:
+
+```bash
+node scripts/preflight.mjs
+node tools/compare/setup.mjs 2574721-main-followup --check-patches
+node tools/compare/setup.mjs 2574721-main-followup
+node scripts/lab-env.mjs start 2574721-main-followup
+```
+
+In the viewer, choose **Log in both** and open `/admin/modules`. Compare the
+operations at desktop and mobile widths. The older `2574721-css-followup`
+comparison instead compares the MR with the MR plus the local follow-up.
+
 ## Task and barrier
 
 An administrator needs Help, Permissions, and Configure actions for installed modules.
