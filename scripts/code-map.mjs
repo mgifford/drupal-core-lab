@@ -129,7 +129,11 @@ function symbol(arg) {
     const other = [...new Set([...body.matchAll(/\b([A-Z]\w+)::(\w+)\(/g)].map((m) => `${m[1]}::${m[2]}`))].filter((x) => !/^(self|static|parent)::/.test(x));
     if (other.length) say(`  static calls: ${other.slice(0, 10).join(', ')}${other.length > 10 ? `, … ${other.length - 10} more` : ''}`);
   }
-  if (defs.length > opt.defs) say('', ...defs.slice(opt.defs).map((d) => `also defined: ${d.file}:${d.line}`));
+  if (defs.length > opt.defs) {
+    const rest = defs.slice(opt.defs), shown = rest.slice(0, opt.refs);
+    say('', ...shown.map((d) => `also defined: ${d.file}:${d.line}`));
+    if (rest.length > shown.length) say(`  … ${rest.length - shown.length} more definition(s)`);
+  }
   // who uses it: other files, tests apart; for Class::member only files that mention the class
   let refs = all.filter((r) => !defKeys.has(`${r.file}:${r.line}`) && !declared.has(`${r.file}:${r.line}`));
   if (cls) refs = refs.filter((r) => { try { return new RegExp(`\\b${esc(cls)}\\b`).test(fs.readFileSync(path.join(root, r.file), 'utf8')); } catch { return false; } });

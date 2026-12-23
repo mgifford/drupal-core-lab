@@ -59,6 +59,7 @@ w('core/modules/demo/demo.libraries.yml', 'widget:\n  js:\n    ann.js: {}\nother
 w('core/modules/demo/templates/widget.html.twig', '{% block content %}\n  {{ widget }}\n{% endblock %}\n');
 w('core/modules/demo/src/Long.php', `<?php\n\nclass Long {\n\n  public function longOne() {\n${'    $a = 1;\n'.repeat(120)}  }\n\n}\n`);
 for (let i = 0; i < 60; i++) w(`core/modules/many/src/M${i}.php`, `<?php\n\nclass M${i} {\n  public function f() {\n    return common_helper(${i}) + common_helper(${i + 1});\n  }\n}\n`);
+for (let i = 0; i < 20; i++) w(`core/modules/definitions/D${i}.php`, `<?php\nfunction many_definition() { return ${i}; }\n`);
 w('core/lib/common.php', '<?php\n\nfunction common_helper($x) {\n  return $x;\n}\n');
 w('vendor/lib/Widget.php', '<?php\n\nclass Widget {}\n');
 w('ignored/hidden.php', '<?php\n\n$z = Widget::process(1, 2);\n');
@@ -118,6 +119,14 @@ test('the default first pass stays concise and flags expand it on demand', () =>
   assert.ok(r.stdout.split('\n').length < 35);
   r = map('process', '--defs', '2');
   assert.match(r.stdout, /definitions: 2\n/);
+});
+
+test('definition locations are bounded even when a name is repeated across many files', () => {
+  const r = map('many_definition');
+  assert.match(r.stdout, /definitions: 20 \(showing 1; the rest listed below\)/);
+  assert.equal((r.stdout.match(/also defined:/g) || []).length, 5);
+  assert.match(r.stdout, /… 14 more definition\(s\)/);
+  assert.ok(r.stdout.split('\n').length < 30);
 });
 
 test('not found, bad arguments and a non-git folder', () => {
