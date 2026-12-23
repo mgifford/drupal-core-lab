@@ -64,12 +64,15 @@ test('disk warns at 10 GB and blocks below 8 GB', () => {
   assert.equal(block.checks.find((c) => c.key === 'disk').status, 'block');
 });
 
-test('low free memory and high swap block', () => {
+test('swap occupancy alone does not warn or block, while low free memory still does', () => {
   const mem = assessResources(snapshot({ host: { memory: { freePercent: 10, swapUsedBytes: 1 * GiB, swapTotalBytes: 7 * GiB } } }));
   assert.equal(mem.level, 'block');
   const swap = assessResources(snapshot({ host: { memory: { freePercent: 50, swapUsedBytes: 6 * GiB, swapTotalBytes: 7 * GiB } } }));
-  assert.equal(swap.level, 'block');
-  assert.equal(swap.checks.find((c) => c.key === 'swap').status, 'block');
+  assert.equal(swap.level, 'pass');
+  assert.equal(swap.checks.find((c) => c.key === 'swap').status, 'pass');
+  assert.match(swap.checks.find((c) => c.key === 'swap').detail, /informational only/);
+  const low = assessResources(snapshot({ host: { memory: { freePercent: 25, swapUsedBytes: 1 * GiB, swapTotalBytes: 7 * GiB } } }));
+  assert.equal(low.level, 'warn');
 });
 
 test('Docker memory above 85 percent blocks, above 70 warns', () => {
@@ -95,5 +98,6 @@ test('criticalReason is host-only, for the watchdog', () => {
   assert.match(criticalReason({ disk: { freeBytes: 5 * GiB }, memory: { freePercent: 50, swapTotalBytes: 0 } }), /disk/);
   assert.match(criticalReason({ disk: { freeBytes: 20 * GiB }, memory: { freePercent: 5, swapTotalBytes: 0 } }), /memory/);
   assert.equal(criticalReason({ disk: { freeBytes: 20 * GiB }, memory: { freePercent: 50, swapTotalBytes: 0 } }), '');
+  assert.equal(criticalReason({ disk: { freeBytes: 20 * GiB }, memory: { freePercent: 50, swapUsedBytes: 6 * GiB, swapTotalBytes: 7 * GiB } }), '');
   assert.equal(DEFAULTS.disk.block_gb, 8);
 });

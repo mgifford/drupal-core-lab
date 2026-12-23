@@ -9,7 +9,7 @@ export const GiB = 1024 ** 3;
 
 export const DEFAULTS = Object.freeze({
   disk: { warn_gb: 15, block_gb: 8 },
-  memory: { warn_free_percent: 30, block_free_percent: 20, warn_swap_percent: 40, block_swap_percent: 60 },
+  memory: { warn_free_percent: 30, block_free_percent: 20 },
   docker: { warn_used_percent: 70, block_used_percent: 85 },
   pairs: { warn: 2 },
 });
@@ -150,11 +150,8 @@ export function assessResources(snapshot, limits = DEFAULTS) {
   if (mem?.swapTotalBytes) {
     const used = percent(mem.swapUsedBytes, mem.swapTotalBytes);
     if (used == null) out.push(check('swap', 'Host swap used', 'unknown', 'not measured', 'swap usage unavailable'));
-    else {
-      const status = used <= limits.memory.warn_swap_percent ? 'pass' : used <= limits.memory.block_swap_percent ? 'warn' : 'block';
-      out.push(check('swap', 'Host swap used', status, `${used}% of ${(mem.swapTotalBytes / GiB).toFixed(1)} GB`, `warn above ${limits.memory.warn_swap_percent}%, block above ${limits.memory.block_swap_percent}%`));
-    }
-  } else out.push(check('swap', 'Host swap used', 'unknown', 'no swap file', 'no swap configured; memory pressure is the free-percentage check'));
+    else out.push(check('swap', 'Host swap used', 'pass', `${used}% of ${(mem.swapTotalBytes / GiB).toFixed(1)} GB`, 'informational only; swap occupancy does not determine current memory pressure'));
+  } else out.push(check('swap', 'Host swap used', 'pass', 'not configured', 'swap occupancy is informational; host free memory determines the memory warning and block'));
   const d = snapshot?.docker;
   if (d?.memTotalBytes && d?.labUsedBytes != null) {
     const used = percent(d.labUsedBytes, d.memTotalBytes);
@@ -163,7 +160,7 @@ export function assessResources(snapshot, limits = DEFAULTS) {
   } else out.push(check('docker', 'Docker lab memory', 'unknown', 'not measured', 'docker stats unavailable'));
   if (d?.pairs == null) out.push(check('pairs', 'Running pairs', 'unknown', 'not measured', 'docker ps unavailable'));
   else out.push(check('pairs', 'Running pairs', d.pairs <= limits.pairs.warn ? 'pass' : 'warn', String(d.pairs), `more than ${limits.pairs.warn} pairs needs an explicit reason; stopped environments are cheap`));
-  const level = out.some((c) => c.status === 'block') ? 'block' : out.some((c) => c.status !== 'pass') ? 'warn' : 'pass';
+  const level = out.some((c) => c.status === 'block') ? 'block' : out.some((c) => c.status === 'warn' || c.status === 'unknown') ? 'warn' : 'pass';
   return { level, checks: out, measured_at: snapshot?.measured_at };
 }
 
@@ -179,9 +176,5 @@ export function criticalReason(host, limits = DEFAULTS) {
   if (disk && disk.freeBytes / GiB < limits.disk.block_gb) return `host free disk ${(disk.freeBytes / GiB).toFixed(1)} GB (floor ${limits.disk.block_gb} GB)`;
   const mem = host?.memory;
   if (mem?.freePercent != null && mem.freePercent < limits.memory.block_free_percent) return `host memory ${mem.freePercent}% free (floor ${limits.memory.block_free_percent}%)`;
-  if (mem?.swapTotalBytes) {
-    const used = percent(mem.swapUsedBytes, mem.swapTotalBytes);
-    if (used != null && used > limits.memory.block_swap_percent) return `swap ${used}% used (floor ${limits.memory.block_swap_percent}%)`;
-  }
   return '';
 }

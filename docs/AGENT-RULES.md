@@ -13,7 +13,8 @@ installs or builds: `setup.mjs`, `lab-env.mjs start`, `ddev start`, `composer in
 - **block (exit 3)**: stop. Report the constraint; do not build. `setup.mjs` refuses with exit 6 and `lab-run.mjs` with
   exit 3; `--ignore-resources` is only for an owner-approved exception.
 - **warn**: ask before starting, and do not add another pair. Current thresholds: 15 GB free disk (block below 8 GB),
-  30% free memory or 40% swap used (block at 20% free or 60% swap), 70% Docker memory (block at 85%).
+  30% free memory (block below 20%), and 70% Docker memory (block at 85%). Swap occupancy is reported for context but does not
+  trigger a warning or block by itself because this one-time sample does not measure active swap rate.
 - **During a long build**, `lab-run.mjs` re-checks the host every 30 seconds and stops the child if it falls below the
   floor. Never run two `setup.mjs`, `composer install` or `yarn install` at once.
 - **On `ENOSPC`**: stop builds. Do not run `docker system prune` or `docker volume prune`. Free regenerable space first
