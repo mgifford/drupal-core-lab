@@ -59,7 +59,8 @@ Slugs and environments are in `tools/compare/variants.json`; `node scripts/lab-e
 ## Commands
 All are `node <path> ...` from the repository root. Every script with its flags, one line each: `docs/COMMANDS.md`.
 To locate and read code, use `scripts/code-map.mjs <env|folder> <symbol|file>` (definition, body, callers, tests in ONE call)
-instead of a grep, sed, cat chain.
+instead of a grep, sed, cat chain. Its first pass is deliberately small: 20 body/member lines, one definition and five callers per group.
+Expand only the needed part with `--lines N`, `--defs N` or `--refs N`.
 
 ## Read on demand (not loaded every session)
 | When | Read |

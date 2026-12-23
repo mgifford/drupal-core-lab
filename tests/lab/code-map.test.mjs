@@ -109,6 +109,17 @@ test('output is bounded: a long body is cut with a note; a name used in 60 files
   r = map('common_helper', '--refs', '4'); assert.match(r.stdout, /used by: 60 reference\(s\) in 60 file\(s\)/); assert.match(r.stdout, /… 56 more file\(s\)/); assert.ok(r.stdout.split('\n').length < 40, `${r.stdout.split('\n').length} lines`);
 });
 
+test('the default first pass stays concise and flags expand it on demand', () => {
+  let r = map('longOne');
+  assert.match(r.stdout, /first 20 shown; --lines 122 for all/);
+  assert.ok(r.stdout.split('\n').length < 45);
+  r = map('process');
+  assert.match(r.stdout, /definitions: 2 \(showing 1; the rest listed below\)/);
+  assert.ok(r.stdout.split('\n').length < 35);
+  r = map('process', '--defs', '2');
+  assert.match(r.stdout, /definitions: 2\n/);
+});
+
 test('not found, bad arguments and a non-git folder', () => {
   let r = map('NoSuchThingAnywhere'); assert.equal(r.status, 1); assert.match(r.stdout, /not found: no definition and no reference/);
   r = map('bad name!'); assert.equal(r.status, 2); assert.equal(spawnSync('node', [path.join(labRoot, 'scripts/code-map.mjs'), root], { encoding: 'utf8' }).status, 2);

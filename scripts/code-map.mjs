@@ -1,6 +1,6 @@
 // One call for "where is this, what does it do, who uses it, what tests it": the locate-then-read chain (grep, sed, cat, ls) that is
 // the only call sequence that repeats in the recorded sessions (reports/ai-usage/phase-2/). Deterministic: no model, read-only.
-//   node scripts/code-map.mjs <checkout folder or env name> <symbol | file> [--lines 50] [--defs 3] [--refs 10]
+//   node scripts/code-map.mjs <checkout folder or env name> <symbol | file> [--lines 20] [--defs 1] [--refs 5]
 // <symbol>  a class, interface, trait, function, method (`Class::method` or `method`), JS function or `Drupal.name`, constant, or any
 //           other word (a hook name, theme hook, config key): definitions with their doc line, signature and body (cut at --lines),
 //           for a class the members instead of the body, what the body calls in the same file, the other files that use it (tests apart),
@@ -13,8 +13,8 @@ import path from 'node:path';
 import { spawnSync, execFileSync } from 'node:child_process';
 import { labRoot } from '../tools/compare/lib.mjs';
 
-const USAGE = 'usage: node scripts/code-map.mjs <checkout folder or env name> <symbol | file> [--lines 50] [--defs 3] [--refs 10]';
-const argv = process.argv.slice(2), pos = [], opt = { lines: 50, defs: 3, refs: 10 };
+const USAGE = 'usage: node scripts/code-map.mjs <checkout folder or env name> <symbol | file> [--lines 20] [--defs 1] [--refs 5]';
+const argv = process.argv.slice(2), pos = [], opt = { lines: 20, defs: 1, refs: 5 };
 for (let i = 0; i < argv.length; i++) {
   if (['--lines', '--defs', '--refs'].includes(argv[i])) { const n = Number(argv[++i]); if (!(n >= 1)) { console.error(`${argv[i - 1]} needs a number\n${USAGE}`); process.exit(2); } opt[argv[i - 1].slice(2)] = n; }
   else if (argv[i].startsWith('--')) { console.error(`unknown option ${argv[i]}\n${USAGE}`); process.exit(2); }
