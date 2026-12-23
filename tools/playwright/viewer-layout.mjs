@@ -48,7 +48,7 @@ try {
       await page.emulateMedia(colors);
       for (const width of (hash ? [mobile] : [mobile, '768px', 'half'])) {
         await page.locator(`input[name=width][value="${width}"]`).check();
-        for (const mode of ['onion', 'diff', 'side', 'diff', 'onion']) {
+        for (const mode of ['onion', 'slider', 'diff', 'side', 'diff', 'onion']) {
           await page.locator(`input[name=view][value="${mode}"]`).check();
           await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
           const geometry = await page.evaluate(() => ['fb', 'fa'].map(id => {
@@ -64,6 +64,36 @@ try {
               assert.equal(g.heading, 0);
               assert(/rgba\([^)]*,\s*0\)$/.test(g.background), `Overlay wrapper is opaque: ${g.background}`);
             }
+          }
+          if (mode === 'slider') {
+            const range = page.getByRole('slider', { name: 'Before width' });
+            const line = page.locator('#divider');
+            const frame = geometry[1];
+            const mid = await line.boundingBox();
+            assert(Math.abs(mid.x + mid.width / 2 - frame.x - frame.width / 2) < 1);
+            const hit = () => page.evaluate(() => {
+              const { x, y, width } = document.querySelector('#fa').getBoundingClientRect();
+              return [0.25, 0.75].map(part => document.elementFromPoint(x + width * part, y + 40).id);
+            });
+            assert.deepEqual(await hit(), ['fb', 'fa']);
+            await range.press('Home');
+            assert.deepEqual(await hit(), ['fa', 'fa']);
+            await range.press('End');
+            assert.deepEqual(await hit(), ['fb', 'fb']);
+            await range.press('ArrowLeft');
+            assert.equal(await range.inputValue(), '99');
+            await range.evaluate(element => {
+              element.value = '50';
+              element.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+            const handle = await line.boundingBox();
+            await page.mouse.move(handle.x + handle.width / 2, handle.y + 40);
+            await page.mouse.down();
+            await page.mouse.move(frame.x + frame.width * 0.35, frame.y + 40, { steps: 3 });
+            assert.equal(await range.inputValue(), '35', `${viewport.width}/${colors.forcedColors}/${mode}/${width}`);
+            await page.mouse.move(frame.x + frame.width / 2, frame.y + 40);
+            await page.mouse.up();
+            assert.equal(await range.inputValue(), '50');
           }
           if (mode !== 'side') {
             assert(Math.abs(geometry[0].x - geometry[1].x) < 1 && Math.abs(geometry[0].y - geometry[1].y) < 1, 'Frames are misaligned');

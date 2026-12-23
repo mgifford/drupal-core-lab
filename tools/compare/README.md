@@ -126,13 +126,17 @@ downloaded log. It does not depend on the automated checks and does not replace 
 - **Difference**: the frames are blended so identical pixels are black and anything
   that changed lights up. **Amplify** reveals faint differences. For #3619127 the
   Create Article page is entirely black: pixel-identical before and after.
-In both overlay modes input goes to the top (After) frame; Mirror repeats it underneath.
+- **Slider** shows Before on the left and After on the right. Drag the divider or use the Before width range control.
+  The divider starts halfway across. Home shows all of After and End shows all of Before. Shared links retain the position.
+
+Onion skin and Difference send input to the top (After) frame. Mirror repeats it underneath.
+Slider sends pointer input to the visible side. Use Side by side to follow keyboard focus on both pages.
 Desktop fills the available pane width, including the full comparison area in overlay views. Automated layout checks also cover 375 CSS pixels. Links saved at 375px reopen at that width. Mobile and Tablet retain their
 selected widths. Overlays use the full pane height. Switching Desktop between side by side and an overlay can change the
 responsive layout; Before and After always have the same viewport width within the selected view.
 Compositing needs no pixel access, so it works across the two sites.
 Run `node tools/playwright/viewer-layout.mjs` for a standalone browser regression check without DDEV. It uses the actual viewer
-with local identical-page fixtures, checks both overlay geometries and repeated mode changes at the device widths, and checks
+with local identical-page fixtures, checks overlay geometry and repeated mode changes at the device widths, and checks
 that identical pixels render black in Difference view. This tests viewer layout, not Drupal behavior.
 
 ## Caches and browser state

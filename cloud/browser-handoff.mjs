@@ -1,5 +1,5 @@
 // Portable viewer settings only. Cookies, form contents and login URLs are never transferred.
-export const RADIOS = { width: ['half', '320px', '375px', '768px'], view: ['side', 'onion', 'diff'], theme: ['auto', 'light', 'dark'], dir: ['auto', 'ltr', 'rtl'] };
+export const RADIOS = { width: ['half', '320px', '375px', '768px'], view: ['side', 'onion', 'diff', 'slider'], theme: ['auto', 'light', 'dark'], dir: ['auto', 'ltr', 'rtl'] };
 export const CHECKS = ['syncscroll', 'syncnav', 'mirror', 'mirrorhover', 'darkos', 'nojs', 'axeon', 'axebest', 'lhon', 'lhperf'];
 export function cleanHandoff(value) {
   if (!value || value.version !== 1 || !/^[a-zA-Z0-9_-]{1,100}$/.test(value.slug || '')) throw Error('Invalid comparison link.');
@@ -12,7 +12,7 @@ export function cleanHandoff(value) {
   }
   for (const [key, allowed] of Object.entries(RADIOS)) if (allowed.includes(value.controls?.[key])) out.controls[key] = value.controls[key];
   for (const key of CHECKS) if (typeof value.controls?.[key] === 'boolean') out.controls[key] = value.controls[key];
-  for (const [key, min, max] of [['opacity', 0, 100], ['amplify', 1, 12]]) if (Number.isFinite(Number(value.controls?.[key]))) out.controls[key] = Math.max(min, Math.min(max, Number(value.controls[key])));
+  for (const [key, min, max] of [['opacity', 0, 100], ['amplify', 1, 12], ['split', 0, 100]]) if (Number.isFinite(Number(value.controls?.[key]))) out.controls[key] = Math.max(min, Math.min(max, Number(value.controls[key])));
   if (value.dock && ['steps', 'checks', 'manual', 'axe', 'lh', 'env'].includes(value.dock.tab)) out.dock = { tab: value.dock.tab, collapsed: !!value.dock.collapsed, large: !!value.dock.large };
   return out;
 }

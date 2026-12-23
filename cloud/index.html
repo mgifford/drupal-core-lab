@@ -120,6 +120,25 @@
   .panes.overlay .pane { grid-area: 1 / 1; grid-template-rows: minmax(0, 1fr); overflow: hidden; position: relative; background: transparent; }
   .panes.overlay .pane h2 { display: none; }
   .panes.overlay.onion #fa { opacity: .5; }
+  .panes.slider .pane:has(#fa) { pointer-events: none; }
+  .panes.slider #fa { clip-path: inset(0 0 0 var(--split)); pointer-events: auto; }
+  #split-track { position: absolute; inset: 0 auto 0 0; pointer-events: none; }
+  #divider {
+    position: absolute; top: 0; bottom: 0; left: var(--split); transform: translateX(-50%);
+    width: 36px; cursor: ew-resize; pointer-events: auto; touch-action: none; user-select: none;
+  }
+  #divider::before {
+    content: ""; position: absolute; inset: 0 auto 0 50%; transform: translateX(-50%);
+    width: 3px; background: var(--accent); border-inline: 1px solid var(--surface);
+  }
+  #divider::after {
+    content: "↔"; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    width: 32px; line-height: 32px; font-size: 22px; text-align: center; border-radius: 50%;
+    color: var(--accent-ink); background: var(--accent); border: 2px solid var(--surface);
+  }
+  @media (forced-colors: active) {
+    #divider::before, #divider::after { border-color: CanvasText; }
+  }
   .panes.overlay.diff { isolation: isolate; background: #fff; }
   .panes.overlay.diff #fa { mix-blend-mode: difference; }
   #staticpanel { margin: 0 .75rem; } #staticpanel h2 { margin-top: .75rem; } #staticpanel code { overflow-wrap: anywhere; }
@@ -203,7 +222,8 @@
   <fieldset class="row" data-label="Colour mode"><legend>Colour mode</legend><div class="seg">
     <label><input type="radio" name="theme" value="light"> Light</label><label><input type="radio" name="theme" value="dark"> Dark</label><label><input type="radio" name="theme" value="auto" checked> Follow OS</label></div></fieldset>
   <fieldset class="row" data-label="Compare as"><legend>Compare as</legend><div class="seg">
-    <label><input type="radio" name="view" value="side" checked> Side by side</label><label><input type="radio" name="view" value="onion"> Onion skin</label><label><input type="radio" name="view" value="diff"> Difference</label></div></fieldset>
+    <label><input type="radio" name="view" value="side" checked> Side by side</label><label><input type="radio" name="view" value="onion"> Onion skin</label><label><input type="radio" name="view" value="diff"> Difference</label><label><input type="radio" name="view" value="slider"> Slider</label></div></fieldset>
+  <label id="splitwrap" class="inl" hidden>Before width <input type="range" id="split" min="0" max="100" value="50"><span id="splitvalue" aria-hidden="true">50%</span></label>
   <label id="opwrap" class="inl" hidden>After opacity <input type="range" id="opacity" min="0" max="100" value="50"></label>
   <label id="amwrap" class="inl" hidden>Amplify <input type="range" id="amplify" min="1" max="12" value="4"></label>
 
@@ -275,7 +295,7 @@
   <p data-needs="live" id="legend" role="status" hidden></p>
   <div class="panes" id="panes" data-needs="live">
     <section class="pane" aria-labelledby="hb" tabindex="0"><h2 id="hb"><span id="hblabel">Before patch</span> <span class="path" id="pb"></span><small id="theme-before">Theme: waiting</small><a class="openext" id="pob" target="_blank" rel="noopener" href="#" title="Open the Before page in a new window" aria-label="Open the Before page in a new window"><span aria-hidden="true">&#8599;</span></a></h2><iframe id="fb" title="Before patch" data-side="before"></iframe><div class="frame-error" id="fbe" hidden aria-live="polite"></div></section>
-    <section class="pane" aria-labelledby="ha" tabindex="0"><h2 id="ha"><span id="halabel">After patch</span> <a id="haissue" target="_blank" rel="noopener" href="#" hidden></a><span class="path" id="pa"></span><small id="theme-after">Theme: waiting</small><a class="openext" id="poa" target="_blank" rel="noopener" href="#" title="Open the After page in a new window" aria-label="Open the After page in a new window"><span aria-hidden="true">&#8599;</span></a></h2><iframe id="fa" title="After patch" data-side="after"></iframe><div class="frame-error" id="fae" hidden aria-live="polite"></div></section>
+    <section class="pane" aria-labelledby="ha" tabindex="0"><h2 id="ha"><span id="halabel">After patch</span> <a id="haissue" target="_blank" rel="noopener" href="#" hidden></a><span class="path" id="pa"></span><small id="theme-after">Theme: waiting</small><a class="openext" id="poa" target="_blank" rel="noopener" href="#" title="Open the After page in a new window" aria-label="Open the After page in a new window"><span aria-hidden="true">&#8599;</span></a></h2><iframe id="fa" title="After patch" data-side="after"></iframe><div id="split-track" hidden aria-hidden="true"><div id="divider"></div></div><div class="frame-error" id="fae" hidden aria-live="polite"></div></section>
   </div>
 </main>
 
@@ -412,7 +432,10 @@ const normPath = (p) => { p = String(p || '').trim().replace(/^https?:\/\/[^/]+/
 function load(side, path) { path = normPath(path); markStart(side); last[side] = path; P[side].textContent = path; F[side].src = origins[side] + path; updateExternal(); }
 function loadBoth(path) { path = normPath(path); $('goto').value = path; status('Loading…'); load('before', path); load('after', path); }
 // Fixed device widths stay the same in every view; Desktop fills each pane.
-function applyWidth() { const w = radio('width'); for (const s of ['before', 'after']) F[s].style.width = w === 'half' ? '100%' : w; }
+function applyWidth() {
+  const w = radio('width');
+  for (const el of [F.before, F.after, $('split-track')]) el.style.width = w === 'half' ? '100%' : w;
+}
 // Optional extras (live axe, Lighthouse, ...) are OFF until you turn them on. Choices are remembered in this browser (localStorage) only.
 const PREF_KEY = 'compare.prefs', PREF_CHECKS = ['axeon', 'axebest', 'lhon', 'lhperf', 'darkos', 'mirrorhover'];   // not remembered on purpose: Text direction and JavaScript off (they reset each visit so nothing looks broken by surprise)
 function applyPrefs() { let p = {}; try { p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch (e) { /* none */ }
@@ -672,7 +695,7 @@ const restorePending = new Set();
 function comparisonSnapshot() {
   const controls = Object.fromEntries(Object.keys(RADIOS).map(key => [key, radio(key)]));
   for (const key of CHECKS) controls[key] = $(key).checked;
-  for (const key of ['opacity', 'amplify']) controls[key] = Number($(key).value);
+  for (const key of ['opacity', 'amplify', 'split']) controls[key] = Number($(key).value);
   return cleanHandoff({ version: 1, slug: v.slug, paths: { before: last.before || $('goto').value, after: last.after || $('goto').value }, scroll: positions, controls, dock, forcedColors: comparisonMedia?.forced ?? matchMedia('(forced-colors: active)').matches });
 }
 async function renderBrowsers() {
@@ -907,18 +930,42 @@ addEventListener('message', (e) => {
   }
 });
 
-// View modes: side by side, onion skin (opacity), difference (identical pixels go black).
+// The slider clips the After frame without resizing either page.
+const split = $('split'), divider = $('divider');
+function updateSplit() {
+  $('panes').style.setProperty('--split', split.value + '%');
+  $('splitvalue').textContent = split.value + '%';
+  split.setAttribute('aria-valuetext', split.value + '% before, ' + (100 - split.value) + '% after');
+}
+split.addEventListener('input', updateSplit);
+divider.addEventListener('pointerdown', e => {
+  if (!e.isPrimary || e.button !== 0) return;
+  e.preventDefault();
+  divider.setPointerCapture(e.pointerId);
+  split.focus({ preventScroll: true });
+});
+divider.addEventListener('pointermove', e => {
+  if (!divider.hasPointerCapture(e.pointerId)) return;
+  const rect = $('split-track').getBoundingClientRect();
+  split.value = Math.round(100 * (e.clientX - rect.left) / rect.width);
+  updateSplit();
+});
+
 let savedSync;
 function applyView() {
   const mode = radio('view'), panes = $('panes'), fa = $('fa'), ss = $('syncscroll'); applyWidth();
   if (mode !== 'side') { if (savedSync === undefined) savedSync = ss.checked; ss.checked = true; ss.disabled = true; }
   else { ss.disabled = false; if (savedSync !== undefined) { ss.checked = savedSync; savedSync = undefined; } }
   panes.classList.toggle('overlay', mode !== 'side'); panes.classList.toggle('onion', mode === 'onion'); panes.classList.toggle('diff', mode === 'diff');
+  panes.classList.toggle('slider', mode === 'slider');
+  $('splitwrap').hidden = $('split-track').hidden = mode !== 'slider';
+  if (mode === 'slider') updateSplit();
   $('opwrap').hidden = mode !== 'onion'; $('amwrap').hidden = mode !== 'diff';
   fa.style.opacity = mode === 'onion' ? $('opacity').value / 100 : '';
   panes.style.filter = mode === 'diff' ? `brightness(${$('amplify').value})` : '';
   const L = $('legend'); L.hidden = mode === 'side'; const lp = () => ` Before: ${last.before || '?'} | After: ${last.after || '?'}.`;
-  L.textContent = mode === 'onion' ? 'Onion skin: Before underneath, After on top. Slide the opacity to fade between them. Input goes to the top (After) frame; Mirror repeats it underneath. Scrolling is kept in sync.' + lp()
+  L.textContent = mode === 'slider' ? 'Before on the left, After on the right. Drag the divider or adjust Before width with the arrow keys. Scrolling stays in sync.'
+    : mode === 'onion' ? 'Onion skin: Before underneath, After on top. Slide the opacity to fade between them. Input goes to the top (After) frame; Mirror repeats it underneath. Scrolling is kept in sync.' + lp()
     : mode === 'diff' ? 'Difference: black means the two sides look identical; anything bright changed. Raise Amplify to reveal faint differences. Input goes to the top (After) frame; Mirror repeats it underneath. Scrolling is kept in sync. Focus rings and hover states appear as differences because only one side has real focus.' + lp() : '';
 }
 document.querySelectorAll('input[name="view"]').forEach((r) => r.addEventListener('change', applyView));
