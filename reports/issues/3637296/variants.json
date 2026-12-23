@@ -1,0 +1,81 @@
+[
+  {
+    "slug": "3637296-pinned",
+    "issue": "3637296",
+    "label": "#3637296: custom accent and focus contrast warnings, pinned core",
+    "description": "Compare the settings form before and after live contrast warnings for the selected accent and focus colors.",
+    "before": {
+      "env": "baseline-3637296"
+    },
+    "after": {
+      "env": "issue-3637296",
+      "patches": [
+        "reports/issues/3637296/branches/3637296-color-contrast.patch"
+      ]
+    },
+    "pages": [
+      "/admin/appearance/settings/default_admin"
+    ],
+    "login": true,
+    "steps": [
+      {
+        "text": "Open the Default Admin settings page and select a custom accent color.",
+        "how": "each"
+      },
+      {
+        "text": "Enter a color that fails a listed surface pairing and inspect the text warning and ratio.",
+        "how": "each"
+      },
+      {
+        "text": "Select a custom focus color that fails against a surface or the selected accent and inspect its warning.",
+        "how": "each"
+      },
+      {
+        "text": "Change the color mode and colors, then confirm the warnings update or clear.",
+        "how": "each"
+      }
+    ],
+    "expected": "Text warnings identify each failing pairing and ratio, update with color and mode changes, and remain associated with their fields.",
+    "actual": "Not yet observed in a Drupal site.",
+    "checks": [],
+    "observe": [
+      {
+        "label": "Accent contrast warning is visible as text and names failed backgrounds and ratios",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Focus warning checks the resolved focus color against surfaces and the selected accent",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Warnings update when colors or appearance mode change",
+        "expectBefore": false,
+        "expectAfter": true
+      }
+    ],
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "1dcb7e44552c1ec7a357d9afdc393daec9a9e1e7"
+    }
+  },
+  {
+    "slug": "3637296-latest",
+    "extends": "3637296-pinned",
+    "label": "#3637296: custom color contrast warnings against current core main",
+    "core": {
+      "ref": "main",
+      "commit": null
+    },
+    "before": {
+      "env": "baseline-latest"
+    },
+    "after": {
+      "env": "issue-3637296-latest",
+      "patches": [
+        "reports/issues/3637296/branches/3637296-color-contrast.patch"
+      ]
+    }
+  }
+]

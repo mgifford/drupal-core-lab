@@ -1,0 +1,243 @@
+diff --git a/core/themes/default_admin/migration/js/settings.js b/core/themes/default_admin/migration/js/settings.js
+index 4f100bd4..d5163d4d 100644
+--- a/core/themes/default_admin/migration/js/settings.js
++++ b/core/themes/default_admin/migration/js/settings.js
+@@ -147,6 +147,24 @@
+           Drupal.adminAccent.setCustomFocusColor(focusColorSetting);
+         });
+ 
++      // Recheck contrast after the selected colors or appearance mode update.
++      [
++        ...context.querySelectorAll('input[name="enable_dark_mode"]'),
++        ...context.querySelectorAll(
++          '[data-drupal-selector="edit-preset-accent-color"] input',
++        ),
++        ...context.querySelectorAll('input[name="accent_picker"]'),
++        ...context.querySelectorAll('input[name="accent_color"]'),
++        ...context.querySelectorAll('select[name="preset_focus_color"]'),
++        ...context.querySelectorAll('input[name="focus_picker"]'),
++        ...context.querySelectorAll('input[name="focus_color"]'),
++      ].forEach((field) =>
++        field.addEventListener('change', () => {
++          window.requestAnimationFrame(() => this.checkColorContrast());
++        }),
++      );
++      this.checkColorContrast();
++
+       // Watch Hight contrast mode setting has changed.
+       document
+         .querySelector('input[name="high_contrast_mode"]')
+@@ -214,5 +232,142 @@
+         document.body.classList.remove(className);
+       }
+     },
++
++    checkColorContrast: function () {
++      const surfaces = [
++        ['page background', '--admin-color-bg'],
++        ['surface', '--admin-color-bg-surface'],
++        ['nested surface', '--admin-color-bg-surface-nested'],
++        ['raised surface', '--admin-color-bg-raised'],
++        ['sunken surface', '--admin-color-bg-sunken'],
++        ['header', '--admin-color-bg-header'],
++        ['form field', '--admin-color-bg-input'],
++        ['selected item', '--admin-color-bg-item'],
++        ['hovered item', '--admin-color-bg-item-hover'],
++      ];
++      const rootStyle = window.getComputedStyle(document.documentElement);
++      const contrastRatio = (colorA, colorB) => {
++        const luminance = (color) => {
++          const canvas = document.createElement('canvas');
++          const context = canvas.getContext('2d', { willReadFrequently: true });
++          if (!context) {
++            return null;
++          }
++          context.fillStyle = color;
++          context.fillRect(0, 0, 1, 1);
++          const [red, green, blue] = context.getImageData(0, 0, 1, 1).data;
++          const values = [red, green, blue].map((channel) => {
++            const value = channel / 255;
++            return value <= 0.04045
++              ? value / 12.92
++              : ((value + 0.055) / 1.055) ** 2.4;
++          });
++          return (
++            0.2126 * values[0] + 0.7152 * values[1] + 0.0722 * values[2]
++          );
++        };
++        const first = luminance(colorA);
++        const second = luminance(colorB);
++        if (first === null || second === null) {
++          return null;
++        }
++        const light = Math.max(first, second);
++        const dark = Math.min(first, second);
++        return (light + 0.05) / (dark + 0.05);
++      };
++      const colorFor = (property) => rootStyle.getPropertyValue(property).trim();
++      const isHexColor = (color) => /^#[\da-f]{6}$/i.test(color);
++      const addMessage = (field, id, message) => {
++        if (!field) {
++          return;
++        }
++        let status = document.getElementById(id);
++        if (!status) {
++          status = document.createElement('div');
++          status.id = id;
++          status.className = 'form-item__description';
++          status.setAttribute('role', 'status');
++          field.insertAdjacentElement('afterend', status);
++        }
++        const describedBy = (field.getAttribute('aria-describedby') || '')
++          .split(/\s+/)
++          .filter(Boolean);
++        if (!describedBy.includes(id)) {
++          describedBy.push(id);
++          field.setAttribute('aria-describedby', describedBy.join(' '));
++        }
++        status.textContent = message;
++      };
++      const failuresFor = (foreground, threshold, backgroundPairs) => {
++        const failures = [];
++        backgroundPairs.forEach(([label, background]) => {
++          const ratio = contrastRatio(foreground, background);
++          if (ratio !== null && ratio < threshold) {
++            failures.push(
++              Drupal.t('@ratio:1 against @background', {
++                '@ratio': ratio.toFixed(2),
++                '@background': label,
++              }),
++            );
++          }
++        });
++        return failures;
++      };
++      const warningText = (failures, threshold) =>
++        failures.length
++          ? Drupal.t(
++              'Warning: contrast is below @minimum:1 for @failures. Choose another color or review the affected states.',
++              {
++                '@minimum': threshold.toFixed(1),
++                '@failures': failures.join(', '),
++              },
++            )
++          : '';
++
++      const accentField = document.querySelector('input[name="accent_color"]');
++      const accentPreset = document.querySelector(
++        '[data-drupal-selector="edit-preset-accent-color"] input:checked',
++      );
++      const focusField = document.querySelector('input[name="focus_color"]');
++      const focusPreset = document.querySelector(
++        'select[name="preset_focus_color"]',
++      );
++      const accentColor = colorFor('--admin-color-primary');
++      const focusColor = colorFor('--admin-color-focus');
++      const surfacePairs = surfaces.map(([label, property]) => [
++        label,
++        colorFor(property),
++      ]);
++
++      if (accentPreset && accentPreset.value === 'custom') {
++        const message = isHexColor(accentField.value.trim())
++          ? warningText(failuresFor(accentColor, 4.5, surfacePairs), 4.5)
++          : Drupal.t('Enter a six-digit hex color to check its contrast.');
++        addMessage(
++          accentField,
++          'edit-accent-color--contrast-status',
++          message,
++        );
++      }
++
++      const focusPairs = [
++        ...surfacePairs,
++        ['selected accent color', accentColor],
++      ];
++      const focusFailures = failuresFor(focusColor, 3, focusPairs);
++      const focusMessage =
++        focusPreset &&
++        focusPreset.value === 'custom' &&
++        !isHexColor(focusField.value.trim())
++          ? Drupal.t('Enter a six-digit hex color to check its contrast.')
++          : warningText(focusFailures, 3);
++      addMessage(
++        focusPreset && focusPreset.value === 'custom'
++          ? focusField
++          : focusPreset,
++        'edit-focus-color--contrast-status',
++        focusMessage,
++      );
++    },
+   };
+ })(Drupal, drupalSettings);
+diff --git a/core/themes/default_admin/tests/src/FunctionalJavascript/ColorContrastWarningTest.php b/core/themes/default_admin/tests/src/FunctionalJavascript/ColorContrastWarningTest.php
+new file mode 100644
+index 00000000..8d016718
+--- /dev/null
++++ b/core/themes/default_admin/tests/src/FunctionalJavascript/ColorContrastWarningTest.php
+@@ -0,0 +1,65 @@
++<?php
++
++declare(strict_types=1);
++
++namespace Drupal\Tests\default_admin\FunctionalJavascript;
++
++use Drupal\FunctionalJavascriptTests\WebDriverTestBase;
++use PHPUnit\Framework\Attributes\Group;
++use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
++
++/**
++ * Tests color contrast warnings on the theme settings form.
++ */
++#[Group('default_admin')]
++#[RunTestsInSeparateProcesses]
++final class ColorContrastWarningTest extends WebDriverTestBase {
++
++  /**
++   * {@inheritdoc}
++   */
++  protected $defaultTheme = 'default_admin';
++
++  /**
++   * Tests that custom accent and focus colors show contrast warnings.
++   */
++  public function testCustomColorContrastWarnings(): void {
++    $this->config('system.theme')
++      ->set('default', 'default_admin')
++      ->set('admin', 'default_admin')
++      ->save();
++    $this->config('default_admin.settings')
++      ->set('enable_dark_mode', '0')
++      ->save();
++    $this->drupalLogin($this->drupalCreateUser(['administer themes']));
++    $this->drupalGet('/admin/appearance/settings/default_admin');
++
++    $this->getSession()->executeScript(<<<'JS'
++      const accentPreset = document.querySelector(
++        'input[name="preset_accent_color"][value="custom"]',
++      );
++      accentPreset.checked = true;
++      accentPreset.dispatchEvent(new Event('change', { bubbles: true }));
++      const accentField = document.querySelector('input[name="accent_color"]');
++      accentField.value = '#ffffff';
++      accentField.dispatchEvent(new Event('change', { bubbles: true }));
++
++      const focusPreset = document.querySelector(
++        'select[name="preset_focus_color"]',
++      );
++      focusPreset.value = 'custom';
++      focusPreset.dispatchEvent(new Event('change', { bubbles: true }));
++      const focusField = document.querySelector('input[name="focus_color"]');
++      focusField.value = '#ffffff';
++      focusField.dispatchEvent(new Event('change', { bubbles: true }));
++      JS);
++
++    $this->assertJsCondition(
++      "document.querySelector('#edit-accent-color--contrast-status').textContent.includes('Warning:')",
++    );
++    $this->assertJsCondition(
++      "document.querySelector('#edit-focus-color--contrast-status').textContent.includes('Warning:')",
++    );
++  }
++
++}
