@@ -790,3 +790,48 @@ and make environment cleanup repeatable. PRs: #166, #167, #169, #171.
   byte-identical to `main`, 37 differ, 6 are deletions, and the shared paths need the owner. A normal merge, not a reset,
   once the PRs land.
 
+## 2026-12-07: an axe audit that always passed (cross-repo, cloud session)
+
+Scope: fix `mgifford/dpg-dpi-govstack-map`'s axe audit and the `/map/` failures it then found
+([PR #35](https://github.com/mgifford/dpg-dpi-govstack-map/pull/35), draft). Recorded here because the lessons apply
+to the lab's own evidence runs. Project-specific notes are in that repository's `docs/ACCESSIBILITY.md`.
+
+- **An audit that cannot fail is not evidence.** `new URL("/projects/", "http://host/base/")` is root-relative: it drops
+  `/base/` and gives `http://host/projects/`. The script audited the 404 page for every route and reported "ok".
+  Assert the response status (`page.goto(...).ok()`), then run a negative control: point it at a wrong base
+  and watch it fail (it now fails with HTTP 404 on every route).
+- **Run every colour scheme the site supports.** One `browser.newContext({ colorScheme })` per scheme. The dark-only
+  failures (Leaflet attribution links; a popup heading at 1.18:1) were invisible to a light-only run.
+- **The worst failure was behind a click.** The popup heading took the page's dark text colour on Leaflet's white popup,
+  which a page-load audit never sees. Open the state with real input, then axe `.include()` it
+  (`docs/DYNAMIC-A11Y-CHECKPOINTS.md`). Wait for the fade-in first: the first measurement, taken mid-animation, reported
+  false values (2.8:1 for text that is 5.7:1). Two earlier notes here record transitions faking a measurement
+  (the admin sidebar slide; hover contrast).
+- **Check the claim, not just the fix.** The brief said the popup's `#666` "may fail in dark mode"; it passed (5.7:1),
+  because the popup stays white. Swapping it for `var(--color-text-muted)` would have made dark mode worse
+  (`#8b949e` on white, 2.9:1). Replacing a hard-coded colour with a theme variable is safe only when the background
+  follows the same theme.
+- **Third-party CSS can load after yours.** Astro bundled `leaflet.css` after `global.css`, so overrides of equal
+  specificity lost. Read the built page's `<link>` order before writing overrides; scope them (here `#atlas-map`)
+  rather than guessing.
+- **Read accessible names from the accessibility tree, not the markup or code comments.** Leaflet's `alt` option (with
+  a comment saying "accessible name") does nothing on a `divIcon`, because it applies only to `<img>`. The nested
+  `role="img"` plus `aria-label`, together with `title`, gave the name, then the same text as a description, then an
+  `img` again. CDP `Accessibility.getFullAXTree` shows name, description and their sources in one call.
+- **A bigger target doesn't fix overlapping targets.** Up to five organisations shared exact coordinates, so most of a
+  stack could never be reached by pointer at any zoom. The script printed 3 nodes per violation, while axe had 12.
+  Count every node before sizing a fix, and give the owner the policy choice (group, cluster, or SC 2.5.8's
+  "Equivalent" exception) rather than quietly excluding a rule.
+- **Fetch `main` before branching, even minutes into a session.** That repository's PR #34 merged during setup, and it
+  added the very label the brief asked us to audit.
+- **A workflow's push filter can skip your branch.** `audits.yml` ran on `main`, `feat/**` and `fix/**` only, so a
+  `claude/**` push ran nothing. It ran once the PR was opened (or use `workflow_dispatch`).
+- **Push work in progress and a handover early when a session might end.** The usage limit hit mid-task. The work was
+  already pushed with `docs/HANDOVER-axe-audit.md`, so nothing depended on the container surviving.
+- **Cloud-session mechanics:**
+  - Astro 7's `astro preview` daemonises (stop it with `astro preview stop`).
+  - When a project's Playwright version doesn't match the preinstalled `/opt/pw-browsers/chromium`, run a temporary
+    copy of the script with `executablePath`. A `node_modules` symlink beside the copy lets its ESM imports resolve.
+  - `@axe-core/playwright` refuses a page from `browser.newPage()`.
+  - The sandbox proxy blocks OpenStreetMap tiles, so a map's visual check needs a person or CI.
+
