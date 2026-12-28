@@ -1,10 +1,10 @@
 {
   "nid": "3606655",
-  "since": "2026-12-15",
+  "since": "2026-12-28",
   "title": "Allow user-configurable UI settings - starting with dark mode",
   "url": "https://www.drupal.org/project/drupal/issues/3606655",
-  "status": "Needs work",
-  "statusCode": 13,
+  "status": "Reviewed & tested by the community",
+  "statusCode": 14,
   "priority": "Normal",
   "category": "Feature request",
   "component": "theme system",
@@ -15,34 +15,34 @@
     "Needs release manager review",
     "Needs change record updates"
   ],
-  "changed": "2026-12-09",
-  "comments": 116,
+  "changed": "2026-12-22",
+  "comments": 120,
   "latest": [
     {
-      "n": 114,
+      "n": 118,
       "by": "jurgenhaas",
-      "on": "2026-11-04",
-      "text": "I've rebased the MR and also fixed the PHPStan level 3 errors."
+      "on": "2026-12-16",
+      "text": "p>Thanks @scott_euser, the bug was real. Default Admin's init.js still read a JSON element this MR removed in July, so it always fell back to auto. Your fix stays. I extended your test to cover Light while the system is dark, the case you r"
     },
     {
-      "n": 115,
+      "n": 119,
       "by": "scott_euser",
-      "on": "2026-12-09",
-      "text": "scott_euser made their first commit to this issue’s fork."
+      "on": "2026-12-22",
+      "text": "Thank you! All looks great! Do we need to change user_update_11401 to be a 12x or does it stay 11x because of likely backport? Not holding up RTBC for that though"
     },
     {
-      "n": 116,
-      "by": "scott_euser",
-      "on": "2026-12-09",
-      "text": "Thanks all for the work on this! Was interested as I worked a fair bit on attempting to get permissions to do this (without other things) into Gin originally here https://git.drupalcode.org/project/gin/-/work_items/3505686 Bug fixed Gave it"
+      "n": 120,
+      "by": "jurgenhaas",
+      "on": "2026-12-22",
+      "text": "Thank you @scott_euser for the review. The number for the update hook has to wait until we got this accepted and decided into which versions this is going to go to."
     }
   ],
   "mr": {
     "iid": 16432,
     "state": "opened",
     "branch": "3606655-make-dark-mode",
-    "sha": "3e80f41a",
-    "updated": "2026-12-09",
+    "sha": "a0baf64b",
+    "updated": "2026-12-16",
     "draft": false
   },
   "otherMrs": [],
