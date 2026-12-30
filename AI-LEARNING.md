@@ -835,3 +835,49 @@ to the lab's own evidence runs. Project-specific notes are in that repository's 
   - `@axe-core/playwright` refuses a page from `browser.newPage()`.
   - The sandbox proxy blocks OpenStreetMap tiles, so a map's visual check needs a person or CI.
 
+## 2026-10-22 to 2026-12-30: the info.yml investigation, two lab variants, and the Docker check
+
+Scope: whether a malformed `.info.yml` breaks a Drupal 12 site, a linter for it, and two fix patches as lab variants
+(PRs #56 to #60), then a Docker check for `setup.mjs` (#205). Handover: `reports/info-yml/HANDOVER-2026-12-30.md`.
+
+- **Give the owner the lab's own path, not a side route.** The first test instructions built a site by hand in
+  `~/d12-theme-test`, outside the repository. The owner asked: "Did you wonder off somewhere to develop this? It should all
+  be within https://github.com/mgifford/drupal-core-lab". Anything the owner will look at needs a `variants.json` entry, a
+  recipe and `setup.mjs`. A separate runner suits a large matrix (`scripts/info-yml-repro.mjs`), but say that it is separate.
+- **One word, two meanings.** The runner's `--variant=<name>` is not an entry in `variants.json`. Calling both "variant"
+  led the owner to `setup.mjs`, which answered "unknown variant". Say which one is meant.
+- **Check the checker.** `tests/info-yml/verify-issue-drafts.sh` started `php -S` with `core/.ht.router.php`, which does
+  not exist; the router is `.ht.router.php` in the site root. The 500 it recorded was the server failing, not the bug. A
+  status code alone proves nothing: read the logged cause (here, the watchdog row). This is the same lesson as the
+  2026-12-07 audit that could not fail.
+- **Drupal finds extensions anywhere under the site root, `recipes/` included.** A broken test module kept in a recipe
+  folder breaks every site that has the recipe. Write test extensions from the recipe's `apply.sh` instead.
+- **Two variants with different recipes cannot share a Before environment:** `setup.mjs` stops with BLOCKED. Give each
+  variant its own. Once an environment name has merged, keep it: the owner may already have built it.
+- **Viewer probes have rules.** `checkProbe` in `tools/compare/pack-validate.mjs` forbids `location`, `history` and
+  similar globals, and the self-test caught one. Probe the page's content, and evaluate each probe on the saved Before and
+  After pages before committing.
+- **Installed is not running.** `setup.mjs` checked `docker --version`, which passes with Docker stopped. The owner's
+  first build fetched core and then failed three times at `ddev start` with a hint about DDEV's router. Check a dependency
+  by using it (`docker info`), before any slow step (`tools/compare/prereqs.mjs`).
+- **An unpushed commit dies with the container.** The first Docker-check commit was waiting for the owner's approval to
+  push when the session moved to a new container, and it was lost. Ask for that approval before a pause, or keep a
+  stand-alone description of the work (a suggested-task card did that here) so it can be rebuilt.
+- **A merge notification can be missed.** #59 merged at 15:11 UTC without one, while I renamed an environment on the
+  assumption it was still open. Read the pull request's state before building on its branch.
+- **Find out which checkout an error came from.** The owner used two Macs (prompts `mike.gifford@ca-laptop` and
+  `mgifford@Mac`). The local changes that blocked a pull on one were not on the other, and the `stash@{0}` I asked about
+  did not exist. Ask for `pwd`, `git status --short` and `git log --oneline -1`, and read the prompt. A branch whose
+  remote was deleted makes `git pull` do nothing ("no such ref was fetched"): `git switch main` first.
+- **Never a bare `git stash` in a checkout with worktrees.** The stash is shared by all of them. I did it once in a
+  worktree; `git stash apply <sha>`, then a drop of that entry, put it right.
+- **When drupal.org cannot be read, give the dated snapshot and say that it is one.** For #2574721 the lab had
+  `reports/known-issues.json` (fetched 2026-07-06); `tools/compare/pack-prepare.mjs` decodes its status and priority codes.
+- **Read an add-on's own README before evaluating it.** `UltraBob/ddev-drupal-code-quality` says to use
+  `ddev-drupal-core-dev` for core work, and its scan scope confirmed it (handover, section 6).
+- **Cloud-session mechanics:**
+  - `gh pr list` and other GraphQL calls are refused. Use REST: `gh api 'repos/<owner>/<repo>/pulls?head=<owner>:<branch>&state=all'`.
+  - A new container has none of the self-test's Node packages. `node scripts/deps.mjs check --for=selftest` prints the
+    install commands.
+  - git.drupalcode.org was refused from 2026-10-22 to at least 2026-11-04 and answered on 2026-12-30. Test it again
+    rather than assume either way.
