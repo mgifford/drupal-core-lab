@@ -34,7 +34,9 @@ Needs: git, Node 20 or later, and a PHP CLI that the core branch accepts (core `
 `gd`. The PECL YAML extension is optional; without it the "pecl" runs fail. No Docker, no DDEV, no Drush.
 On the lab container PHP 8.5.12 was built from the `php-8.5.12` tag of https://github.com/php/php-src into `/opt/php85`,
 with PECL yaml 2.3.0 from https://github.com/php/pecl-file_formats-yaml as a loadable extension. In DDEV, `php_version: "8.5"`
-should work; that was not tried.
+should work; that was not tried. The runner starts PHP with `-n`, so `php.ini` is not read: `pdo_sqlite` and `gd` must be built
+into the binary. It uses `php` from your PATH; if that is not this PHP 8.5, put `LAB_PHP=` and its path before each `node`
+command below.
 
 1. Get core at the commit the committed results were measured on (`89df3a065deb`, recorded in RESULTS.md), and its
    dependencies (no Drush, and `composer.lock` is not changed). A newer core can differ, and `compare` would then mix two cores:
@@ -50,21 +52,21 @@ should work; that was not tried.
 2. Build the worker sites and their database snapshots (about one minute; each worker is a hard-linked copy of the checkout with
    its own `sites/`, SQLite database and port, starting at 8890):
 
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs prepare --workers=3
+        node scripts/info-yml-repro.mjs prepare --workers=3
 
 3. Run everything (about an hour with three workers), or a part of it:
 
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs run --workers=3
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs run --cases=yaml-unquoted-colon --kinds=module --parsers=symfony
+        node scripts/info-yml-repro.mjs run --workers=3
+        node scripts/info-yml-repro.mjs run --cases=yaml-unquoted-colon --kinds=module --parsers=symfony
 
 4. The parser-only checks (seconds, no site):
 
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs sweep
-        /opt/php85/bin/php -n -d opcache.enable_cli=1 tests/info-yml/lib/php-check-methods.php
+        node scripts/info-yml-repro.mjs sweep
+        php -n -d opcache.enable_cli=1 tests/info-yml/lib/php-check-methods.php
 
 5. Find where an exception is thrown (prints every logged row with its backtrace):
 
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs trace --cases=yaml-unquoted-colon --kinds=module --placements=uninstalled --parsers=symfony --observations=modules
+        node scripts/info-yml-repro.mjs trace --cases=yaml-unquoted-colon --kinds=module --placements=uninstalled --parsers=symfony --observations=modules
 
 To apply one fixture by hand to any site: copy `fixtures/_valid/module/infofix` into `modules/custom/`, then copy
 `fixtures/<case>/module/infofix` over it (and delete the files that `case.json` lists under `remove`).
@@ -95,10 +97,12 @@ drupal:11.1.0"), so libraries #3190825's path does not exist on Drupal 12.
 ## Phase 3: the linter, and other proposed patches
 
 The linter is a core patch, [reports/info-yml/patches/ex-validate.patch](../../reports/info-yml/patches/ex-validate.patch), made on
-the core commit recorded in [RESULTS.md](../../reports/info-yml/RESULTS.md). Apply it to a second checkout:
+the core commit recorded in [RESULTS.md](../../reports/info-yml/RESULTS.md). Apply it to a second checkout of that one commit
+(about 27 MB of git data, not core's whole history):
 
-        git clone https://github.com/drupal/drupal envs/info-yml-patch && cd envs/info-yml-patch
-        git checkout <the core commit> && git am ../../reports/info-yml/patches/ex-validate.patch
+        git init -q envs/info-yml-patch && cd envs/info-yml-patch
+        git fetch -q --depth 1 https://git.drupalcode.org/project/drupal.git 89df3a065deb760a82a67ef8854f25d26bd05722
+        git checkout -q FETCH_HEAD && git am ../../reports/info-yml/patches/ex-validate.patch
         composer install && cd ../..
 
 Then, with no site (each writes a Markdown report and its JSON next to it in `reports/info-yml/`):
@@ -110,18 +114,19 @@ Then, with no site (each writes a Markdown report and its JSON next to it in `re
 | `planted` | Errors planted in real core files, in a git worktree: each run must report exactly those, and nothing new. | `PLANTED.md` |
 | `deploy-gate` | The `deploy-gate/` examples, run as written in a scratch site with the Composer project layout. | `DEPLOY-GATE.md` |
 
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs lint
+        node scripts/info-yml-repro.mjs lint
 
 `.github/workflows/info-yml.yml` runs the unit tests, `lint`, `planted` and `deploy-gate` on GitHub when these files change.
 
 To measure another proposed core patch with the same fixtures (for example a drupal.org merge request, saved as a diff), make a
 named variant. It gets its own core checkout (the baseline checkout plus the patch, committed), worker sites and report folder,
-so the baseline results are never overwritten:
+so the baseline results are never overwritten. Here the variant is called `my-patch` and the diff is `my-patch.diff`; use
+your own names. To measure part of the matrix, add the same filters as `run` above (`--cases=`, `--kinds=`, `--parsers=`):
 
-        node scripts/info-yml-repro.mjs variant --variant=<name> --patch=<file>
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs prepare --variant=<name> --workers=2
-        LAB_PHP=/opt/php85/bin/php node scripts/info-yml-repro.mjs run --variant=<name> --workers=2 [filters]
-        node scripts/info-yml-repro.mjs compare --variant=<name>
+        node scripts/info-yml-repro.mjs variant --variant=my-patch --patch=my-patch.diff
+        node scripts/info-yml-repro.mjs prepare --variant=my-patch --workers=2
+        node scripts/info-yml-repro.mjs run --variant=my-patch --workers=2
+        node scripts/info-yml-repro.mjs compare --variant=my-patch
 
 `compare` lists every result that differs from the baseline for the same scenario and observation, in
 `reports/info-yml/variants/<name>/COMPARE.md`. Each verdict already compares the broken file with a valid file on the same core,

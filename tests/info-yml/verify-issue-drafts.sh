@@ -5,11 +5,12 @@
 #   tests/info-yml/verify-issue-drafts.sh envs/info-yml-work-theme-incompatible/w0 1v   (draft 1 on the variant)
 #   tests/info-yml/verify-issue-drafts.sh envs/info-yml-work-name-not-string/w0 5v      (draft 5 on its variant)
 #   tests/info-yml/verify-issue-drafts.sh envs/info-yml-work/w0 s                        (the steps of reports/info-yml/ISSUE-SUMMARY.md)
+# PHP: $LAB_PHP, or php on the PATH, as scripts/info-yml-repro.mjs uses (a PHP 8.5 with pdo_sqlite built in: it runs with -n).
 # Drafts: reports/info-yml/issue-drafts/. Output of the last run: reports/info-yml/issue-drafts/verification.txt.
 set -u
 W=$(cd "$1" && pwd); D=$W/docroot; draft=$2
 LOG=$(mktemp)
-P=(/opt/php85/bin/php -n -d memory_limit=1G -d date.timezone=UTC -d display_errors=0 -d log_errors=1 -d "error_log=$LOG" -d opcache.enable=0)
+P=("${LAB_PHP:-php}" -n -d memory_limit=1G -d date.timezone=UTC -d display_errors=0 -d log_errors=1 -d "error_log=$LOG" -d opcache.enable=0)
 dr() { (cd "$D" && COLUMNS=400 "${P[@]}" core/scripts/dr "$@" --no-interaction 2>&1); }
 installed() { (cd "$D" && "${P[@]}" -r '$d = unserialize((new PDO("sqlite:sites/default/files/.sqlite"))->query("SELECT data FROM config WHERE collection = \"\" AND name = \"core.extension\"")->fetchColumn(), ["allowed_classes" => FALSE]); echo isset($d["module"][$argv[1]]) || isset($d["theme"][$argv[1]]) ? "recorded as installed" : "not installed", "\n";' "$1"); }
 clean() { rm -rf "$D/sites/default/files" "$D/sites/default/settings.php" "$D/modules/custom/example" "$D/themes/custom/example"; }

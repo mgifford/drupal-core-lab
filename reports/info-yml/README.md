@@ -22,6 +22,7 @@ the fixtures and runner in [tests/info-yml/](../../tests/info-yml/README.md). **
 | [ISSUE-SUMMARY.md](ISSUE-SUMMARY.md) | A draft drupal.org issue summary, from the measured results. Not posted. |
 | [issue-drafts/](issue-drafts/) | Five more drafts, one per install-command problem below, each with its steps run as written ([verification.txt](issue-drafts/verification.txt)). Not posted. |
 | [UNVERIFIED.md](UNVERIFIED.md) | What this investigation could not verify. |
+| [HANDOVER-2026-12-30.md](HANDOVER-2026-12-30.md) | Where the work stands, how to pick it up, and the decisions still open. |
 | [sources/README.md](sources/README.md) | Every issue and commit relied on, and where each fact came from. |
 
 ## Correction, and what core's install command showed
