@@ -33,6 +33,7 @@ import { ensureContrib } from './contrib-state.mjs';
 import { noChangeProblem } from './change-under-test.mjs';
 import { isStaleAptCache, ADDON, ADDON_VERSION } from './ddev-build-failure.mjs';
 import { measure, assessResources, formatPreflight } from './preflight.mjs';
+import { prereqProblems, prereqMessage } from './prereqs.mjs';
 import { acquireGitLock, releaseGitLock } from './git-lock.mjs';
 import { readLabConfig } from './lab-config.mjs';
 
@@ -53,6 +54,17 @@ const REINSTALL = args.includes('--reinstall');   // wipe each site's database a
 // An After with nothing to test would equal Before and every check would say "no difference": stop before building one (exit 4, like a patch mismatch).
 { const none = noChangeProblem(v); if (none) { console.error(`BLOCKED: ${none}.`); process.exit(4); } }
 const bare = path.join(labRoot, 'envs/core.git');
+
+// What this run needs, checked first: before the resource preflight (which asks Docker for its memory), the pin check, the lock and the
+// core fetch (tools/compare/prereqs.mjs). --check-patches and --checkout-only use git only; a build also needs DDEV, and Docker running,
+// not only installed.
+{
+  const problems = prereqProblems(CHECK || CHECKOUT_ONLY ? ['git'] : ['git', 'ddev', 'docker']);
+  if (problems.length) {
+    console.error(prereqMessage(CHECK ? `check the patches of ${v.slug}` : CHECKOUT_ONLY ? `create the checkouts of ${v.slug}` : `build ${v.slug}`, problems, v.slug));
+    if (dry) console.error('--dry-run: listing the plan anyway.'); else process.exit(1);
+  }
+}
 
 // Refuse to start when the host is below the resource floor. A warning is printed but does not stop; the agent
 // instructions say to ask before building on a warning. The same assessment runs in doctor and lab-run.
@@ -100,9 +112,6 @@ const step = (t) => console.log(`\n== ${t}`);
 
 // Contrib modules and themes (a variant's `contrib`, and `contribPatches` on a side) are handled by tools/compare/contrib-state.mjs.
 
-for (const tool of CHECK || CHECKOUT_ONLY ? ['git'] : ['git', 'ddev', 'docker']) {
-  if (spawnSync(tool, ['--version'], { stdio: 'ignore' }).status !== 0) { console.error(`Missing prerequisite: ${tool}`); if (!dry) process.exit(1); }
-}
 // Before ten minutes of building: do the pinned chromium and add-on still resolve? (24 hour cache; exit 2 = could not check, carry on.)
 if (!CHECK && !CHECKOUT_ONLY && !dry && !args.includes('--skip-pin-check')) {
   step('build pins (scripts/check-pins.mjs)');

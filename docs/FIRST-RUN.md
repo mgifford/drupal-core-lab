@@ -12,6 +12,9 @@ For someone who has just cloned this repository. About 30 minutes, most of it wa
 It prints PASS, WARN or FAIL with the command that fixes each problem. Fix every FAIL. WARN lines are optional or not needed yet
 (for example "environments not built" before your first build).
 
+`setup.mjs` and `lab-env.mjs start` repeat the git, DDEV and Docker checks before they begin. If a program is missing, or Docker is
+installed but not running, they stop at once with the fix, before anything is downloaded or changed.
+
 ## 3. Install the helper tools (once)
     cd tools/playwright && npm install && npx playwright install chromium && cd ../..
 
