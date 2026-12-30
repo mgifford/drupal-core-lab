@@ -140,6 +140,7 @@ Everything is driven by **variants** in `tools/compare/variants.json`. A variant
     node scripts/reports-audit.mjs [--json] [--max-mb=5] [--warn]   # read-only reports hygiene: over-size tracked files, tracked-but-ignored files, files directly under reports/, issue folders missing canonical documents, untracked report paths
     node scripts/resource.mjs collect|recent|report|export|audit|verify
     node scripts/host-monitor.mjs [--interval=180] [--once] [--notify] [--dry-run]   # sample disk/memory/swap/Docker/pairs into the resource ledger; alert on a preflight level change; never starts or stops anything   # local resource ledger: AI tokens/cost, process CPU/RSS, Docker samples, Mutagen snapshots, GitHub Actions; deterministic, no model call (docs/RESOURCE-MONITORING.md). `collect --prompt-content` (raw local prompts) and `--inspect-artifacts` (bounded ZIP/patch reads) are opt-in; `audit` is the Unknown/attribution investigation.
+    node scripts/memory-watch.mjs [--samples=1] [--interval=15] [--top=10]   # local-only process RSS and Docker container memory growth view; writes nothing
     node scripts/resource-task.mjs start|update|list|show ...   # local explicit task identity, state, deliverable and verification; descriptions/evidence are local-only
     node scripts/resource-benchmark.mjs [--json=<file>]   # timings and sizes for ledger parse, aggregation and the public JSON
     node scripts/resource-exploration.mjs [--json=<file>] [<transcript>...]   # LOCAL ONLY: repeated lookup targets and after-edit/after-failure flags; never publish
