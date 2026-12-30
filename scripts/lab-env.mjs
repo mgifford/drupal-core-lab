@@ -28,6 +28,7 @@ import { spawnSync, execFileSync, spawn } from 'node:child_process';
 import { labRoot, variants, envDir, reportsDir, ddevName } from '../tools/compare/lib.mjs';
 import { identity, headOf } from '../tools/compare/env-state.mjs';
 import { sideState } from '../tools/compare/contrib-state.mjs';
+import { prereqProblems, prereqMessage } from '../tools/compare/prereqs.mjs';
 import { claimLease, releaseLease, leaseRows, protectionMessage } from '../tools/compare/leases.mjs';
 import { dockerContainers } from '../tools/resource/adapters/docker.mjs';
 import { parsePair } from '../tools/resource/units.mjs';
@@ -380,6 +381,8 @@ switch (cmd) {
   case 'start': {
     if (!target) { console.error('usage: start <slug>'); process.exit(2); }
     const targetEnvs = envsOf(target);   // validate the slug before writing a lease
+    // Before the lease and the first `ddev start`: with Docker stopped, each start used to fail three times, 20 s apart, with a hint about DDEV's router.
+    { const problems = prereqProblems(['ddev', 'docker']); if (problems.length) { console.error(prereqMessage(`start ${target}`, problems, target)); process.exit(1); } }
     try {
       claimLease(LEASE_FILE, { slug: target, operation: 'run', session: process.env.DSH_SESSION_ID || null, minutes: 120 });
     } catch (e) {
