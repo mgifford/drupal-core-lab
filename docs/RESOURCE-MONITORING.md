@@ -240,6 +240,25 @@ terminal or under launchd/cron when a machine is unattended; there is no default
 The public summary and dashboard show the latest sample, a capped series (120 samples), the latest level and counts of
 pass/warn/block samples. Times are published at hour resolution, not as precise working timestamps.
 
+### Process and container memory breakdown
+
+`scripts/memory-watch.mjs` complements the host ledger with a live, local-only breakdown of top process RSS and each
+running Docker container's memory. It also reports host free memory and swap for every sample, and compares the peak
+process/container values with the first sample so a start-up or browser-testing run can show where memory grew.
+
+```bash
+node scripts/memory-watch.mjs
+node scripts/memory-watch.mjs --samples=20 --interval=15 --top=8
+```
+
+The watcher starts no services, stops nothing, writes no files and does not append to the resource ledger. It prints
+process names and PIDs to the current terminal only; it does not collect command arguments. On macOS, it tries to show
+the responsible app for a Virtualization process when `launchctl` provides that detail. RSS can count shared pages in
+more than one process, so process rows are for locating large consumers and must not be added as a host total. Docker
+container memory excludes VM overhead; a large Virtualization process alongside small container rows points to memory
+held by the Docker VM or its runtime, not necessarily to a single container. Use the same watcher before, during and
+after a Lab task to distinguish baseline memory from growth.
+
 ### GitHub Actions
 
 `tools/resource/adapters/github-actions.mjs` reads the public API (via `gh` when available, otherwise unauthenticated

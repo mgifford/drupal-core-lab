@@ -24,7 +24,8 @@ Current documentation for this lab (written or verified 2026-10-01), plus a `leg
 | [EVIDENCE-BUDGET.md](EVIDENCE-BUDGET.md) | Warn-only evidence inventory by issue: raw, structured, human and image categories, duplicate runs and configurable limits. |
 | [GIT-HISTORY-AND-PUBLICATION.md](GIT-HISTORY-AND-PUBLICATION.md) | Shallow history, bounded deepening, the shared Git lock, external worktrees, and publication readiness. |
 | [GITLAB-ACCESS.md](GITLAB-ACCESS.md) | Read-only access to merge-request metadata, discussions and pipelines: where the token lives, how `scripts/gitlab-api.mjs` reads it, and how to rotate it. |
-| [WORKSPACE-HYGIENE.md](WORKSPACE-HYGIENE.md) | Several agent sessions share one checkout: safe triage, the never-run list, coordination records and ownership. || [HANDOVER-2026-12-01.md](HANDOVER-2026-12-01.md) | Status, roadmap position, risks and the start prompt for the next session. |
+| [WORKSPACE-HYGIENE.md](WORKSPACE-HYGIENE.md) | Several agent sessions share one checkout: safe triage, the never-run list, coordination records and ownership. |
+| [HANDOVER-2026-12-01.md](HANDOVER-2026-12-01.md) | Status, roadmap position, risks and the start prompt for the next session. |
 
 
 Elsewhere:
