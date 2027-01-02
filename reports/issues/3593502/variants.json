@@ -4,9 +4,9 @@
     "issue": "3593502",
     "comparisonGroup": "3593502-patch-stacks",
     "comparisonLabel": "Core → MR + interdiff",
-    "label": "#3593502: scalable Menu tree UI with review fixes, pinned core",
+    "label": "#3593502 (October 2026 revision): scalable Menu tree UI with review fixes, pinned core",
     "description": "Compare unchanged Drupal core with MR !15975 plus the lab interdiff. The patched side adds the experimental Menu tree UI and the review fixes for CSRF readiness, search-result dismissal coverage, and forced-colours move affordances.",
-    "status": "DRAFT: patch stack validated statically; DDEV, PHPUnit, browser, performance, and manual accessibility testing pending",
+    "status": "HISTORICAL: MR revision 6d566c31 (module menu_tree_ui). Use 3593502-current or 3593502-latest for new work. DRAFT: patch stack validated statically; DDEV, PHPUnit, browser, performance, and manual accessibility testing pending",
     "core": {
       "url": "https://git.drupalcode.org/project/drupal.git",
       "commit": "a7c1655a5fa9b94c61f8517a6c35068fc54acabf"
@@ -183,12 +183,96 @@
     }
   },
   {
+    "slug": "3593502-current",
+    "extends": "3593502-pinned",
+    "comparisonGroup": null,
+    "comparisonLabel": null,
+    "label": "#3593502: new Menu UI, MR !15975 at 0292d615",
+    "description": "Compare unchanged Drupal core with MR !15975 as published on 2026-12-26 (revision 0292d615). The module is now menu_ui_treegrid. The October review interdiff is not applied: the merge request now covers what it fixed.",
+    "status": "DRAFT: patch verified against the MR head; accessibility replayed on a standalone After site (a11y-2027-01-02); this DDEV pair has not been built",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "d4d93a8341fe0e5c445b51216d8e2607f4053ccd"
+    },
+    "before": {
+      "env": "baseline-3593502-current",
+      "label": "Drupal core"
+    },
+    "after": {
+      "env": "issue-3593502-current",
+      "label": "MR !15975 (0292d615)",
+      "patches": [
+        "reports/issues/3593502/branches/patch-1-mr-15975-0292d615.patch"
+      ]
+    },
+    "steps": [
+      {
+        "text": "The recipe creates the same 15,000-link Main navigation menu on both sites and enables Menu UI Treegrid only where the MR has added it.",
+        "how": "recipe"
+      },
+      {
+        "text": "On After, open /admin/structure/menu/manage/main/tree. Search for a link, press Tab to reach a result, then press Escape.",
+        "how": "each",
+        "lookFor": "Focus should return to the search field. On 2027-01-02 it was lost to the page body."
+      },
+      {
+        "text": "Focus a row, press Space, press Down twice, then press Enter. Then activate Cancel with the keyboard.",
+        "how": "each",
+        "lookFor": "The row should report its new position while it is carried, the drop should be announced with the item's name, and focus should survive Cancel."
+      },
+      {
+        "text": "Read the table with a screen reader's browse mode, past the rows that are on screen.",
+        "how": "each",
+        "lookFor": "Rows well outside the viewport should still have their link, checkbox and operations."
+      },
+      {
+        "text": "Switch to dark mode and search again.",
+        "how": "each",
+        "lookFor": "The result count and breadcrumbs should reach 4.5:1 against the popover."
+      }
+    ],
+    "checks": [
+      {
+        "label": "The experimental treegrid is present",
+        "probe": "!!document.querySelector('drupal-treegrid table[role=\"treegrid\"]')",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "The menu search control is present",
+        "probe": "!!document.querySelector('#menu-ui-treegrid-search-input')",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "No JavaScript errors were recorded",
+        "probe": "(window.__cmpErrors || []).filter((m) => !/ResizeObserver loop/.test(m)).length",
+        "expect": 0,
+        "kind": "regression"
+      }
+    ],
+    "observe": [
+      {
+        "label": "The scalable Menu UI loads and remains responsive",
+        "expectBefore": false,
+        "expectAfter": true
+      },
+      {
+        "label": "Every move can be completed and cancelled with the keyboard",
+        "expectBefore": false,
+        "expectAfter": true
+      }
+    ],
+    "expected": "After provides the scalable menu tree, and every task in it can be done and understood with a keyboard and a screen reader.",
+    "actual": "Keyboard moves, Save, focus outlines and forced colours work. The open problems are in reports/issues/3593502/A11Y-REVIEW.md."
+  },
+  {
     "slug": "3593502-mr-only",
     "extends": "3593502-pinned",
     "comparisonLabel": "Core → MR",
-    "label": "#3593502: Drupal core compared with MR !15975",
+    "label": "#3593502 (October 2026 revision): Drupal core compared with MR !15975",
     "description": "Compare unchanged Drupal core with MR !15975 exactly as published. This isolates what the existing MR changes before applying the lab review interdiff.",
-    "status": "DRAFT: MR patch stack validated statically; runtime evidence pending",
+    "status": "HISTORICAL: MR revision 6d566c31 (module menu_tree_ui). Use 3593502-current or 3593502-latest for new work. DRAFT: MR patch stack validated statically; runtime evidence pending",
     "after": {
       "env": "issue-3593502-mr-only",
       "label": "MR !15975",
@@ -251,9 +335,9 @@
     "slug": "3593502-interdiff",
     "extends": "3593502-pinned",
     "comparisonLabel": "MR → MR + interdiff",
-    "label": "#3593502: MR !15975 compared with the review interdiff",
+    "label": "#3593502 (October 2026 revision): MR !15975 compared with the review interdiff",
     "description": "Compare MR !15975 as published with the same MR plus the lab review interdiff. Both sides use the same pinned Drupal core commit and the same 15,000-link menu.",
-    "status": "DRAFT: intended for direct MR-to-interdiff review; runtime evidence pending",
+    "status": "HISTORICAL: MR revision 6d566c31 (module menu_tree_ui). Use 3593502-current or 3593502-latest for new work. DRAFT: intended for direct MR-to-interdiff review; runtime evidence pending",
     "before": {
       "env": "issue-3593502-mr-only",
       "label": "MR !15975",
@@ -328,10 +412,10 @@
   },
   {
     "slug": "3593502-latest",
-    "extends": "3593502-pinned",
+    "extends": "3593502-current",
     "comparisonGroup": null,
     "comparisonLabel": null,
-    "label": "#3593502: same MR and interdiff against the LATEST core main",
+    "label": "#3593502: new Menu UI, MR !15975 at 0292d615, against the LATEST core main",
     "core": {
       "ref": "main",
       "commit": null

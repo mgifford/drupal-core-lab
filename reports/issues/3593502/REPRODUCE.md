@@ -1,5 +1,7 @@
 # #3593502: Introduce a new Menu UI to resolve memory issues and improve user experience
 
+> **Current revision first.** For MR !15975 at `0292d615`, build `3593502-current` (or `3593502-latest` for today's core) with the same commands below, and use `tools/playwright/a11y-3593502.mjs` instead of `evaluate-3593502.mjs`. The `-pinned`, `-mr-only` and `-interdiff` steps are for the October 2026 revision, `6d566c31`.
+
 This lab compares unchanged Drupal core with the complete proposed result:
 
 1. MR !15975.

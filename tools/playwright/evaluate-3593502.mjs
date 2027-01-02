@@ -1,10 +1,11 @@
-// Evidence for #3593502: MR !15975 plus the lab review interdiff.
+// Evidence for #3593502: MR !15975 at its October 2026 revision (menu_tree_ui) plus the lab review interdiff.
+// For the current revision (menu_ui_treegrid) use a11y-3593502.mjs.
 //
 //   node tools/playwright/evaluate-3593502.mjs [slug]
 //     [--browser=chromium|firefox|webkit] [--scheme=light|dark]
 //     [--forced-colors] [--viewport=WxH] [--out=<dir>]
 //
-// Defaults: 3593502-latest, Chromium, light, 1280x900. The After run delays
+// Defaults: 3593502-pinned, Chromium, light, 1280x900. The After run delays
 // /session/token for three seconds, immediately toggles an Enabled checkbox,
 // verifies that the eventual update carries a non-empty token and persists,
 // then restores the original value. It also uses real Escape and click input
@@ -19,7 +20,7 @@ import {
   writeRun,
 } from './lib/lab-run.mjs';
 
-const run = runArgs({ slug: '3593502-latest' });
+const run = runArgs({ slug: '3593502-pinned' });
 const { v } = run;
 const comparesPatchStacks = (v.before.patches || []).length > 0;
 const TREE_PATH = '/admin/structure/menu/manage/main/tree';

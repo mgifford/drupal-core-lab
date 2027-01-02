@@ -8065,7 +8065,7 @@
     {
       "slug": "3593502-pinned",
       "issue": "3593502",
-      "label": "#3593502: scalable Menu tree UI with review fixes, pinned core",
+      "label": "#3593502 (October 2026 revision): scalable Menu tree UI with review fixes, pinned core",
       "description": "Compare unchanged Drupal core with MR !15975 plus the lab interdiff. The patched side adds the experimental Menu tree UI and the review fixes for CSRF readiness, search-result dismissal coverage, and forced-colours move affordances.",
       "comparisonGroup": "3593502-patch-stacks",
       "comparisonLabel": "Core → MR + interdiff",
@@ -8206,9 +8206,115 @@
       "executionEvidence": null
     },
     {
+      "slug": "3593502-current",
+      "issue": "3593502",
+      "label": "#3593502: new Menu UI, MR !15975 at 0292d615",
+      "description": "Compare unchanged Drupal core with MR !15975 as published on 2026-12-26 (revision 0292d615). The module is now menu_ui_treegrid. The October review interdiff is not applied: the merge request now covers what it fixed.",
+      "comparisonGroup": null,
+      "comparisonLabel": null,
+      "issueMeta": {
+        "status": "Needs review",
+        "status_code": 8,
+        "priority": "Major",
+        "category": "Bug report",
+        "changed": "2026-12-24",
+        "comments": 43,
+        "title": "Introduce a new Menu UI to resolve memory issues and improve user experience",
+        "since": "2026-12-28",
+        "tags": [
+          "Needs usability review",
+          "Needs accessibility review",
+          "Usability",
+          "Accessibility",
+          "no-needs-review-bot"
+        ],
+        "mr": {
+          "state": "opened",
+          "sha": "0292d615",
+          "draft": false
+        }
+      },
+      "before": {
+        "label": "Drupal core"
+      },
+      "after": {
+        "label": "MR !15975 (0292d615)"
+      },
+      "steps": [
+        {
+          "text": "The recipe creates the same 15,000-link Main navigation menu on both sites and enables Menu UI Treegrid only where the MR has added it.",
+          "how": "recipe"
+        },
+        {
+          "text": "On After, open /admin/structure/menu/manage/main/tree. Search for a link, press Tab to reach a result, then press Escape.",
+          "how": "each",
+          "lookFor": "Focus should return to the search field. On 2027-01-02 it was lost to the page body."
+        },
+        {
+          "text": "Focus a row, press Space, press Down twice, then press Enter. Then activate Cancel with the keyboard.",
+          "how": "each",
+          "lookFor": "The row should report its new position while it is carried, the drop should be announced with the item's name, and focus should survive Cancel."
+        },
+        {
+          "text": "Read the table with a screen reader's browse mode, past the rows that are on screen.",
+          "how": "each",
+          "lookFor": "Rows well outside the viewport should still have their link, checkbox and operations."
+        },
+        {
+          "text": "Switch to dark mode and search again.",
+          "how": "each",
+          "lookFor": "The result count and breadcrumbs should reach 4.5:1 against the popover."
+        }
+      ],
+      "expected": "After provides the scalable menu tree, and every task in it can be done and understood with a keyboard and a screen reader.",
+      "actual": "Keyboard moves, Save, focus outlines and forced colours work. The open problems are in reports/issues/3593502/A11Y-REVIEW.md.",
+      "observe": [
+        {
+          "label": "The scalable Menu UI loads and remains responsive",
+          "expectBefore": false,
+          "expectAfter": true
+        },
+        {
+          "label": "Every move can be completed and cancelled with the keyboard",
+          "expectBefore": false,
+          "expectAfter": true
+        }
+      ],
+      "checks": [
+        {
+          "label": "The experimental treegrid is present",
+          "probe": "!!document.querySelector('drupal-treegrid table[role=\"treegrid\"]')",
+          "expect": true,
+          "kind": "fix"
+        },
+        {
+          "label": "The menu search control is present",
+          "probe": "!!document.querySelector('#menu-ui-treegrid-search-input')",
+          "expect": true,
+          "kind": "fix"
+        },
+        {
+          "label": "No JavaScript errors were recorded",
+          "probe": "(window.__cmpErrors || []).filter((m) => !/ResizeObserver loop/.test(m)).length",
+          "expect": 0,
+          "kind": "regression"
+        }
+      ],
+      "pages": [
+        "/admin/structure/menu",
+        "/admin/structure/menu/manage/main/tree",
+        "/admin/structure/menu/manage/main",
+        "/admin/structure/menu/manage/main/links"
+      ],
+      "demo": {
+        "start": "/admin/structure/menu"
+      },
+      "executionEvidence": null
+    },
+    {
       "slug": "3593502-mr-only",
       "issue": "3593502",
-      "label": "#3593502: Drupal core compared with MR !15975",
+      "label": "#3593502 (October 2026 revision): Drupal core compared with MR !15975",
       "description": "Compare unchanged Drupal core with MR !15975 exactly as published. This isolates what the existing MR changes before applying the lab review interdiff.",
       "comparisonGroup": "3593502-patch-stacks",
       "comparisonLabel": "Core → MR",
@@ -8304,7 +8410,7 @@
     {
       "slug": "3593502-interdiff",
       "issue": "3593502",
-      "label": "#3593502: MR !15975 compared with the review interdiff",
+      "label": "#3593502 (October 2026 revision): MR !15975 compared with the review interdiff",
       "description": "Compare MR !15975 as published with the same MR plus the lab review interdiff. Both sides use the same pinned Drupal core commit and the same 15,000-link menu.",
       "comparisonGroup": "3593502-patch-stacks",
       "comparisonLabel": "MR → MR + interdiff",
@@ -8429,8 +8535,8 @@
     {
       "slug": "3593502-latest",
       "issue": "3593502",
-      "label": "#3593502: same MR and interdiff against the LATEST core main",
-      "description": "Compare unchanged Drupal core with MR !15975 plus the lab interdiff. The patched side adds the experimental Menu tree UI and the review fixes for CSRF readiness, search-result dismissal coverage, and forced-colours move affordances.",
+      "label": "#3593502: new Menu UI, MR !15975 at 0292d615, against the LATEST core main",
+      "description": "Compare unchanged Drupal core with MR !15975 as published on 2026-12-26 (revision 0292d615). The module is now menu_ui_treegrid. The October review interdiff is not applied: the merge request now covers what it fixed.",
       "comparisonGroup": null,
       "comparisonLabel": null,
       "issueMeta": {
@@ -8459,64 +8565,39 @@
         "label": "Drupal core"
       },
       "after": {
-        "label": "MR !15975 + review interdiff"
+        "label": "MR !15975 (0292d615)"
       },
       "steps": [
         {
-          "text": "The recipe creates the same 15,000-link Main navigation menu on both sites. It enables Menu tree UI only where the MR has added it.",
+          "text": "The recipe creates the same 15,000-link Main navigation menu on both sites and enables Menu UI Treegrid only where the MR has added it.",
           "how": "recipe"
         },
         {
-          "text": "On /admin/structure/menu, open the Main navigation row's primary action: Edit menu on Before and Edit links on After.",
-          "how": "mirror",
-          "lookFor": "The changed operation label is intentional. Before opens the classic all-links form and may exhaust PHP's memory limit. After opens the experimental tree UI and initially renders only the top level."
+          "text": "On After, open /admin/structure/menu/manage/main/tree. Search for a link, press Tab to reach a result, then press Escape.",
+          "how": "each",
+          "lookFor": "Focus should return to the search field. On 2027-01-02 it was lost to the page body."
         },
         {
-          "text": "In After, use the search field, press Escape, then repeat the search and click the page heading.",
+          "text": "Focus a row, press Space, press Down twice, then press Enter. Then activate Cancel with the keyboard.",
           "how": "each",
-          "lookFor": "The results close in both cases while the query remains in the search field."
+          "lookFor": "The row should report its new position while it is carried, the drop should be announced with the item's name, and focus should survive Cancel."
         },
         {
-          "text": "Reload After and immediately toggle the first Enabled checkbox, then reload again after the request finishes.",
+          "text": "Read the table with a screen reader's browse mode, past the rows that are on screen.",
           "how": "each",
-          "lookFor": "The checkbox waits for the CSRF token if necessary, sends no empty token, and the new value persists."
+          "lookFor": "Rows well outside the viewport should still have their link, checkbox and operations."
         },
         {
-          "text": "Use Space and the arrow keys to pick up and move a row, then cancel with Escape. Repeat with the pointer.",
+          "text": "Switch to dark mode and search again.",
           "how": "each",
-          "lookFor": "Reordering is unavailable until initialization finishes. Afterwards, pickup, destination, cancellation, focus, and announcements remain coherent."
-        },
-        {
-          "text": "Open the forced-colours window and repeat the move interaction in forced light and forced dark.",
-          "how": "each",
-          "lookFor": "The move handle, grabbed or target outline, focus indicator, and drop position remain visible."
-        },
-        {
-          "text": "For a direct classic-form comparison, open /admin/structure/menu/manage/main on Before and /admin/structure/menu/manage/main/links on After.",
-          "how": "each",
-          "lookFor": "Both classic routes may exhaust the configured memory limit. The MR retains that form as a no-JavaScript fallback; the scalable replacement is the After side's /tree route."
+          "lookFor": "The result count and breadcrumbs should reach 4.5:1 against the popover."
         }
       ],
-      "expected": "After provides the experimental scalable menu tree and the interdiff prevents early CSRF failures, covers both search dismissal paths, and keeps move affordances visible in forced colours.",
-      "actual": "Before has only the classic all-links form. After is MR !15975 plus the proposed interdiff. Runtime verification is pending.",
+      "expected": "After provides the scalable menu tree, and every task in it can be done and understood with a keyboard and a screen reader.",
+      "actual": "Keyboard moves, Save, focus outlines and forced colours work. The open problems are in reports/issues/3593502/A11Y-REVIEW.md.",
       "observe": [
         {
-          "label": "The scalable Menu tree UI loads and remains responsive",
-          "expectBefore": false,
-          "expectAfter": true
-        },
-        {
-          "label": "Escape and an outside click dismiss search results without clearing the query",
-          "expectBefore": false,
-          "expectAfter": true
-        },
-        {
-          "label": "An Enabled change made immediately after page load persists",
-          "expectBefore": false,
-          "expectAfter": true
-        },
-        {
-          "label": "Move affordances and destinations remain visible in forced colours",
+          "label": "The scalable Menu UI loads and remains responsive",
           "expectBefore": false,
           "expectAfter": true
         },
@@ -8535,19 +8616,7 @@
         },
         {
           "label": "The menu search control is present",
-          "probe": "!!document.querySelector('#menu-tree-ui-search-input')",
-          "expect": true,
-          "kind": "fix"
-        },
-        {
-          "label": "The initial tree is bounded to at most 200 rendered rows",
-          "probe": "((n) => n > 0 && n <= 200)(document.querySelectorAll('drupal-treegrid tbody tr[role=\"row\"]').length)",
-          "expect": true,
-          "kind": "fix"
-        },
-        {
-          "label": "Reordering reports ready after the CSRF token resolves",
-          "probe": "document.querySelector('drupal-treegrid')?.dataset.treegridReorderReady === 'true'",
+          "probe": "!!document.querySelector('#menu-ui-treegrid-search-input')",
           "expect": true,
           "kind": "fix"
         },

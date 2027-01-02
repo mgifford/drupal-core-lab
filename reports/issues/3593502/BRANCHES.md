@@ -1,6 +1,17 @@
 # Branches and patches for #3593502
 
-The lab applies these files in order:
+## Current
+
+| Patch | Source | SHA-256 | Base |
+|---|---|---|---|
+| `branches/patch-1-mr-15975-0292d615.patch` | [MR !15975 diff](https://git.drupalcode.org/project/drupal/-/merge_requests/15975.diff), downloaded 2027-01-02, revision `0292d6159c619de41545314ed10dd27f5e6b1d2e` | `6c3307dc9da0b50116081d56df3033f369c65f6d8e31ab6231bdbd3f6177ade9` | core `d4d93a8341fe0e5c445b51216d8e2607f4053ccd` |
+
+Applied to that base, the patch gives exactly the merge request's tree. It is
+used alone: the October interdiff below no longer applies and is not needed.
+
+## October 2026 revision (historical)
+
+The `-pinned`, `-mr-only` and `-interdiff` variants apply these files in order:
 
 | Order | Patch | Source | SHA-256 | Purpose |
 |---:|---|---|---|---|
