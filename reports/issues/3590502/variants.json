@@ -1,0 +1,138 @@
+[
+  {
+    "slug": "3590502-pinned",
+    "issue": "3590502",
+    "label": "#3590502: Move local tasks out of the More actions menu into the content header, pinned core",
+    "description": "On admin-themed user pages, Before removes the user local tasks and moves View/Edit into Navigation's top-bar actions. After keeps View/Edit as primary local tasks in the content header and leaves them out of the top bar.",
+    "status": "ready: compare the Standard install's /user/1 and /user/1/edit local tasks",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "eef285cd039d513938cf006bdc3cb931433ac437"
+    },
+    "before": {
+      "env": "baseline-3590502"
+    },
+    "after": {
+      "env": "issue-3590502",
+      "patches": [
+        "reports/issues/3590502/branches/3590502-move-local-tasks.patch"
+      ]
+    },
+    "pages": [
+      "/user/1",
+      "/user/1/edit"
+    ],
+    "login": true,
+    "recipe": "repro_3590502",
+    "steps": [
+      {
+        "text": "Use the Standard install with the Navigation module and Default Admin admin theme.",
+        "how": "recipe"
+      },
+      {
+        "text": "Type /user/1/edit in Page and press Go (both).",
+        "how": "mirror",
+        "lookFor": "Before: View is inside the More actions menu and Edit is the active page without a visible local-task tab. After: View and Edit appear as primary local-task tabs in the content header, with Edit active."
+      },
+      {
+        "text": "With Mirror off, use the keyboard to move from the content heading to the local task list in EACH frame and follow View.",
+        "how": "each",
+        "lookFor": "After: View is a directly reachable local-task link. Before: use the top-bar More actions control to reach View instead."
+      },
+      {
+        "text": "Open /user/1 in both frames and compare the same controls.",
+        "how": "mirror",
+        "lookFor": "Before: Edit is a featured top-bar action and the local tasks are absent. After: View and Edit are primary local tasks and Edit is not in the top bar."
+      }
+    ],
+    "expected": "After: admin-themed user pages keep View and Edit as visible primary local tasks, with the active task identified in the content header. Neither task is rendered as a Navigation top-bar action.",
+    "actual": "TODO after running",
+    "checks": [
+      {
+        "label": "Setup reached: Navigation top bar is present",
+        "probe": "!!document.querySelector('.top-bar, .navigation__top-bar')",
+        "expect": true,
+        "kind": "precondition"
+      },
+      {
+        "label": "View remains visible as a primary local task",
+        "probe": "Array.from(document.querySelectorAll('.tabs--primary a')).some((link) => link.textContent.trim() === 'View')",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "Edit remains visible as a primary local task",
+        "probe": "Array.from(document.querySelectorAll('.tabs--primary a')).some((link) => link.textContent.trim() === 'Edit')",
+        "expect": true,
+        "kind": "fix"
+      },
+      {
+        "label": "Edit is no longer rendered as a featured top-bar action",
+        "probe": "!!document.querySelector('.top-bar__actions a[href*=\"/user/1/edit\"], .top-bar__actions a[data-drupal-link-system-path=\"user/1/edit\"]')",
+        "expect": false,
+        "kind": "fix",
+        "onlyOn": "/user/1"
+      },
+      {
+        "label": "User View action is no longer rendered in the More actions menu",
+        "probe": "Array.from(document.querySelectorAll('#top-bar-page-actions a')).some((link) => link.textContent.trim() === 'View')",
+        "expect": false,
+        "kind": "fix",
+        "onlyOn": "/user/1/edit"
+      },
+      {
+        "label": "JavaScript errors on the page",
+        "probe": "(window.__cmpErrors || []).length",
+        "expect": 0,
+        "kind": "regression"
+      }
+    ],
+    "observe": [
+      "Do the View and Edit tabs clearly identify the active page without relying on colour alone?",
+      "Can a keyboard user reach the local tasks in a logical order before the main form or content?",
+      "Is either a top-bar More actions control or featured Edit action still shown without a corresponding user action after the change?",
+      "Does the moved local-task row fit at 1280px and 480px without overlap or loss of labels?"
+    ],
+    "coverage": {
+      "note": "The combinations that count as tested for this issue (scripts/coverage.mjs). Edit to fit the question the issue asks.",
+      "matrix": [
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "dark",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": true,
+          "width": 1280
+        },
+        {
+          "browser": "chromium",
+          "scheme": "light",
+          "forced": false,
+          "width": 480
+        },
+        {
+          "browser": "firefox",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        },
+        {
+          "browser": "webkit",
+          "scheme": "light",
+          "forced": false,
+          "width": 1280
+        }
+      ]
+    }
+  }
+]
