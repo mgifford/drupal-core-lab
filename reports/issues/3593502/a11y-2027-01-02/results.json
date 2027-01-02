@@ -1,0 +1,171 @@
+{
+  "when": "2027-01-02T09:31:24.820Z",
+  "base": "http://127.0.0.1:8899",
+  "checks": [
+    {
+      "id": "narrow-320: focused row has an outline",
+      "result": "passes",
+      "detail": "4px solid rgb(0, 125, 250)"
+    },
+    {
+      "id": "forced: focused row has an outline",
+      "result": "passes",
+      "detail": "4px solid rgba(5, 0, 73, 0.8)"
+    },
+    {
+      "id": "dark: focused row has an outline",
+      "result": "passes",
+      "detail": "4px solid rgb(81, 168, 255)"
+    },
+    {
+      "id": "light: focused row has an outline",
+      "result": "passes",
+      "detail": "4px solid rgb(0, 125, 250)"
+    },
+    {
+      "id": "narrow-320: page does not scroll sideways",
+      "result": "fails",
+      "detail": [
+        413,
+        320
+      ]
+    },
+    {
+      "id": "forced: page does not scroll sideways",
+      "result": "passes",
+      "detail": [
+        1280,
+        1280
+      ]
+    },
+    {
+      "id": "rows outside the viewport keep their content",
+      "result": "fails",
+      "detail": {
+        "emptied": 9,
+        "rows": 36,
+        "findInPage": false
+      }
+    },
+    {
+      "id": "Enabled checkbox names its link",
+      "result": "fails",
+      "detail": "Enabled"
+    },
+    {
+      "id": "expand button exposes its state",
+      "result": "fails",
+      "detail": {
+        "ariaExpanded": null
+      }
+    },
+    {
+      "id": "move control is exposed to assistive technology",
+      "result": "fails",
+      "detail": {
+        "tag": "SPAN",
+        "hidden": "true"
+      }
+    },
+    {
+      "id": "dark: page does not scroll sideways",
+      "result": "passes",
+      "detail": [
+        1280,
+        1280
+      ]
+    },
+    {
+      "id": "light: page does not scroll sideways",
+      "result": "passes",
+      "detail": [
+        1280,
+        1280
+      ]
+    },
+    {
+      "id": "axe: tree",
+      "result": "fails",
+      "detail": [
+        "aria-required-children x9: Required ARIA children role not present: cell, columnheader, gridcell, rowheader"
+      ]
+    },
+    {
+      "id": "axe: narrow-320 search results",
+      "result": "passes",
+      "detail": []
+    },
+    {
+      "id": "axe: dark search results",
+      "result": "fails",
+      "detail": [
+        "color-contrast x7: Element has insufficient color contrast of 3.48 (foreground color: #9e9fa0, background color: #47474c, font size: 10.2pt (13.6px), font weight: normal). Expected contrast ratio of 4.5:1"
+      ]
+    },
+    {
+      "id": "axe: light search results",
+      "result": "passes",
+      "detail": []
+    },
+    {
+      "id": "search announces a summary only",
+      "result": "fails",
+      "detail": {
+        "live": "polite",
+        "characters": 395,
+        "buttons": 25
+      }
+    },
+    {
+      "id": "Escape in a search result keeps focus",
+      "result": "fails",
+      "detail": {
+        "before": "BUTTON Filler 1",
+        "after": "BODY"
+      }
+    },
+    {
+      "id": "pick up is announced",
+      "result": "passes",
+      "detail": "Picked up Contact. It will drop after News. Use the Up and Down arrows to move it, Left and Right to change its indent, Enter to drop, or Escape to cancel."
+    },
+    {
+      "id": "position is updated while an item is carried",
+      "result": "fails",
+      "detail": {
+        "exposed": 6,
+        "actual": 8
+      }
+    },
+    {
+      "id": "drop message names the item",
+      "result": "fails",
+      "detail": "Item moved."
+    },
+    {
+      "id": "Cancel keeps focus and is announced",
+      "result": "fails",
+      "detail": {
+        "reloaded": true,
+        "focus": "BODY",
+        "announced": []
+      }
+    },
+    {
+      "id": "Save keeps focus and is announced",
+      "result": "passes",
+      "detail": {
+        "focus": "BUTTON Save",
+        "announced": [
+          "Changes saved."
+        ]
+      }
+    },
+    {
+      "id": "Save shows a visible confirmation",
+      "result": "fails",
+      "detail": []
+    }
+  ],
+  "browser": "chromium 159.0.8154.112"
+}

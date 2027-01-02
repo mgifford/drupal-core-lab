@@ -1,5 +1,7 @@
 # Interdiff for MR !15975
 
+> **Historical (October 2026).** This describes MR !15975 at `6d566c31`, when the module was `menu_tree_ui`. The current revision is `0292d615`; start at [`STATUS.md`](STATUS.md).
+
 This interdiff describes the proposed review fixes relative to the current
 download of merge request !15975:
 

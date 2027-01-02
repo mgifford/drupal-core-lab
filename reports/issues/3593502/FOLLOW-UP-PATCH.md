@@ -1,5 +1,7 @@
 # Follow-up patch for #3593502
 
+> **Historical (October 2026).** This describes MR !15975 at `6d566c31`, when the module was `menu_tree_ui`. The current revision is `0292d615`; start at [`STATUS.md`](STATUS.md).
+
 This patch applies on top of merge request !15975 at commit
 `6d566c319bcfecba885938b1d789115beb830834`:
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Post-recipe setup for the #3593502 repro: fill the Main navigation menu with
 # thousands of links (seed-menu.php), identically on Before and After, without
-# Drush. On the patched side the same script enables menu_tree_ui after the
+# Drush. On the patched side the same script enables menu_ui_treegrid after the
 # patch has added it. LAB_MENU_LINKS (default 15000) and LAB_MENU_FANOUT
 # (default 10) change the size and shape. Recipes install only; this runs after
 # them.

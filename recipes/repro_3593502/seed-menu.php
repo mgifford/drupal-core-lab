@@ -29,10 +29,11 @@ $k->preHandle($r);
 
 // The recipe is shared by Before and After. Enable the experimental UI only
 // where the MR patch has added it; unchanged core must remain unchanged.
-if (is_dir(DRUPAL_ROOT . '/core/modules/menu_tree_ui')) {
-  if (!\Drupal::moduleHandler()->moduleExists('menu_tree_ui')) {
-    \Drupal::service('module_installer')->install(['menu_tree_ui']);
-    echo "Enabled menu_tree_ui on the patched site.\n";
+// The module was menu_tree_ui until December 2026 and is menu_ui_treegrid since.
+foreach (['menu_ui_treegrid', 'menu_tree_ui'] as $module) {
+  if (is_dir(DRUPAL_ROOT . "/core/modules/$module") && !\Drupal::moduleHandler()->moduleExists($module)) {
+    \Drupal::service('module_installer')->install([$module]);
+    echo "Enabled $module on the patched site.\n";
   }
 }
 
