@@ -13,6 +13,13 @@ Date: <YYYY-MM-DD>   Author/agent: <name>
 | Run | Command | Result |
 |-----|---------|--------|
 
+## Steps to Reproduce, Before and After (virtual screen reader)
+Synthetic (Guidepup), not VoiceOver or NVDA. One row per run; link its `STEPS.md` (and `steps.diff`).
+
+| Run | Steps | Steps that differ | Step log |
+|-----|-------|-------------------|----------|
+
+
 ## Manual results (keyboard, screen reader, forced colours)
 AT/browser/OS versions: <fill in>
 

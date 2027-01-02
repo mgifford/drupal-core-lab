@@ -55,7 +55,11 @@ Core compiles `*.pcss.css` into `*.css` and its CI fails a merge request where t
 ## 4. Script it and record evidence
 Write `tools/playwright/evaluate-<nid>.mjs` on `tools/playwright/lib/lab-run.mjs` (`evaluate-3618230.mjs` is the example; see
 `tools/playwright/README.md`). The library records the theme, modules, AJAX commands and announcements of every run, so the script
-only holds the issue's steps and checks: real input, axe at each stage. Run it and `screenreader.mjs`. Barriers you notice that are
+only holds the issue's steps and checks: real input, axe at each stage. Write each step of REPRODUCE.md as
+`await rec.step('<n>', '<what is done>', async (page) => { ... }, { read: '<css>' })`, numbered as in REPRODUCE.md: on both sides, after every step, the lab logs where focus is, what was announced and what the Guidepup virtual screen reader reads,
+and the run gets `STEPS.md`, `steps-before.log`, `steps-after.log` and `steps.diff`. Link the run's `STEPS.md` from EVIDENCE.md. For a flow of
+page loads and clicks only, `tools/playwright/screenreader.mjs <slug> --path=<page> --selector=<css> --click=<css>...` does the same.
+`coverage.mjs` shows an issue without a reading as NOT TESTED. Barriers you notice that are
 not this issue's go in `node scripts/findings.mjs add ...` (or `from-run <run folder>` for axe results), not in the issue folder. They write dated folders under
 `reports/issues/<nid>/`. Fill in `EVIDENCE.md` (exact commits) and a `STATUS.md` snapshot (keep older ones as `STATUS-<date>.md`). Nothing is posted to drupal.org by any
 script; `ISSUE-COMMENT-DRAFT.md` is a draft for a person to review and post.

@@ -90,7 +90,8 @@ Expand only the needed part with `--lines N`, `--defs N` or `--refs N`.
 6. **Do not add Drush or other dependencies** to a core checkout's `composer.json`. Use `core/scripts/dr` or the add-on.
 7. **Testing tools and scope:** see `docs/TESTING-TOOLS.md`. The synthetic Guidepup virtual screen reader is evidence, not enough on
    its own: a person's manual review is always better (owner, 2026-10-19). The lab does not run real VoiceOver/NVDA passes unless the
-   user asks, so say that one was not done.
+   user asks, so say that one was not done. Read both sides at every step of the Steps to Reproduce with `await rec.step(id, text, action,
+   { read: css })`: the run gets `STEPS.md`, a log per side and their diff.
 8. **Say what was not verified.** Automated results do not replace a person's keyboard pass; use real (trusted) input, not
    script-generated events, for anything about focus or activation. Evidence stays DRAFT until a person has reviewed it.
 9. **When a result looks wrong, find the cause before reporting it.** (Examples from this lab: a "fail" caused by a script click, a

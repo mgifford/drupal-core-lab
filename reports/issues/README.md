@@ -79,14 +79,13 @@ Nothing for the lab to do until the issue moves.
 | [3642299](3642299/SUMMARY.md) | Improve the robustness and accessibility of radio groups in dynamic forms | Active, updated 2026-11-28 | none found | no MR commit recorded ([how](3642299/REPRODUCE.md)) | Active; no MR found |
 | [867830](867830/SUMMARY.md) | "Unpublished" style of rendered entities is not accessible (and looks bad) | Active, updated 2026-11-24 | none found | `0fcbb553` ([how](867830/REPRODUCE.md)) | Active; no MR found |
 
-## Not checked yet (2)
+## Not checked yet (1)
 
 No `status.json` yet: the next weekly check fills these in, or `node scripts/issue-status.mjs <nid> --write` for one.
 
 | Issue | What | Lab tested |
 |---|---|---|
 | [3614747](3614747/SUMMARY.md) | Reproduce the Inline Form Errors comparison | no BRANCHES.md ([how](3614747/REPRODUCE.md)) |
-| [3637296](3637296/SUMMARY.md) | custom color contrast warnings | no MR commit recorded ([how](3637296/REPRODUCE.md)) |
 
 ## Archived (0)
 

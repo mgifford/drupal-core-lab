@@ -13,6 +13,12 @@
 //            reader user learns of it, "silent" when nothing tells them (lib/recorder.mjs, docs/SILENT-CHANGES.md).
 //   jsErrors uncaught page errors (the ResizeObserver loop notice is left out).
 // Recorders observe; they do not change what the page does (Drupal.announce is wrapped and passes every call through).
+//
+// Steps to Reproduce: wrap each step in await rec.step(id, text, async (page) => { ... }, { read: '<css>' }). After the action the
+// lab records where focus is, what was announced during the step, and what the Guidepup virtual screen reader reads (./step-log.mjs,
+// ./virtual-sr.mjs; it reads a copy, so the page is not touched). writeRun() then adds STEPS.md, steps-before.log, steps-after.log
+// and steps.diff to the run folder; stepsOverview(results) is the table for the run summary. Use the same ids on both sides.
+// For one reading outside a step: await rec.srSnapshot(label, selector), shown by screenReaderMarkdown(results).
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -28,14 +34,17 @@ import { analyze as cssAnalyze } from '../../compare/css-build.mjs';
 import { RECORDER } from './recorder.mjs';
 import { silentMarkdown } from './silent-changes.mjs';
 import { attachObservability, newRunId } from './observability.mjs';
+import { srSnapshot, srMarkdown } from './virtual-sr.mjs';
+import { stepper, writeSteps, stepsOverview } from './step-log.mjs';
+export { stepsOverview };
 export { VERDICTS } from './run-schema.mjs';
 
 export const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const BROWSERS = { chromium, firefox, webkit };
 
-// --browser, --scheme, --forced-colors, --viewport=WxH, --out=<dir> (default reports/issues/<nid>/playwright/<stamp>-<envTag>).
+// --browser, --scheme, --forced-colors, --viewport=WxH, --out=<dir> (default reports/issues/<nid>/<dir>/<stamp>-<envTag>, dir playwright).
 // --out is for trial runs (scripts/selftest.mjs) that must not add evidence to the issue.
-export function runArgs({ slug: defaultSlug, viewport = '1280x900' } = {}) {
+export function runArgs({ slug: defaultSlug, viewport = '1280x900', dir = 'playwright' } = {}) {
   const argv = process.argv.slice(2);
   const opt = (n, d) => { const a = argv.find((x) => x.startsWith(`--${n}=`)); return a ? a.slice(n.length + 3) : d; };
   const browser = opt('browser', 'chromium'), scheme = opt('scheme', 'light'), forced = argv.includes('--forced-colors'), reducedMotion = opt('reduced-motion', 'no-preference');
@@ -48,7 +57,7 @@ export function runArgs({ slug: defaultSlug, viewport = '1280x900' } = {}) {
   const stamp = new Date().toISOString().replace(/[:.]/g, '-');
   const envTag = `${browser}-${scheme}${forced ? '-forced' : ''}${reducedMotion === 'reduce' ? '-reduced' : ''}-${vw}x${vh}`;
   const direct = argv.includes('--direct');
-  const out = path.resolve(opt('out', '') || path.join(labRoot, reportsDir(v), 'playwright', `${stamp}-${envTag}`));
+  const out = path.resolve(opt('out', '') || path.join(labRoot, reportsDir(v), dir, `${stamp}-${envTag}`));
   fs.mkdirSync(out, { recursive: true });
   // Observability is opt-in. --observe adds W3C trace context to same-origin document/XHR/fetch requests and writes a
   // browser request catalogue; --playwright-trace also records a Playwright trace zip, which is a different artifact.
@@ -106,7 +115,7 @@ export async function openSide(run, side) {
   const page = await ctx.newPage();
   const obs = run.observe ? attachObservability({ context: ctx, page, base, side, environmentId: spec.env, scenarioId: run.scenarioId, runId: run.runId }) : null;
   if (run.playwrightTrace) await ctx.tracing.start({ screenshots: true, snapshots: true, sources: false });
-  const rec = { side, env: spec.env, host, commit: gitInfo(spec.env), site: siteContext(spec.env), pages: [], ajax: [], speech: { announce: [], live: [], changes }, jsErrors: [], observability: obs ? obs.trace : null };
+  const rec = { side, env: spec.env, host, commit: gitInfo(spec.env), site: siteContext(spec.env), pages: [], ajax: [], speech: { announce: [], live: [], changes }, jsErrors: [], screenReader: [], steps: [], observability: obs ? obs.trace : null };
   const raw = []; const waits = [];
   page.on('pageerror', (e) => { const m = String(e.message); if (!/ResizeObserver loop/.test(m)) rec.jsErrors.push(m); });
   page.on('response', (r) => {
@@ -125,13 +134,16 @@ export async function openSide(run, side) {
     try { await page.evaluate(() => window.__lab.flush()); const s = await page.evaluate(() => window.__lab); rec.speech.announce.push(...s.announce.splice(0)); rec.speech.live.push(...s.live.splice(0)); rec.speech.changes.push(...(s.changes || []).splice(0)); await page.evaluate(() => { window.__lab.announce.length = 0; window.__lab.live.length = 0; window.__lab.changes.length = 0; }); } catch { /* page gone */ }
     return rec;
   };
+  // What the virtual screen reader reads for one part of the page as it is now (label it the same on both sides).
+  rec.srSnapshot = async (label, selector, opts = {}) => { const s = await srSnapshot(page, selector, { ...opts, label }); rec.screenReader.push(s); return s; };
+  rec.step = stepper(page, rec);   // a Steps to Reproduce step, logged (./step-log.mjs)
   rec.close = async (out) => {
     await rec.collect();
     if (obs) rec.observability = await obs.flush(path.join(out, `observability-${side}.json`));
     if (run.playwrightTrace) { const file = path.join(out, `playwright-trace-${side}.zip`); await ctx.tracing.stop({ path: file }); rec.playwrightTrace = path.basename(file); }
     fs.writeFileSync(path.join(out, `ajax-${side}.json`), JSON.stringify(raw, null, 2));
     await ctx.close();
-    delete rec.collect; delete rec.close; return rec;
+    delete rec.collect; delete rec.close; delete rec.srSnapshot; delete rec.step; return rec;
   };
   await page.goto(base + loginPath(spec.env));
   await page.waitForLoadState('load');
@@ -216,7 +228,7 @@ export function ajaxMarkdown(results) {
   return md;
 }
 export function speechMarkdown(results) {
-  let md = `## What could be announced\n\n\`Drupal.announce()\` calls, and text changes inside live regions (role alert/status/log or aria-live). A recorded change is not proof that a screen reader spoke it; see the screen-reader run for that.\n\n| Side | Source | Politeness | Text |\n|---|---|---|---|\n`;
+  let md = `## What could be announced\n\n\`Drupal.announce()\` calls, and text changes inside live regions (role alert/status/log or aria-live). A recorded change is not proof that a screen reader spoke it, and no tool in this lab checks that (the virtual screen reader reads a still copy of the page).\n\n| Side | Source | Politeness | Text |\n|---|---|---|---|\n`;
   for (const s of ['before', 'after']) {
     const sp = results.sides[s].speech; let n = 0;
     for (const a of sp.announce) { n++; md += `| ${s} | Drupal.announce | ${a.priority} | ${strip(a.text).slice(0, 160)} |\n`; }
@@ -226,11 +238,15 @@ export function speechMarkdown(results) {
   return md + '\n' + silentMarkdown(results);
 }
 
+export const screenReaderMarkdown = (results) => srMarkdown(results.sides.before.screenReader, results.sides.after.screenReader);
+
 // results.json with the fields scripts/coverage.mjs and selftest.mjs rely on (checked by run-schema.mjs). Throws if one is missing.
 export function writeRun(run, results, md) {
   const problems = runProblems(results);
   if (problems.length) throw new Error(`results.json is incomplete: ${problems.join('; ')}`);
   results.schema = SCHEMA;
+  const steps = writeSteps(run.out, results);   // STEPS.md and the two logs, when the script logged steps
+  if (steps.length && !md.includes('STEPS.md')) md += `\nSteps to Reproduce, Before and After, with what the virtual screen reader read at each: [STEPS.md](STEPS.md).\n`;
   fs.writeFileSync(path.join(run.out, 'results.json'), JSON.stringify(results, null, 2));
   fs.writeFileSync(path.join(run.out, 'SUMMARY.md'), md);
   return path.relative(labRoot, run.out) || run.out;
