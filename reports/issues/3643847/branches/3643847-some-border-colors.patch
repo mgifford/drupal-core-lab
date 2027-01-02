@@ -1,0 +1,88 @@
+diff --git a/core/themes/default_admin/css/_variables/variables-color-semantic.css b/core/themes/default_admin/css/_variables/variables-color-semantic.css
+index fdabeff7ba9d66dac35d4712d03aa9465a46bd30..c174990077efe6f14306edde03f55dbc5f4c7dab 100644
+--- a/core/themes/default_admin/css/_variables/variables-color-semantic.css
++++ b/core/themes/default_admin/css/_variables/variables-color-semantic.css
+@@ -76,6 +76,8 @@
+   --admin-color-border-soft: light-dark(color-mix(in lch, black 8%, transparent), color-mix(in lch, black 5%, transparent));
+   --admin-color-border-loud: light-dark(color-mix(in lch, black 30%, transparent), color-mix(in lch, white 40%, transparent));
+   --admin-color-border-input: light-dark(var(--admin-color-gray-500), #999);
++  /* Field-selection cards require contrasting boundaries in both color schemes. */
++  --admin-color-border-field-option: light-dark(var(--admin-color-gray-700), var(--admin-color-gray-500));
+   --admin-color-border-table: light-dark(color-mix(in srgb, black 10%, transparent), #43454a);
+   --admin-color-text-on-primary: light-dark(var(--admin-color-white), #111);
+   --admin-color-switch: light-dark(#26a769, var(--admin-color-accent-100));
+diff --git a/core/themes/default_admin/css/_variables/variables-color-semantic.pcss.css b/core/themes/default_admin/css/_variables/variables-color-semantic.pcss.css
+index a455cf2c9d0d7e9be82b8e8a788bbd782ac1f660..4ac64fe6b39862afb7c46a6d0857939439f28d27 100644
+--- a/core/themes/default_admin/css/_variables/variables-color-semantic.pcss.css
++++ b/core/themes/default_admin/css/_variables/variables-color-semantic.pcss.css
+@@ -69,6 +69,8 @@
+   --admin-color-border-soft: light-dark(color-mix(in lch, black 8%, transparent), color-mix(in lch, black 5%, transparent));
+   --admin-color-border-loud: light-dark(color-mix(in lch, black 30%, transparent), color-mix(in lch, white 40%, transparent));
+   --admin-color-border-input: light-dark(var(--admin-color-gray-500), #999);
++  /* Field-selection cards require contrasting boundaries in both color schemes. */
++  --admin-color-border-field-option: light-dark(var(--admin-color-gray-700), var(--admin-color-gray-500));
+   --admin-color-border-table: light-dark(color-mix(in srgb, black 10%, transparent), #43454a);
+   --admin-color-text-on-primary: light-dark(var(--admin-color-white), #111);
+   --admin-color-switch: light-dark(#26a769, var(--admin-color-accent-100));
+diff --git a/core/themes/default_admin/css/theme/field-ui.admin.css b/core/themes/default_admin/css/theme/field-ui.admin.css
+index 35723e6140fd576d233091c3ef7904096cc80eff..2ffeb4f5a7e29664df92fab677b9a281745e327e 100644
+--- a/core/themes/default_admin/css/theme/field-ui.admin.css
++++ b/core/themes/default_admin/css/theme/field-ui.admin.css
+@@ -30,12 +30,12 @@
+   }
+ }
+ 
+-.field-option {
++.field-option[class] {
+   --thumb-size: 5rem;
+ 
+   align-items: baseline;
+   padding: 0;
+-  border: 1px solid var(--admin-color-border);
++  border: 1px solid var(--admin-color-border-field-option);
+   border-radius: var(--admin-radius-m);
+   background-color: transparent;
+   gap: var(--admin-space-m);
+@@ -250,8 +250,9 @@
+   line-height: 1;
+ }
+ 
+-.subfield-option {
+-  border: 1px solid var(--admin-color-border);
++/* Extra specificity to override the Field UI module styles. */
++.subfield-option[class] {
++  border: 1px solid var(--admin-color-border-field-option);
+   border-radius: var(--admin-radius-m);
+ 
+   .item-list {
+diff --git a/core/themes/default_admin/css/theme/field-ui.admin.pcss.css b/core/themes/default_admin/css/theme/field-ui.admin.pcss.css
+index 5081cb3a71a3e06e0e097191fa880894e6fecde6..999533ef3f1a677f37a00a4c1a001ee48c1b3f22 100644
+--- a/core/themes/default_admin/css/theme/field-ui.admin.pcss.css
++++ b/core/themes/default_admin/css/theme/field-ui.admin.pcss.css
+@@ -23,12 +23,12 @@
+   }
+ }
+ 
+-.field-option {
++.field-option[class] {
+   --thumb-size: 5rem;
+ 
+   align-items: baseline;
+   padding: 0;
+-  border: 1px solid var(--admin-color-border);
++  border: 1px solid var(--admin-color-border-field-option);
+   border-radius: var(--admin-radius-m);
+   background-color: transparent;
+   gap: var(--admin-space-m);
+@@ -243,8 +243,9 @@
+   line-height: 1;
+ }
+ 
+-.subfield-option {
+-  border: 1px solid var(--admin-color-border);
++/* Extra specificity to override the Field UI module styles. */
++.subfield-option[class] {
++  border: 1px solid var(--admin-color-border-field-option);
+   border-radius: var(--admin-radius-m);
+ 
+   .item-list {

@@ -1,8 +1,6 @@
 # Manual screen-reader procedure for #3566687
 
-Draft, 2026-11-27. **Not run.** The lab does not run real VoiceOver or NVDA passes unless the owner asks
-(AGENTS.md rule 7; docs/TESTING-TOOLS.md). This is the procedure, with the exact cells to compare and a
-recording table, so a person can do it in about 20 minutes per browser.
+Draft. **Real VoiceOver and NVDA have not been run.** The Lab comparison captures Drupal-rendered table cases with Chromium accessibility snapshots and Guidepup's virtual screen reader. Those runs provide repeatable semantics evidence; a person using real AT still needs to verify actual header announcements.
 
 Why it matters: the platform accessibility trees measured in [BROWSER-MATRIX.md](BROWSER-MATRIX.md) prove
 the *roles* the browser gives assistive technology. They do not prove which header cells the screen reader
@@ -10,12 +8,24 @@ announces for a data cell, because that list is computed inside the AT. Only a r
 original user question: does a screen reader announce the row and column context that the visual table
 conveys?
 
-## Before starting
+## Automated Drupal-rendered capture
 
-1. Use the After site for MR behaviour (baseline for comparison):
-   - Before: `https://repro-baseline-3566687.ddev.site/repro-3566687`
-   - After: `https://repro-issue-3566687.ddev.site/repro-3566687`
-   (Or the standalone files `fixtures/standalone/baseline.html` and `mr.html` if the sites are not running.)
+After the `3566687-col-only` recipe pair is running, execute:
+
+```bash
+node tools/playwright/evaluate-3566687.mjs 3566687-col-only
+```
+
+The replay records 19 Drupal-rendered table configurations, one screenshot per case on each side, Chromium accessibility snapshots, Guidepup virtual phrases, exact header attributes and axe results. Use `--browser=firefox` or `--browser=webkit` to repeat the browser capture. Each run is written under `reports/issues/3566687/playwright/`.
+
+Guidepup virtual speech operates on a jsdom snapshot. It does not exercise browser speech, table navigation commands, live announcements or platform accessibility APIs. A screenshot cannot verify a screen-reader announcement. Treat changes in these artifacts as pointers for review, not a conformance verdict.
+
+## Before a person-led pass
+
+1. Use the recipe-backed column-only pair:
+   - Before: `https://repro-baseline-3566687-col-only.ddev.site/repro-3566687`
+   - After: `https://repro-issue-3566687-col-only.ddev.site/repro-3566687`
+   The standalone editions remain available for a DDEV-free check, but do not represent Drupal-rendered output.
 2. Log in as `admin` / `admin` for the Drupal pages; the fixture page itself is public.
 3. Tell the person whether they are testing Before or After first, and do not tell them which cells are
    expected to fail: a blind comparison is better evidence.
@@ -52,29 +62,29 @@ conveys?
 | 4 | `offset-row-header:r0c1` | Prepare report | `Task` (and no row header) | — |
 | 5 | `offset-row-header:r0c2` | Ana | `Prepare report`, `Owner` | The offset row header missing |
 | 6 | `ambiguous-values:r0c2` | 118 | `Blood pressure`, `Treatment` | Number announced without its two headers |
-| 7 | `all-header-row:r2c1` | 8 | `Value` (the sub-heading `Fruit totals` is a section label, not a row header) | "Fruit totals" announced as a row header in MR |
-| 8 | `full-width-section:r2c1` | 8 | `Value`; `Fruit` is a group heading | `Fruit` announced as a row header in MR |
+| 7 | `all-header-row:r2c1` | 8 | `Value` (the sub-heading `Fruit totals` is a section label, not a row header) | A row-scope alternative announces `Fruit totals` as a row header |
+| 8 | `full-width-section:r2c1` | 8 | `Value`; `Fruit` is a group heading | A row-scope alternative announces `Fruit` as a row header |
 | 9 | `footer-totals:f0c1` | 30 | `Total`, `Amount` | Footer header context missing |
 | 10 | `explicit-headers-id:r0c1` | 34 | `Age`, `Ana` | Explicit `headers` ignored |
 | 11 | `colspan-rowspan:r1c1` | 21 | `Group A`, `Scores` | The rowspan/colspan context missing |
 | 12 | `tableselect:r0c2` | Ana | `Owner` | Selection column breaks the header mapping |
 
-Run 1-12 in the pristine edition, then 1-12 in the MR edition, and note any announcement that **changes**.
-A change from "Role, Editor" to "Role, Editor" is no effect. A change from "Value, 8" to "Fruit totals,
-Value, 8" in the MR edition is a **regression** (false row header). A change from "8" to "Value, 8" would be
-the benefit the MR claims.
+Run 1-12 in Before and After and note any announcement that **changes**. The column-only proposal should not
+change body or footer row-header announcements. For the simple header-row case, a newly explicit column header
+may change how an AT names the column; record the exact announcement and AT settings. A new false row-header
+announcement or a lost explicit association is a regression.
 
-Also test the two real Drupal admin tables, because they are what users actually meet:
+For the pinned comparison, you can also test these real Drupal admin tables after authenticating to each side:
 - `/admin/structure/types` (entity list builder; unscoped `th` in `thead`, no row headers)
 - `/admin/people` (Views table; already has `scope="col"`)
-Record whether the department/name header and the row content are announced as expected in both editions.
+Record whether the label and row context are announced as expected. These admin-page checks are supplementary; the automated recipe currently covers the fixture route.
 
 ## Recording table
 
 | Browser + version | OS | SR + version | Edition | Cell | Announcement (verbatim) | Row context? | Column context? | Wrong/duplicate context? |
 |---|---|---|---|---|---|---|---|---|
-| Safari 27.2 | macOS 27.2 | VoiceOver | A pristine | `simple-row-headers:r0c1` | | | | |
-| Safari 27.2 | macOS 27.2 | VoiceOver | B MR | `simple-row-headers:r0c1` | | | | |
+| Safari | macOS | VoiceOver | Before | `simple-row-headers:r0c1` | | | | |
+| Safari | macOS | VoiceOver | After column-only | `simple-row-headers:r0c1` | | | | |
 | ... | | | | | | | | |
 
 ## Result states

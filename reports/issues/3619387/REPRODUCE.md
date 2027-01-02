@@ -1,32 +1,42 @@
-# Reproduce #3619387: Sidebar toggle shows child errors (indicator and modal behavior)
+# Reproduce #3619387: Sidebar toggle shows child errors
 
 Issue: https://www.drupal.org/project/drupal/issues/3619387
-Merge request: !17013 · Fork branch: `drupal-3619387` (see [BRANCHES.md](BRANCHES.md))
+Merge request: !17013 · Fork branch: `3619387-sidebar-child-errors` (see [BRANCHES.md](BRANCHES.md))
 Patch: [branches/3619387-sidebar-child-errors.patch](branches/3619387-sidebar-child-errors.patch)
 
 ## The problem in one paragraph
 
-In the Default Admin theme, the sidebar of advanced settings does not signal that a field inside it has a validation
-error, and on narrow viewports it overlaps content without behaving like a dialog. The change adds a `has-error`
-indicator (class, `aria-invalid`, a visually hidden "has errors") to the sidebar toggle and makes the sidebar modal when
-it overlaps content (background `inert`, focus trapped, `role="dialog"`, `Esc` to close, focus returned to the toggle).
+In the Default Admin theme, the closed sidebar does not indicate that a field
+inside it has a validation error. The current merge request adds an error badge
+and text to the toggle, and opens the sidebar on wide screens when it contains
+an error.
 
-## Status of this folder (2026-10-14)
+## Compare the sites
 
-This folder holds review material produced outside the lab's Before/After build, in
-[`issue-3619387-sidebar-errors/`](issue-3619387-sidebar-errors/) (see its [README.md](issue-3619387-sidebar-errors/README.md)).
-It has **not been built as a lab pair**, so there are no viewer steps, checks or variants yet.
+The `3619387-latest` comparison uses the same core `main` commit on both sides.
+Before has no patches. After has the current MR patch only. The recipe
+`recipes/repro_3619387/recipe.yml` installs the Article fixture, URL alias
+support, Navigation and Default Admin on both sides.
 
-## How to use the material
+1. Open https://drupal-compare.ddev.site and select `3619387-latest`.
+2. Select **Log in both** and wait for both Article forms.
+3. Select **Mobile**. In each frame, enter a title, open the sidebar and
+   **URL alias**, and enter `no-slash`.
+4. Close the sidebar and select **Save** in each frame. Turn mirroring off
+   while testing interactions.
+5. Compare the error badge and toggle label. For the wide-screen case, repeat
+   with a desktop-width frame and the sidebar closed before saving.
 
-    ddev exec env SIMPLETEST_BASE_URL=https://drupal-core.ddev.site \
-      ./vendor/bin/phpunit -c core core/themes/default_admin/tests/src/Functional/SidebarChildErrorsTest.php
-    ddev exec bash ./core/scripts/dev/commit-code-check.sh
+Use **Side by side**, **Onion skin**, or **Difference** in the viewer.
+The [served-file diff](compare/3619387-latest/SUMMARY.md) compares the form as
+it initially loads; it is not the submitted error state.
 
-Environment: install Standard (`drush site:install standard -y`), apply the recipe `core/recipes/replicate_core_testing`,
-then add an Article, set the URL alias to an invalid value and save — the sidebar should show `has-error`.
+To restart the comparison, run `node scripts/lab-env.mjs start 3619387-latest`.
+Existing latest environments remain at their recorded core commit; a later run
+must verify whether `main` has moved.
 
-## What was verified, and what was not
+## Earlier material
 
-Nothing has been run end to end in this lab. The material in `issue-3619387-sidebar-errors/` carries its own before/after
-Guidepup harness and a proposed comment. See [EVIDENCE.md](EVIDENCE.md) (DRAFT) and [STATUS.md](STATUS.md).
+The older material in [`issue-3619387-sidebar-errors/`](issue-3619387-sidebar-errors/)
+does not represent the current MR. See [EVIDENCE.md](EVIDENCE.md) for the
+current run and its limits.

@@ -8,4 +8,5 @@ use: the MR on drupal.org is the source of truth. Apply to a core worktree with
 
 | Patch | Source | Tip | Base | Tip date | Files | Commits |
 |---|---|---|---|---|---|---|
-| `branches/3619387-sidebar-child-errors.patch` | issue-fork drupal-3619387 (MR !17013) | cb915a4891b | eaba66f4188 | 2026-09-24 | 7 | 11 |
+| `original-patches/3619387-sidebar-child-errors.148ec9b1.patch` | issue-fork drupal-3619387 (MR !17013), historical | cb915a4891b | eaba66f4188 | 2026-09-24 | 7 | 11 |
+| [`branches/3619387-sidebar-child-errors.patch`](branches/3619387-sidebar-child-errors.patch) | https://git.drupalcode.org/issue/drupal-3619387.git `3619387-sidebar-child-errors` | 0f86eaf0 | 7542ad5ba4d9 | 2026-12-17 fix: #3645644 AssertContentTrait::getRawContent and ::getDrupalSettings should throw an exception if called before a request is made | 7 |

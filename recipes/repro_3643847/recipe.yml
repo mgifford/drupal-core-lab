@@ -1,0 +1,13 @@
+name: 'Repro: #3643847 Field UI contrast consistency'
+description: 'Provides an Article content type and the Default Admin field interface.'
+type: 'Testing'
+recipes:
+  - core/tests/fixtures/recipes/article_content_type
+install:
+  - field_ui
+  - default_admin
+config:
+  actions:
+    system.theme:
+      simpleConfigUpdate:
+        admin: default_admin

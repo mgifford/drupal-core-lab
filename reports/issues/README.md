@@ -38,7 +38,7 @@ Something changed upstream, or a reviewable change is ready; act on these first.
 | [3618230](3618230/SUMMARY.md) | Adopt the ajax MessageCommand for file uploads | Needs work, updated 2026-11-25 | !16777 opened at `0de0bbb1` | `2d600f40` ([how](3618230/REPRODUCE.md)) | Re-test: MR !16777 is at 0de0bbb1; the lab tested 2d600f40 |
 | [3619127](3619127/SUMMARY.md) | Forms sidebar doesn't open with error links from Inline Form Errors module | Reviewed & tested by the community, updated 2026-12-23 | !16895 opened at `cdff6661` | `cdff6661` ([how](3619127/REPRODUCE.md)) | RTBC: one final run on current core main |
 | [3619154](3619154/) | Accessibility fixes for Admin theme's node add/edit sidebar toggle control | Reviewed & tested by the community, updated 2026-12-09 | !16911 opened at `bb83b79c` | `175e6f17` ([how](3619154/REPRODUCE.md)) | Re-test: MR !16911 is at bb83b79c; the lab tested 175e6f17 |
-| [3619387](3619387/) | Indicate on forms sidebar toggle button that sidebar has child element errors | Reviewed & tested by the community, updated 2026-12-21 | !17013 opened at `0f86eaf0` | `cb915a48` ([how](3619387/REPRODUCE.md)) | Re-test: MR !17013 is at 0f86eaf0; the lab tested cb915a48 |
+| [3619387](3619387/SUMMARY.md) | Indicate on forms sidebar toggle button that sidebar has child element errors | Reviewed & tested by the community, updated 2026-12-21 | !17013 opened at `0f86eaf0` | no MR commit recorded ([how](3619387/REPRODUCE.md)) | Test MR !17013 (at 0f86eaf0): BRANCHES.md records no MR commit the lab tested |
 | [3619933](3619933/) | Improve the Drupal Admin Theme Colors | Active, updated 2026-12-24 | !16922 opened at `6fcc133d` | `63ea50be` ([how](3619933/REPRODUCE.md)) | Re-test: MR !16922 is at 6fcc133d; the lab tested 63ea50be |
 | [3627936](3627936/) | Active workspace has a broken styling in dark mode | Closed (fixed), updated 2026-11-17 | !17471 closed at `b0bf91b9` | no MR commit recorded ([how](3627936/REPRODUCE.md)) | Closed (fixed) upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3627936) |
 | [3630425](3630425/SUMMARY.md) | Multi-value field widget table renders an empty <th> for the actions (Remove)… | Fixed, updated 2026-12-23 | !17622 opened at `090a74cd` | `090a74cd` ([how](3630425/REPRODUCE.md)) | Fixed upstream: confirm on core main, then archive (node scripts/issue-archive.mjs 3630425) |
@@ -79,13 +79,18 @@ Nothing for the lab to do until the issue moves.
 | [3642299](3642299/SUMMARY.md) | Improve the robustness and accessibility of radio groups in dynamic forms | Active, updated 2026-11-28 | none found | no MR commit recorded ([how](3642299/REPRODUCE.md)) | Active; no MR found |
 | [867830](867830/SUMMARY.md) | "Unpublished" style of rendered entities is not accessible (and looks bad) | Active, updated 2026-11-24 | none found | `0fcbb553` ([how](867830/REPRODUCE.md)) | Active; no MR found |
 
-## Not checked yet (1)
+## Not checked yet (6)
 
 No `status.json` yet: the next weekly check fills these in, or `node scripts/issue-status.mjs <nid> --write` for one.
 
 | Issue | What | Lab tested |
 |---|---|---|
+| [3590502](3590502/SUMMARY.md) | Move local tasks out of the More actions menu into the content header | `091a0f3c` ([how](3590502/REPRODUCE.md)) |
+| [3594809](3594809/SUMMARY.md) | Use standard checkboxes on forms that require submission | `94a48fe8` ([how](3594809/REPRODUCE.md)) |
+| [3611425](3611425/SUMMARY.md) | Navigation accessible name order | `5ca009c7` ([how](3611425/REPRODUCE.md)) |
 | [3614747](3614747/SUMMARY.md) | Reproduce the Inline Form Errors comparison | no BRANCHES.md ([how](3614747/REPRODUCE.md)) |
+| [3634547](3634547/SUMMARY.md) | Reproduce the tooltip comparison | no MR commit recorded ([how](3634547/REPRODUCE.md)) |
+| [3643847](3643847/SUMMARY.md) | Reproduce issue 3643847 | `50b2e271` ([how](3643847/REPRODUCE.md)) |
 
 ## Archived (0)
 

@@ -13,7 +13,7 @@ Built from the local `status.json` snapshots, `BRANCHES.md` and `ARCHIVED.md` by
 | P3 · Watch | 11 |
 | P4 · Postponed | 3 |
 | P5 · Close out | 11 |
-| P6 · Not checked | 1 |
+| P6 · Not checked | 6 |
 | P7 · Archived | 0 |
 
 ## P0 · Review now — Needs review (6)
@@ -35,11 +35,11 @@ RTBC: one final run on current core main.
 
 | Issue | Title | Priority | MR | Lab tested | Next action |
 |---|---|---|---|---|---|
-| [#3619387](3619387/) | Indicate on forms sidebar toggle button that sidebar has child element… | Major | [!17013](https://git.drupalcode.org/project/drupal/-/merge_requests/17013) opened at `0f86eaf0` | `cb915a48` | `node scripts/test-mr.mjs 3619387` on current core main — MR !17013 is at 0f86eaf0; the lab tested cb915a48; if green, confirm with maintainers |
 | [#3606655](3606655/SUMMARY.md) | Allow user-configurable UI settings - starting with dark mode | Normal | [!16432](https://git.drupalcode.org/project/drupal/-/merge_requests/16432) opened at `a0baf64b` | `08a4cb4c` | `node scripts/test-mr.mjs 3606655` on current core main — MR !16432 is at a0baf64b; the lab tested 08a4cb4c; if green, confirm with maintainers |
 | [#3619154](3619154/) | Accessibility fixes for Admin theme's node add/edit sidebar toggle control | Normal | [!16911](https://git.drupalcode.org/project/drupal/-/merge_requests/16911) opened at `bb83b79c` | `175e6f17` | `node scripts/test-mr.mjs 3619154` on current core main — MR !16911 is at bb83b79c; the lab tested 175e6f17; if green, confirm with maintainers |
 | [#3545814](3545814/SUMMARY.md) | Exposed filters with exposed operators are missing accessible names | Normal | [!13201](https://git.drupalcode.org/project/drupal/-/merge_requests/13201) opened at `12d23aff` | `d7e538c3` | `node scripts/test-mr.mjs 3545814` on current core main — MR !13201 is at 12d23aff; the lab tested d7e538c3; if green, confirm with maintainers |
 | [#3619127](3619127/SUMMARY.md) | Forms sidebar doesn't open with error links from Inline Form Errors module | Major | [!16895](https://git.drupalcode.org/project/drupal/-/merge_requests/16895) opened at `cdff6661` | `cdff6661` | `node scripts/test-mr.mjs 3619127` on current core main; if green, confirm with maintainers |
+| [#3619387](3619387/SUMMARY.md) | Indicate on forms sidebar toggle button that sidebar has child element… | Major | [!17013](https://git.drupalcode.org/project/drupal/-/merge_requests/17013) opened at `0f86eaf0` | not recorded | `node scripts/test-mr.mjs 3619387` on current core main; if green, confirm with maintainers |
 
 ## P2 · Unblock / refresh — Needs work (21)
 
@@ -115,13 +115,18 @@ Fixed or closed upstream: confirm, then archive. Confirm the fix is in core main
 | [#3640810](3640810/) | If "Set default value" gets enabled on the field settings page, the dialog… | Closed (duplicate) | Closed (duplicate): confirm, then `node scripts/issue-archive.mjs 3640810` |
 | [#3273806](3273806/SUMMARY.md) | WCAG color constrast fails on toolbar direction icon | Closed (duplicate) | Closed (duplicate): confirm, then `node scripts/issue-archive.mjs 3273806` |
 
-## P6 · Not checked (1)
+## P6 · Not checked (6)
 
 No status.json yet.
 
 | Issue | Next action |
 |---|---|
+| [#3590502](3590502/SUMMARY.md) | Run `node scripts/issue-status.mjs 3590502 --write` |
+| [#3594809](3594809/SUMMARY.md) | Run `node scripts/issue-status.mjs 3594809 --write` |
+| [#3611425](3611425/SUMMARY.md) | Run `node scripts/issue-status.mjs 3611425 --write` |
 | [#3614747](3614747/SUMMARY.md) | Run `node scripts/issue-status.mjs 3614747 --write` |
+| [#3634547](3634547/SUMMARY.md) | Run `node scripts/issue-status.mjs 3634547 --write` |
+| [#3643847](3643847/SUMMARY.md) | Run `node scripts/issue-status.mjs 3643847 --write` |
 
 ## How this is ranked
 

@@ -1,0 +1,43 @@
+[
+  {
+    "slug": "3634547-pinned",
+    "issue": "3634547",
+    "label": "#3634547: CKEditor tooltip contrast in Default Admin",
+    "description": "Compare the Bold tooltip against the editor in dark and light modes. The proposed border follows the admin text colour.",
+    "status": "Local candidate",
+    "core": {
+      "url": "https://git.drupalcode.org/project/drupal.git",
+      "commit": "2fd326b217889363b257323ad0d3f56445f78bab"
+    },
+    "before": { "env": "baseline-3634547", "label": "Core without border" },
+    "after": {
+      "env": "issue-3634547",
+      "label": "Proposed border",
+      "patches": ["reports/issues/3634547/branches/3634547-ckeditor-tooltip-border.patch"]
+    },
+    "login": true,
+    "pages": ["/block/add/basic"],
+    "steps": [
+      { "text": "Use Log in both and open the Basic block form. Scroll to Body.", "how": "each", "lookFor": "Both Standard sites show the CKEditor 5 toolbar." },
+      { "text": "In dark mode, hover over Bold in each toolbar and pause.", "how": "each", "lookFor": "Compare the edge of the tooltip against the editor. After has a thin light border." },
+      { "text": "Repeat in light mode and forced colours. Check keyboard focus and Escape.", "how": "each", "lookFor": "Check that text stays legible, the edge remains visible and the tooltip does not obstruct editing." }
+    ],
+    "actual": "The dark tooltip has no visible border and blends into the dark editor.",
+    "expected": "The tooltip has a contrasting 1px border without changing the text or background colours.",
+    "checks": [
+      { "label": "CKEditor toolbar present", "probe": "!!document.querySelector('.ck-toolbar button')", "expect": true, "kind": "precondition" },
+      { "label": "Tooltip border token starts with 1px solid", "probe": "getComputedStyle(document.documentElement).getPropertyValue('--ck-tooltip-border').trim().startsWith('1px solid')", "expect": true, "kind": "fix" }
+    ],
+    "observe": [
+      { "question": "Is there a visible light border around the dark tooltip?", "expectBefore": false, "expectAfter": true }
+    ]
+  },
+  {
+    "slug": "3634547-latest",
+    "extends": "3634547-pinned",
+    "label": "#3634547: CKEditor tooltip contrast on latest main",
+    "core": { "ref": "main", "commit": null },
+    "before": { "env": "baseline-3634547-latest" },
+    "after": { "env": "issue-3634547-latest" }
+  }
+]
