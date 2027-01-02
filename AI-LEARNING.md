@@ -881,3 +881,12 @@ Scope: whether a malformed `.info.yml` breaks a Drupal 12 site, a linter for it,
     install commands.
   - git.drupalcode.org was refused from 2026-10-22 to at least 2026-11-04 and answered on 2026-12-30. Test it again
     rather than assume either way.
+
+## Learnings from the Guidepup step log (2026-10-16, recovered 2027-01-02)
+- **The owner wants the synthetic screen reader at every step, on both sides, with a clear diff, in the issue's evidence.** Evaluators
+  wrap each REPRODUCE.md step in `rec.step()`; a run writes `STEPS.md`, a log per side and `steps.diff`; EVIDENCE.md links them. A
+  single reading at the end was not enough.
+- **Guidepup run inside the page moves real focus** (its bundle calls `focus()` and `blur()`), which can close a CKEditor balloon. The lab
+  reads a copy in jsdom with CSS visibility and field values carried over (`tools/playwright/lib/virtual-sr.mjs`).
+- **Unpushed commits were lost with a cloud container.** They were rebuilt by replaying the session transcript's edits. Work waiting for
+  push approval should also be saved as a patch outside the container.

@@ -6,10 +6,13 @@
 // A run is also compared with the variant, its patch files and its recipe as they are now (tools/compare/run-record.mjs): STALE (something it
 // recorded differs: kept, listed with the reason, not counted, so its row shows as a gap), CURRENT (it recorded patch hashes and they match), or
 // UNRECORDED (an older run that recorded no hashes: counted as before, marked, and never called current).
+// Virtual screen reader (Guidepup): runs whose results hold rec.srSnapshot() readings, and reports/issues/<nid>/screenreader/*/results.json
+// (tools/playwright/screenreader.mjs, or an older per-issue script). None is shown as NOT TESTED and listed under Gaps.
 import fs from 'node:fs';
 import path from 'node:path';
 import { labRoot, variants } from '../tools/compare/lib.mjs';
 import { runStaleness } from '../tools/compare/run-record.mjs';
+import { srSummary } from '../tools/playwright/lib/step-log.mjs';
 
 const nid = process.argv.slice(2).find((a) => /^\d+$/.test(a));
 if (!nid) { console.error('usage: node scripts/coverage.mjs <nid>'); process.exit(2); }
@@ -47,7 +50,7 @@ if (fs.existsSync(pw)) for (const d of fs.readdirSync(pw)) {
   const rec = runStaleness(r, allVariants.find((x) => x.slug === r.variant), { labRoot });
   if (rec.status === 'stale') { stale.push({ dir: d, env, variant: r.variant || '', reasons: rec.reasons }); continue; }
   const themes = [...new Set(Object.values(r.sides || {}).flatMap((x) => (x.pages || []).map((p) => p.theme)).filter(Boolean))];
-  runs.push({ dir: d, themes, variant: r.variant || '', when: r.when, env, verdict: r.verdict || (env.assumed ? 'recorded' : 'recorded'), unexpected: r.unexpected, commit: (r.commits && r.commits.after || '').split(' ')[0], date: (r.commits && r.commits.after || '').split(' ')[1] || '', browserVersion: env.browserVersion || '', rec });
+  runs.push({ dir: d, sr: srSummary(r), themes, variant: r.variant || '', when: r.when, env, verdict: r.verdict || (env.assumed ? 'recorded' : 'recorded'), unexpected: r.unexpected, commit: (r.commits && r.commits.after || '').split(' ')[0], date: (r.commits && r.commits.after || '').split(' ')[1] || '', browserVersion: env.browserVersion || '', rec });
 }
 const same = (m, e) => m.browser === e.browser && m.scheme === e.colorScheme && !!m.forced === !!e.forcedColors && m.width === (e.viewport && e.viewport.width);
 const label = (m) => `${m.browser} · ${m.scheme}${m.forced ? ' · forced colours' : ''} · ${m.width}px wide`;
@@ -73,6 +76,57 @@ for (const m of matrix) {
 // Other comparisons must not fill a pinned-core row, even when their environments match.
 const extra = runs.filter((r) => !matrix.some((m) => same(m, r.env)) || (!comparisonMatches(r, 'pinned') && !comparisonMatches(r, 'latest')));
 
+// ---- virtual screen reader (Guidepup)
+const sr = []; const srStale = [];
+for (const r of runs) if (r.sr) sr.push({ link: `playwright/${r.dir}/${r.sr.steps ? 'STEPS' : 'SUMMARY'}.md`, when: r.when, variant: r.variant, env: r.env, sum: r.sr, rec: r.rec });
+const srDir = path.join(dir, 'screenreader');
+if (fs.existsSync(srDir)) for (const d of fs.readdirSync(srDir)) {
+  const f = path.join(srDir, d, 'results.json'); if (!fs.existsSync(f)) continue;
+  let r; try { r = JSON.parse(fs.readFileSync(f, 'utf8')); } catch { continue; }
+  if (r.superseded) continue;
+  const link = `screenreader/${d}/SUMMARY.md`, when = r.when || d.replace(/^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d).*$/, '$1T$2:$3:$4');
+  if (r.kind !== 'screen-reader') { sr.push({ link, when, variant: r.variant || '', older: true }); continue; }   // an older per-issue script
+  const rec = runStaleness(r, allVariants.find((x) => x.slug === r.variant), { labRoot });
+  if (rec.status === 'stale') { srStale.push({ dir: `screenreader/${d}`, reasons: rec.reasons }); continue; }
+  const sum = srSummary(r);
+  sr.push({ link: sum && sum.steps ? `screenreader/${d}/STEPS.md` : link, when, variant: r.variant || '', env: r.environment, sum, rec });
+}
+const evaluator = path.join(labRoot, 'tools/playwright', `evaluate-${nid}.mjs`);
+const evaluatorSource = fs.existsSync(evaluator) ? fs.readFileSync(evaluator, 'utf8') : '';
+const logsSteps = /rec\.step\(/.test(evaluatorSource);
+// An evaluator with a Guidepup check of its own (no step log) reports it in the run summary; the newest run is listed.
+if (!logsSteps && /guidepup|unpublished-speech/i.test(evaluatorSource) && runs.length) {
+  const r = runs.reduce((x, y) => (y.when > x.when ? y : x));
+  sr.push({ link: `playwright/${r.dir}/SUMMARY.md`, when: r.when, variant: r.variant, own: true });
+}
+// tools/playwright/tree-diff.mjs: each page as it loads, with Guidepup's speech as one of its three views
+const td = path.join(dir, 'tree-diff');
+if (fs.existsSync(td)) for (const d of fs.readdirSync(td)) {
+  const f = path.join(td, d, 'SUMMARY.md'); if (!fs.existsSync(f)) continue;
+  sr.push({ link: `tree-diff/${d}/SUMMARY.md`, when: (fs.readFileSync(f, 'utf8').match(/\d{4}-\d\d-\d\d/) || ['not recorded'])[0], variant: d, tree: true });
+}
+sr.sort((a, b) => (a.when < b.when ? 1 : -1));
+const srEnv = (e) => (e ? label({ browser: e.browser, scheme: e.colorScheme, forced: e.forcedColors, width: e.viewport && e.viewport.width }) : 'not recorded');
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const srResult = (x) => {
+  if (x.own) return 'this evaluator has its own Guidepup check: read its summary';
+  if (x.tree) return 'read its summary (speech view)';
+  if (x.older) return 'older format: read its summary';
+  if (!x.sum) return 'no part read';
+  const out = [];
+  if (x.sum.steps) out.push(x.sum.stepsDiffer ? `**${x.sum.stepsDiffer} of ${plural(x.sum.steps, 'step')} differ${x.sum.stepsDiffer === 1 ? 's' : ''}**` : `all ${plural(x.sum.steps, 'step')} the same`);
+  if (x.sum.parts.length) out.push(x.sum.differ ? `**${x.sum.differ} of ${plural(x.sum.parts.length, 'part')} differ${x.sum.differ === 1 ? 's' : ''}**` : `same on both sides (${plural(x.sum.parts.length, 'part')})`);
+  return out.join('; ');
+};
+const srRead = (x) => (x.tree ? 'whole pages, as they load' : x.sum ? [x.sum.steps ? `Steps to Reproduce (${plural(x.sum.steps, 'step')})` : '', ...x.sum.parts].filter(Boolean).join('; ') : '');
+const srRows = sr.map((x) => `| ${String(x.when).slice(0, 10)} | ${x.variant || 'not recorded'} | ${x.older || x.tree || x.own ? 'not recorded' : srEnv(x.env)} | ${srRead(x)} | ${srResult(x)} | [${x.sum && x.sum.steps ? 'step log' : 'summary'}](${x.link})${x.rec ? recMark(x.rec) : ' (record: none)'} |`);
+const noStepLog = sr.length && !sr.some((x) => x.sum && x.sum.steps);
+const srSection = `## Virtual screen reader (Guidepup)
+Synthetic: what \`@guidepup/virtual-screen-reader\` reads for a part of the page (names, roles, states, values, descriptions), Before and After.
+It is not VoiceOver or NVDA; a real screen reader is under Manual checks.
+
+${srRows.length ? `| Date | Variant | Environment | Parts read | Result | Evidence |\n|---|---|---|---|---|---|\n${srRows.join('\n')}\n` : logsSteps ? `**NOT TESTED.** No virtual screen-reader reading is recorded for this issue yet. \`tools/playwright/evaluate-${nid}.mjs\` logs the Steps to Reproduce with the virtual screen reader on both sides: run \`node tools/playwright/evaluate-${nid}.mjs ${pinned ? pinned.slug : '<slug>'}\`.\n` : `**NOT TESTED.** No virtual screen-reader reading is recorded for this issue. Take one in \`tools/playwright/${fs.existsSync(path.join(labRoot, 'tools/playwright', `evaluate-${nid}.mjs`)) ? `evaluate-${nid}.mjs` : 'evaluate-<nid>.mjs'}\` by wrapping each step of the Steps to Reproduce in \`await rec.step('<n>', '<what is done>', async (page) => { ... }, { read: '<css>' })\`, or run \`node tools/playwright/screenreader.mjs ${pinned ? pinned.slug : '<slug>'} --path=<page> --selector=<css>\`.\n`}${noStepLog ? `\nNo reading has a step-by-step log of the Steps to Reproduce yet: wrap the evaluator's steps in \`rec.step()\` (\`tools/playwright/README.md\`).\n` : ''}${srStale.length ? `\nStale readings (kept, not counted): ${srStale.map((x) => `\`${x.dir}\` (${x.reasons.join('; ')})`).join('; ')}.\n` : ''}`;
+
 // ---- manual logs saved from the viewer
 const manual = []; const md = path.join(dir, 'manual');
 if (fs.existsSync(md)) for (const f of fs.readdirSync(md).filter((x) => x.endsWith('.json'))) { try { const j = JSON.parse(fs.readFileSync(path.join(md, f), 'utf8')); manual.push({ f, j }); } catch { /* ignore */ } }
@@ -85,12 +139,13 @@ const out = `# Test coverage for #${nid}
 Generated by \`node scripts/coverage.mjs ${nid}\`; do not edit by hand. Pinned core: ${pinnedCommit ? '`' + pinnedCommit.slice(0, 12) + '`' : 'not pinned'}.
 A row says what the scripted run (\`tools/playwright/${runner}\`) found in that environment. **A missing row is a gap, not a pass.**
 
-${gaps.length ? `## Gaps: ${gaps.length} automated environment${gaps.length === 1 ? '' : 's'} NOT TESTED\n${gaps.map((g) => `- ${g}`).join('\n')}\n\nRun one with, for example: \`node tools/playwright/${runner} ${pinned ? pinned.slug : '<slug>'} --browser=firefox --scheme=dark\` (add \`--forced-colors\` for forced colours; \`--viewport=1280x900\` for a wide window). Browsers are installed with \`cd tools/playwright && npx playwright install chromium firefox webkit\`.\n` : '## Gaps\nNone in the standard automated matrix.\n'}
+${gaps.length ? `## Gaps: ${gaps.length} automated environment${gaps.length === 1 ? '' : 's'} NOT TESTED${sr.length ? '' : ', and no virtual screen-reader reading'}\n${gaps.map((g) => `- ${g}`).join('\n')}${sr.length ? '' : '\n- Virtual screen reader (Guidepup): NOT TESTED (see below)'}\n\nRun one with, for example: \`node tools/playwright/${runner} ${pinned ? pinned.slug : '<slug>'} --browser=firefox --scheme=dark\` (add \`--forced-colors\` for forced colours; \`--viewport=1280x900\` for a wide window). Browsers are installed with \`cd tools/playwright && npx playwright install chromium firefox webkit\`.\n` : `## Gaps\nNone in the standard automated matrix.${sr.length ? '' : '\n- Virtual screen reader (Guidepup): NOT TESTED (see below)'}\n`}
 ## Automated matrix
 | Environment | Pinned core | Latest core | Browser version | Evidence |
 |---|---|---|---|---|
 ${rows.join('\n')}
 ${extra.length ? `\nOther runs: ${extra.map((r) => `${label({ browser: r.env.browser, scheme: r.env.colorScheme, forced: r.env.forcedColors, width: r.env.viewport && r.env.viewport.width })} (${r.when.slice(0, 10)}${r.themes.length ? `, theme ${r.themes.join(', ')}` : ''}, ${mark(r.verdict, r.unexpected)})${recMark(r.rec)} [comparison: \`${r.variant}\`]`).join('; ')}.\n` : ''}${stale.length ? `\nStale runs (kept, not counted: what they recorded differs from the variant now, so they are evidence about an older state; run them again): ${stale.map((x) => `\`${x.dir}\` (${x.reasons.join('; ')})`).join('; ')}.\n` : ''}${superseded.length ? `\nSuperseded runs (kept, not counted): ${superseded.map((x) => `\`${x.dir}\` (${x.reason}${x.by ? `; see \`${x.by}\`` : ''})`).join('; ')}.\n` : ''}
+${srSection}
 ## Manual checks (a person)
 Save the viewer's "Download log" into \`reports/issues/${nid}/manual/\`; it records the environment you tested in.
 
@@ -103,4 +158,4 @@ Automated runs use emulated colour scheme and forced colours (Playwright), not a
 engine, not Safari itself. Results are a DRAFT until a person has reviewed them.
 `;
 fs.writeFileSync(path.join(dir, 'COVERAGE.md'), out);
-console.log(`reports/issues/${nid}/COVERAGE.md  (${matrix.length - gaps.length} of ${matrix.length} automated environments tested, ${manual.length} manual log${manual.length === 1 ? '' : 's'}; runs: ${runs.filter((r) => r.rec.status === 'current').length} current, ${runs.filter((r) => r.rec.status === 'unrecorded').length} unrecorded, ${stale.length} stale)`);
+console.log(`reports/issues/${nid}/COVERAGE.md  (${matrix.length - gaps.length} of ${matrix.length} automated environments tested, ${manual.length} manual log${manual.length === 1 ? '' : 's'}, virtual screen reader: ${sr.length ? `${sr.length} reading${sr.length === 1 ? '' : 's'}` : 'NOT TESTED'}; runs: ${runs.filter((r) => r.rec.status === 'current').length} current, ${runs.filter((r) => r.rec.status === 'unrecorded').length} unrecorded, ${stale.length} stale)`);

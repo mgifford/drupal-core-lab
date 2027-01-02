@@ -16,7 +16,7 @@ everything a browser run needs resolves here, Chromium included.
 
 ## Run (both DDEV sites must be running; see ../compare/README.md)
     node tools/playwright/walkthrough.mjs 3619127-pinned     # steps 6 to 10, mouse and keyboard-only, axe at each stage
-    node tools/playwright/screenreader.mjs 3619127-pinned    # Guidepup virtual screen reader: what is announced
+    node tools/playwright/screenreader.mjs <slug> --path=/node/add/page --selector=.js-form-item-title-0-value   # steps with the Guidepup virtual screen reader, both sides
     node tools/playwright/tree-diff.mjs 3619154              # any issue: accessibility tree, ARIA and speech of each page, Before vs After
 
 Login uses the one-time link from `ddev drupal login`, not a typed password.
@@ -25,7 +25,8 @@ Login uses the one-time link from `ddev drupal login`, not a typed password.
 |---|---|---|
 | `walkthrough.mjs` | `reports/issues/<nid>/playwright/<time>/SUMMARY.md`, `results.json`, screenshots | Old version fails the fix checks, new passes; regression checks unchanged; axe counts; the field's accessibility tree. Exit code 2 if anything is not as expected. |
 | `frameload.mjs` | prints load times | How long both viewer frames take to load over N reloads in a real browser. Run it when frames sometimes do not load (see `../../docs/FRAME-LOADING-2026-10-01.md`). |
-| `screenreader.mjs` | `reports/issues/<nid>/screenreader/<time>/SUMMARY.md` | Phrases from `@guidepup/virtual-screen-reader` over a jsdom snapshot, before vs after (the #3619127 URL alias field only). |
+| `screenreader.mjs` | `reports/issues/<nid>/screenreader/<time>-<env>/STEPS.md`, `steps-before.log`, `steps-after.log`, `steps.diff`, `SUMMARY.md`, `results.json` | Steps of page loads and clicks (`--path`, then each `--click`), each followed on both sides by focus, announcements and what `@guidepup/virtual-screen-reader` reads for `--selector`. Options take `=`. |
+| `screenreader-3619127.mjs` | `reports/issues/3619127/screenreader/<time>/` | The older version for the URL alias field only, kept so that issue can be reproduced. |
 | `tree-diff.mjs` | `reports/issues/<nid>/tree-diff/<slug>/SUMMARY.md` and a `.diff` per page and view | For any variant: Chromium's accessibility tree, ARIA after JavaScript (ID references looked up) and Guidepup's speech through the whole page, Before vs After, each page as it loads. `lib/tree-capture.mjs` reads them, `lib/tree-format.mjs` writes them. See `../../docs/ACCESSIBILITY-TREE-DIFF.md`. |
 
 `flow.mjs` holds the shared steps. The selectors are specific to #3619127; copy and adapt for another issue.
@@ -59,6 +60,14 @@ sees, which is useful for documenting a new walkthrough before turning it into a
 
 See `../../docs/TESTING-TOOLS.md` for how this fits with axe-core, the viewer and Accessibility Insights.
 
+## Steps to Reproduce, logged on both sides
+Write each step as `await rec.step('<n>', '<what is done>', async (page) => { ... }, { read: '<css>' })`, numbered as in the issue's
+REPRODUCE.md and the same on both sides. After each step the lab records where focus is, what was announced during the step, and what the
+Guidepup virtual screen reader reads for `read` (default: the dialog, form or landmark around the focus). `writeRun()` then adds `STEPS.md`
+(an overview, then each step's differences), `steps-before.log`, `steps-after.log` (dates and times masked) and `steps.diff`;
+`stepsOverview(results)` is the table for the summary. The reader reads a copy of the page, so it does not move focus or close what is
+open. A step that fails is logged, then the script stops.
+
 ## Limits
 - The virtual screen reader documents semantics (name, role, state, description) on a DOM snapshot with no
   layout engine. It is **not** VoiceOver or NVDA. It is evidence, not enough on its own: a person's manual review is
@@ -66,7 +75,7 @@ See `../../docs/TESTING-TOOLS.md` for how this fits with axe-core, the viewer an
   would need system permissions that only the user can grant.
 - Set the global `Element` to jsdom's (`globalThis.Element = dom.window.Element`) before `virtual.start()`. html-aria,
   which gives Guidepup its roles, checks `instanceof Element` against the global; without it every `<input>` is announced
-  as "textbox". `label-3587661.mjs` does this; the older scripts do not yet (`AI-LEARNING.md`, 2026-10-19).
+  as "textbox". `label-3587661.mjs` and `lib/virtual-sr.mjs` do this; the older scripts do not yet (`AI-LEARNING.md`, 2026-10-19).
 - Automated checks find a subset of problems and are a DRAFT until a person has tested with a keyboard
   and a screen reader.
 
