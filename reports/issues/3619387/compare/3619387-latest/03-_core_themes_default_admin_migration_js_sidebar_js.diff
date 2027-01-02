@@ -1,0 +1,46 @@
+--- before /core/themes/default_admin/migration/js/sidebar.js
++++ after /core/themes/default_admin/migration/js/sidebar.js
+@@ -28,7 +28,12 @@
+ 
+           // Set mobile initial to false.
+           if (window.innerWidth >= breakpoint) {
+-            if (localStorage.getItem(storageDesktop) === 'true') {
++            if (
++              localStorage.getItem(storageDesktop) === 'true' ||
++              document
++                .querySelector('.meta-sidebar__trigger')
++                ?.classList.contains('has-error')
++            ) {
+               this.showSidebar();
+             } else {
+               this.collapseSidebar();
+@@ -98,9 +103,13 @@
+     showSidebar: () => {
+       const chooseStorage =
+         window.innerWidth < breakpoint ? storageMobile : storageDesktop;
+-      const hideLabel = Drupal.t('Hide sidebar panel');
+       const sidebarTrigger = document.querySelector('.meta-sidebar__trigger');
+       if (sidebarTrigger) {
++        const hideLabel = Drupal.t('Hide sidebar panel@error_text', {
++          '@error_text': sidebarTrigger.classList.contains('has-error')
++            ? ' (sidebar contains error)'
++            : '',
++        });
+         sidebarTrigger.querySelector('span').innerHTML = hideLabel;
+         sidebarTrigger.setAttribute('title', hideLabel);
+         if (sidebarTrigger.nextSibling) {
+@@ -124,9 +133,13 @@
+     collapseSidebar: () => {
+       const chooseStorage =
+         window.innerWidth < breakpoint ? storageMobile : storageDesktop;
+-      const showLabel = Drupal.t('Show sidebar panel');
+       const sidebarTrigger = document.querySelector('.meta-sidebar__trigger');
+       if (sidebarTrigger) {
++        const showLabel = Drupal.t('Show sidebar panel@error_text', {
++          '@error_text': sidebarTrigger.classList.contains('has-error')
++            ? ' (sidebar contains error)'
++            : '',
++        });
+         sidebarTrigger.querySelector('span').innerHTML = showLabel;
+         sidebarTrigger.setAttribute('title', showLabel);
+         if (sidebarTrigger.nextSibling) {
