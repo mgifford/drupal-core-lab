@@ -15,6 +15,9 @@ export function runProblems(r) {
     for (const k of ['site', 'pages', 'ajax', 'speech']) if (x[k] == null) p.push(`sides.${s}.${k} missing`);
     if (x.site && !x.site.php && !x.site.error) p.push(`sides.${s}.site has no php version and no error`);
     if (Array.isArray(x.pages) && !x.pages.some((pg) => pg.theme)) p.push(`sides.${s}.pages records no theme`);
+    // optional (rec.srSnapshot); older runs have none
+    if (x.screenReader != null && (!Array.isArray(x.screenReader) || x.screenReader.some((sr) => !sr.label || !Array.isArray(sr.phrases)))) p.push(`sides.${s}.screenReader must be a list of { label, phrases }`);
+    if (Array.isArray(x.steps) && x.steps.some((st) => !st.id || !st.text || !Array.isArray(st.phrases) || !Array.isArray(st.announced))) p.push(`sides.${s}.steps, when a list, must be a list of { id, text, phrases, announced }`);
   }
   return p;
 }
